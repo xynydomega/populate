@@ -74,6 +74,79 @@ The agent must **always start from plan mode**, never from build mode.
 
 ---
 
+## 7. Standardized Component Build Workflow
+
+Every component build must follow a consistent structure with the following required sections in the build plan MD:
+
+### Build Plan MD Structure Requirements
+
+Every component build plan (`component build catalouge\<feature>\<COMPONENT>.md`) **must** contain the following sections (in order):
+
+1. **Status Section** (at top after title):
+   - Phase identifier (e.g., "P0", "P1", "P2" or phase name)
+   - Prerequisites checklist
+
+2. **Build Plan Section** (step-by-step implementation):
+   - Numbered, concrete steps for each component
+   - Each step must describe:
+     - What file(s) will be modified
+     - Specific code changes or functions to add
+     - Dependencies to install/update (if any)
+   - File modifications table listing all affected files
+
+3. **Test Section**:
+   - List of all tests that will be carried out
+   - Each test must specify:
+     - What functionality it validates
+     - Expected results
+   - Integration with `run_tests.py`
+
+4. **Manual Testing Instructions Section** (required for comprehensive builds):
+   - Prerequisites for manual testing
+   - Step-by-step manual testing procedures
+   - Numbered manual test cases covering:
+     - Voice/listing availability
+     - Playback functionality
+     - API verification
+     - Browser integration
+     - Comparison with existing functionality
+
+5. **User Capabilities Section**:
+   - Clear statement of what the user can do after implementation
+   - User-facing features enabled
+   - Any new workflows or interactions added
+
+### Mandatory Build Practice Rules
+
+For every component:
+
+- **Step-by-step execution**: Implementation must follow the build plan order exactly. Do not skip steps or combine steps without user approval.
+- **Test coverage**: All planned tests must be written before marking the component complete. No tests = not complete.
+- **Documentation parity**: Documentation updates (README, Build Plan status, Completed Component MD) must follow immediately after code verification.
+- **Progress tracking**: Build plan status section must be updated after each completed step.
+- **Completion validation**: Component is complete only when:
+  - All planned tests pass
+  - Completed Component MD is written
+  - Feature build sheet ticked
+  - Master status table updated (if exists)
+
+### Test Files Naming Convention
+
+Test files for components must follow:
+- Location: `test_<PHASE>_<COMPONENT>.py` (e.g., `test_p0_kokoro_tts.py`)
+- Function naming: test `<feature>` method names aligned with build steps
+
+### Completed Component MD Structure
+
+Each completed component requires a `/completed components/<feature>/<COMPONENT>.md` that includes:
+- Implementation summary
+- Tests performed and their status
+- Files modified
+- User capabilities enabled
+- Known limitations or notes
+
+---
+
 ## Summary
 
 | Rule | Requirement |
@@ -84,3 +157,4 @@ The agent must **always start from plan mode**, never from build mode.
 | 4 | Update MDs immediately after code implementation |
 | 5 | Follow CBC step-by-step implementation plans |
 | 6 | Always begin in plan mode; build mode only on user authorization |
+| 7 | Every component build plan must include status, steps, tests, manual testing, and user capabilities sections |

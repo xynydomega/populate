@@ -22,6 +22,7 @@ SUITES = [
     "test_b9.py",         # B9 HTML files
     "test_b10.py",        # B10 OCR for scanned PDFs
     "test_b11.py",        # B11 Bookmarks + highlights
+    "test_p0_kokoro_tts.py",  # P0 Kokoro TTS integration
 ]
 
 failed = []

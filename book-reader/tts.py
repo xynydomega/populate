@@ -4,8 +4,15 @@ import threading
 import urllib.request
 import wave
 from pathlib import Path
+from typing import Optional, Tuple, Dict
 
 from piper import PiperVoice, SynthesisConfig
+
+try:
+    from kokoro import KPipeline
+    _KOKORO_AVAILABLE = True
+except ImportError:
+    _KOKORO_AVAILABLE = False
 
 VOICES_DIR = Path(__file__).parent / "voices"
 
@@ -17,6 +24,8 @@ _DEFAULT_VOICES = {
 
 _voice_cache: dict[str, PiperVoice] = {}
 _locks: dict[str, threading.Lock] = {}
+_kokoro_pipeline: Optional[KPipeline] = None
+_kokoro_lock: threading.Lock = threading.Lock()
 
 
 def ensure_voices() -> None:
@@ -47,9 +56,12 @@ def ensure_voices() -> None:
 
 
 def list_voices() -> list[str]:
-    if not VOICES_DIR.exists():
-        return []
-    return sorted(p.stem for p in VOICES_DIR.glob("*.onnx"))
+    """List all available voices (Piper + Kokoro)."""
+    voices = []
+    if VOICES_DIR.exists():
+        voices.extend(sorted(p.stem for p in VOICES_DIR.glob("*.onnx")))
+    voices.extend(list_kokoro_voices().keys())
+    return voices
 
 
 def _get_voice(name: str) -> PiperVoice:
@@ -63,13 +75,17 @@ def _get_voice(name: str) -> PiperVoice:
 
 
 def synthesize(text: str, voice_name: str, length_scale: float = 1.0) -> bytes:
-    voice = _get_voice(voice_name)
-    length_scale = max(0.5, min(1.8, length_scale))
-    buf = io.BytesIO()
-    with wave.open(buf, "wb") as wf:
-        with _locks[voice_name]:
-            voice.synthesize_wav(text, wf, SynthesisConfig(length_scale=length_scale))
-    return buf.getvalue()
+    """Generate speech using either Piper or Kokoro backend based on voice name."""
+    if voice_name.startswith("kokoro-"):
+        return synthesize_kokoro(text, voice_name, length_scale)
+    else:
+        voice = _get_voice(voice_name)
+        length_scale = max(0.5, min(1.8, length_scale))
+        buf = io.BytesIO()
+        with wave.open(buf, "wb") as wf:
+            with _locks[voice_name]:
+                voice.synthesize_wav(text, wf, SynthesisConfig(length_scale=length_scale))
+        return buf.getvalue()
 
 
 _ABBREVIATIONS = [
@@ -126,3 +142,54 @@ def split_sentences(text: str, max_chars: int = 380) -> list[str]:
             if part:
                 result.append(_restore(part, mapping))
     return [s for s in result if s]
+
+
+# Kokoro TTS Backend
+_KOKORO_VOICES = ["am-male", "af-male", "bf-female"]
+
+def _get_kokoro_pipeline() -> Optional[KPipeline]:
+    """Lazy-load Kokoro pipeline on first use."""
+    global _kokoro_pipeline
+    with _kokoro_lock:
+        if _kokoro_pipeline is None:
+            if not _KOKORO_AVAILABLE:
+                return None
+            try:
+                _kokoro_pipeline = KPipeline(lang_code='a')
+            except Exception as e:
+                print(f"Kokoro pipeline init error: {e}")
+                _kokoro_pipeline = None
+        return _kokoro_pipeline
+
+
+def kokoro_available() -> bool:
+    """Check if Kokoro TTS backend is available."""
+    return _KOKORO_AVAILABLE and _get_kokoro_pipeline() is not None
+
+
+def list_kokoro_voices() -> dict[str, str]:
+    """List available Kokoro voices with display names."""
+    if not kokoro_available():
+        return {}
+    return {f"kokoro-{v}": f"Kokoro {v.replace('-', ' ').title()}" for v in _KOKORO_VOICES}
+
+
+def synthesize_kokoro(text: str, voice_name: str, length_scale: float = 1.0) -> bytes:
+    """Generate speech using Kokoro TTS backend."""
+    pipeline = _get_kokoro_pipeline()
+    if pipeline is None:
+        raise ValueError("Kokoro TTS backend is not available")
+    
+    voice_id = voice_name.replace("kokoro-", "")
+    if voice_id not in _KOKORO_VOICES:
+        raise ValueError(f"Unknown Kokoro voice: {voice_name}")
+    
+    buf = io.BytesIO()
+    try:
+        stream = pipeline(text, voice=voice_id)
+        for piece in stream:
+            buf.write(piece.tobytes())
+    except Exception as e:
+        raise ValueError(f"Kokoro synthesis error: {e}")
+    
+    return buf.getvalue()
