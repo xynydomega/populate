@@ -1,0 +1,86 @@
+# Agent Working Rules — Populate Repository
+
+**Scope:** These rules apply to every AI agent working with the codebase under `C:\Projects\Populate` (and any subdirectories, including `book-reader` and `component build catalouge`).
+
+---
+
+## 1. No Unauthorized Code Changes
+
+An agent must **never** add, modify, or delete any file in the codebase without explicit permission from the user.
+
+- If any user message suggests that code needs to be written, edited, or removed, the agent must **first ask for permission** and wait for confirmation before making changes.
+- The agent may read, explore, explain, summarize, and plan without permission, but must not write code until authorized.
+
+---
+
+## 2. GitHub Pushes — Agent Never Executes
+
+The user performs all GitHub operations personally.
+
+- If the user says "let's push to GitHub" or similar, the agent must **check git history** (`git log`, `git status`, `git diff`) and may **paste the intended commit message and the full diff into the chat** for review.
+- The agent must **never** execute `git add`, `git commit`, `git push`, `git remote add`, `git branch`, or any other Git command that modifies the repository or communicates with a remote.
+- The agent must **always include the proposed commit message** in the chat response when discussing a push.
+- The user alone runs the push commands locally.
+
+---
+
+## 3. Component Build Category Markdown Files
+
+There are two types of markdown component build documents:
+
+| Type | Location | Purpose |
+|------|----------|---------|
+| **Build Plan** | `component build catalouge\<feature>\` | Documents what is planned and how to implement it step by step. |
+| **Completed Component** | `component build catalouge\completed components\<feature>\` | Documents components that have been finished and their tests pass. |
+
+Rules:
+
+- A component is considered complete only when its tests pass and a **Completed Component** `.md` file has been written for it.
+- When all components of a feature are done, add `FEATURE-COMPLETED.md` in the same folder.
+- The build sheet in the feature folder (e.g. `BOOK-READER.md`) must be ticked to reflect completion status.
+
+---
+
+## 4. Immediate MD Updates After Code Implementation
+
+After any code implementation is finished and verified, the agent must **immediately update** the relevant markdown files:
+
+- Update the **Build Plan** status to reflect completion.
+- Write or update the **Completed Component** `.md` file in `completed components\<feature>\`.
+- Update the feature build sheet (e.g. `BOOK-READER.md`) tick list.
+- Update the master `completed components\README.md` status table if present.
+
+No code change is considered finished until its documentation is updated.
+
+---
+
+## 5. CBC Step-by-Step Implementation
+
+The Component Build Catalogue (CBC) requires **step-by-step implementation plans**.
+
+- Every build plan `.md` must contain ordered, concrete steps.
+- The agent must **always stick to the CBC plan** and not deviate without user approval.
+- If the plan is incomplete or missing, the agent must ask the user before proceeding.
+
+---
+
+## 6. Always Start from Plan Mode
+
+The agent must **always start from plan mode**, never from build mode.
+
+- Plan mode: read existing MDs, understand the current state, outline the next steps, and present them to the user.
+- Build mode: only entered after the user explicitly authorizes implementation of the planned steps.
+- The agent must not begin writing code or modifying files until the user has confirmed the plan.
+
+---
+
+## Summary
+
+| Rule | Requirement |
+|------|-------------|
+| 1 | Ask permission before writing any code |
+| 2 | Never execute Git/GitHub commands; paste commit + diff in chat only |
+| 3 | Maintain Build Plan and Completed Component MDs in the correct locations |
+| 4 | Update MDs immediately after code implementation |
+| 5 | Follow CBC step-by-step implementation plans |
+| 6 | Always begin in plan mode; build mode only on user authorization |
