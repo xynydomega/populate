@@ -1,0 +1,413 @@
+import asyncio
+import shutil
+import time
+import uuid
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, UploadFile
+from fastapi.responses import FileResponse, Response
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
+
+import cleanup
+import db
+import parsers
+import tts
+
+BASE_DIR = Path(__file__).parent
+BOOKS_DIR = BASE_DIR / "books"
+STATIC_DIR = BASE_DIR / "static"
+
+ALLOWED_EXT = {".epub", ".pdf", ".docx", ".txt", ".md", ".markdown", ".html", ".htm"}
+MAX_UPLOAD_MB = 200
+MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    BOOKS_DIR.mkdir(exist_ok=True)
+    db.init_db()
+    db.migrate_legacy(BOOKS_DIR)
+    try:
+        tts.ensure_voices()
+    except Exception as e:
+        print(f"Voice download failed: {e}")
+    yield
+
+
+app = FastAPI(title="Book Reader", lifespan=lifespan)
+
+
+class TTSRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+    voice: str
+    speed: float = Field(default=1.0, ge=0.5, le=2.0)
+
+
+class ProgressRequest(BaseModel):
+    chapter: int = Field(ge=0)
+    sentence: int = Field(ge=0)
+
+
+def _load_book(book_id: str) -> dict:
+    book = db.load_book(book_id)
+    if book is None:
+        raise HTTPException(404, "Book not found")
+    return book
+
+
+def _save_book(book: dict) -> None:
+    db.save_book(book)
+
+
+def _load_progress(book_id: str) -> dict | None:
+    return db.get_progress(book_id)
+
+
+def _summary(book: dict) -> dict:
+    out = {
+        "id": book["id"],
+        "title": book["title"],
+        "format": book["format"],
+        "uploaded": book["uploaded"],
+        "pages": book.get("pages"),
+        "progress": _load_progress(book["id"]),
+        "chapters": [
+            {
+                "index": i,
+                "title": ch["title"],
+                "chars": len(ch["text"]),
+                "sentences": len(ch.get("sentences") or []),
+                "page_start": ch.get("page_start"),
+                "page_end": ch.get("page_end"),
+                "level": ch.get("level"),
+                "section": ch.get("section"),
+            }
+            for i, ch in enumerate(book["chapters"])
+        ],
+    }
+    if book.get("warning"):
+        out["warning"] = book["warning"]
+    return out
+
+
+def _split_chapter_sentences(ch: dict) -> tuple[list[str], list[int] | None]:
+    segments = ch.get("segments")
+    if segments:
+        sents: list[str] = []
+        pages: list[int] = []
+        for seg in segments:
+            for s in tts.split_sentences(seg["text"]):
+                sents.append(s)
+                pages.append(seg["page"])
+        return sents, pages
+    return tts.split_sentences(ch["text"]), None
+
+
+@app.get("/")
+async def index():
+    return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/api/status")
+async def status():
+    voices = await run_in_threadpool(tts.list_voices)
+    gemma = await run_in_threadpool(cleanup.available)
+    return {"voices": voices, "gemma": gemma, "gemma_model": cleanup.model_id() if gemma else None}
+
+
+_PARSE_STATUS: dict[str, dict] = {}
+
+
+def _set_status(book_id: str, **kw) -> dict:
+    st = _PARSE_STATUS.setdefault(
+        book_id, {"status": "parsing", "page": 0, "total": 0, "updated": time.time()}
+    )
+    st.update(kw)
+    st["updated"] = time.time()
+    return st
+
+
+def _prune_status() -> None:
+    now = time.time()
+    for bid in [
+        b
+        for b, st in _PARSE_STATUS.items()
+        if st.get("status") in ("ready", "error") and now - st.get("updated", 0) > 3600
+    ]:
+        _PARSE_STATUS.pop(bid, None)
+
+
+async def _parse_background(book_id: str, dest: Path, ext: str, name: str) -> None:
+    bdir = BOOKS_DIR / book_id
+    try:
+        def on_progress(done: int, total: int) -> None:
+            st = _PARSE_STATUS.get(book_id)
+            if st is not None:
+                st["page"] = done
+                st["total"] = total
+
+        chapters, meta = await run_in_threadpool(
+            parsers.parse_book, dest, progress=on_progress
+        )
+        for ch in chapters:
+            ch["sentences"], ch["sentence_pages"] = _split_chapter_sentences(ch)
+            ch.pop("segments", None)
+        title = meta.get("title") or Path(name).stem
+        book = {
+            "id": book_id,
+            "title": title,
+            "format": ext.lstrip("."),
+            "uploaded": time.time(),
+            "pages": meta.get("pages"),
+            "chapters": chapters,
+        }
+        if meta.get("warning"):
+            book["warning"] = meta["warning"]
+        _save_book(book)
+        _set_status(
+            book_id,
+            status="ready",
+            page=meta.get("pages") or 0,
+            warning=meta.get("warning"),
+        )
+    except Exception as e:
+        db.delete_book(book_id)
+        shutil.rmtree(bdir, ignore_errors=True)
+        _set_status(book_id, status="error", error=str(e) or "Parse failed")
+
+
+@app.post("/api/books")
+async def upload_book(file: UploadFile):
+    name = file.filename or "book"
+    ext = Path(name).suffix.lower()
+    if ext not in ALLOWED_EXT:
+        raise HTTPException(400, f"Unsupported format {ext or '(none)'}. Use EPUB, PDF, DOCX, TXT, MD, or HTML.")
+    # read in chunks so an oversize file never lands fully in RAM or on disk
+    buf = bytearray()
+    while chunk := await file.read(1024 * 1024):
+        buf.extend(chunk)
+        if len(buf) > MAX_UPLOAD_BYTES:
+            raise HTTPException(413, f"File too large (limit {MAX_UPLOAD_MB} MB).")
+    content = bytes(buf)
+    if not content:
+        raise HTTPException(400, "Empty file")
+    book_id = uuid.uuid4().hex[:12]
+    bdir = BOOKS_DIR / book_id
+    bdir.mkdir()
+    dest = bdir / f"original{ext}"
+    dest.write_bytes(content)
+    total = 0
+    if ext == ".pdf":
+        try:
+            import fitz
+
+            with fitz.open(str(dest)) as d:
+                total = d.page_count
+        except Exception:
+            total = 0
+    _prune_status()
+    _set_status(book_id, status="parsing", page=0, total=total)
+    asyncio.create_task(_parse_background(book_id, dest, ext, name))
+    return {"id": book_id, "status": "parsing", "pages": total or None}
+
+
+@app.get("/api/books/{book_id}/status")
+async def book_status(book_id: str):
+    st = _PARSE_STATUS.get(book_id)
+    if st:
+        return {k: st.get(k) for k in ("status", "page", "total", "error", "warning")}
+    if db.book_exists(book_id):
+        return {"status": "ready"}
+    raise HTTPException(404, "Book not found")
+
+
+@app.get("/api/books")
+async def list_books():
+    return [_summary(book) for book in db.all_books()]
+
+
+@app.get("/api/books/{book_id}")
+async def get_book(book_id: str):
+    return _summary(_load_book(book_id))
+
+
+@app.delete("/api/books/{book_id}")
+async def delete_book(book_id: str):
+    if not db.book_exists(book_id):
+        raise HTTPException(404, "Book not found")
+    db.delete_book(book_id)  # cascades progress + marks
+    bdir = BOOKS_DIR / book_id
+    if bdir.is_dir():
+        shutil.rmtree(bdir, ignore_errors=True)
+    _PARSE_STATUS.pop(book_id, None)
+    return {"ok": True}
+
+
+@app.put("/api/books/{book_id}/progress")
+async def save_progress(book_id: str, req: ProgressRequest):
+    book = _load_book(book_id)
+    chapters = book["chapters"]
+    if req.chapter >= len(chapters):
+        raise HTTPException(400, "Chapter out of range")
+    sents = len(chapters[req.chapter].get("sentences") or [])
+    sentence = min(req.sentence, max(sents - 1, 0))
+    data = {"chapter": req.chapter, "sentence": sentence, "updated": time.time()}
+    db.set_progress(book_id, req.chapter, sentence, data["updated"])
+    return {"ok": True, "progress": data}
+
+
+@app.get("/api/books/{book_id}/chapters/{index}")
+async def get_chapter(book_id: str, index: int):
+    book = _load_book(book_id)
+    if index < 0 or index >= len(book["chapters"]):
+        raise HTTPException(404, "Chapter not found")
+    ch = book["chapters"][index]
+    return {
+        "title": ch["title"],
+        "sentences": ch["sentences"],
+        "text": ch["text"],
+        "page_start": ch.get("page_start"),
+        "page_end": ch.get("page_end"),
+        "sentence_pages": ch.get("sentence_pages"),
+    }
+
+
+def _html_escape(s: str) -> str:
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+@app.get("/api/books/{book_id}/search")
+async def search_in_book(book_id: str, q: str, limit: int = 50):
+    """Case-insensitive sentence-level search within one book (B3)."""
+    if not q or len(q.strip()) < 2:
+        raise HTTPException(400, "Query must be at least 2 characters")
+    book = _load_book(book_id)
+    needle = q.strip().lower()
+    matches = []
+    total = 0
+    for ci, ch in enumerate(book.get("chapters", [])):
+        sentences = ch.get("sentences") or []
+        pages = ch.get("sentence_pages") or []
+        for si, sent in enumerate(sentences):
+            pos = sent.lower().find(needle)
+            if pos < 0:
+                continue
+            total += 1
+            if len(matches) >= limit:
+                continue
+            start = max(0, pos - 60)
+            end = min(len(sent), pos + len(needle) + 60)
+            prefix = _html_escape(sent[start:pos])
+            hit = _html_escape(sent[pos:pos + len(needle)])
+            suffix = _html_escape(sent[pos + len(needle):end])
+            ellipsis_l = "…" if start > 0 else ""
+            ellipsis_r = "…" if end < len(sent) else ""
+            snippet = f"{ellipsis_l}{prefix}<mark>{hit}</mark>{suffix}{ellipsis_r}"
+            page = pages[si] if si < len(pages) else ch.get("page_start")
+            matches.append({
+                "chapter": ci,
+                "sentence": si,
+                "title": ch.get("title") or "",
+                "snippet": snippet,
+                "page": page,
+            })
+    return {"query": q.strip(), "total": total, "matches": matches}
+
+
+@app.get("/api/books/{book_id}/marks")
+async def get_marks(book_id: str):
+    """List bookmarks + highlights for a book (B11)."""
+    if not db.book_exists(book_id):
+        raise HTTPException(404, "Book not found")
+    marks = db.list_marks(book_id)
+    return {
+        "bookmarks": [m for m in marks if m["kind"] == "bookmark"],
+        "highlights": [m for m in marks if m["kind"] == "highlight"],
+    }
+
+
+class MarkRequest(BaseModel):
+    chapter: int = Field(ge=0)
+    sentence: int = Field(ge=0)
+    kind: str = Field(pattern="^(bookmark|highlight)$")
+
+
+@app.post("/api/books/{book_id}/marks")
+async def create_mark(book_id: str, req: MarkRequest):
+    """Create a bookmark/highlight; same position dedupes (B11)."""
+    book = _load_book(book_id)
+    if req.chapter >= len(book["chapters"]):
+        raise HTTPException(400, "Chapter out of range")
+    sents = len(book["chapters"][req.chapter].get("sentences") or [])
+    if req.sentence >= max(sents, 1):
+        raise HTTPException(400, "Sentence out of range")
+    mark = db.add_mark(book_id, req.chapter, req.sentence, req.kind)
+    return {"ok": True, "mark": mark}
+
+
+@app.delete("/api/books/{book_id}/marks/{mark_id}")
+async def remove_mark(book_id: str, mark_id: int):
+    if not db.book_exists(book_id):
+        raise HTTPException(404, "Book not found")
+    if not db.delete_mark(book_id, mark_id):
+        raise HTTPException(404, "Mark not found")
+    return {"ok": True}
+
+
+@app.put("/api/settings")
+async def save_settings(req: dict):
+    """Save user preferences: {theme, fontFamily, fontSize, speed, voice}"""
+    db.put_settings(req)
+    return {"ok": True}
+
+
+@app.get("/api/settings")
+async def load_settings():
+    """Load user preferences, fall back to defaults"""
+    stored = db.get_settings()
+    if stored is not None:
+        return stored
+    return {
+        "theme": "dark",
+        "fontFamily": "system-ui, -apple-system, 'Segoe UI', sans-serif",
+        "fontSize": "16px",
+        "speed": 1.0,
+        "voice": "",
+    }
+
+
+@app.post("/api/books/{book_id}/chapters/{index}/enhance")
+async def enhance_chapter(book_id: str, index: int):
+    book = _load_book(book_id)
+    if index < 0 or index >= len(book["chapters"]):
+        raise HTTPException(404, "Chapter not found")
+    if not cleanup.available():
+        raise HTTPException(503, "Local AI (LM Studio) is not running")
+    ch = book["chapters"][index]
+    try:
+        cleaned = await run_in_threadpool(cleanup.enhance_text, ch["text"])
+    except Exception as e:
+        raise HTTPException(502, f"AI cleanup failed: {e}")
+    ch["original_text"] = ch.get("original_text", ch["text"])
+    ch["text"] = cleaned
+    ch["sentences"] = tts.split_sentences(cleaned)
+    ch.pop("sentence_pages", None)
+    _save_book(book)
+    return {"sentences": ch["sentences"], "chars": len(cleaned), "sentence_pages": None}
+
+
+@app.post("/api/tts")
+async def synthesize(req: TTSRequest):
+    try:
+        wav = await run_in_threadpool(
+            tts.synthesize, req.text, req.voice, 1.0 / req.speed
+        )
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return Response(content=wav, media_type="audio/wav")
+
+
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

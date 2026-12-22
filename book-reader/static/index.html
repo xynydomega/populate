@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book Reader</title>
+<style>
+  :root {
+    --bg: #12141a; --panel: #1b1e27; --panel2: #232734; --text: #e8eaf0;
+    --muted: #8b91a5; --accent: #6ea8fe; --accent2: #3d7bfd; --danger: #e5636f;
+    --border: #2a2f3d; --border2: #343a4c; --para: #c9cede;
+    --btn-text: #fff; --overlay: rgba(0,0,0,.55);
+    --match-bg: rgba(61,123,253,.22);
+    --read-size: 17px;
+  }
+  body.light {
+    --bg: #f8f9fa; --panel: #ffffff; --panel2: #e9ecef; --text: #12141a;
+    --muted: #495057; --accent: #0b5ed7; --accent2: #0b5ed7; --danger: #c82333;
+    --border: #dee2e6; --border2: #ced4da; --para: #212529;
+    --btn-text: #fff; --overlay: rgba(0,0,0,.4);
+    --match-bg: rgba(11,94,215,.18);
+    background: var(--bg); color: var(--text);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column;
+  }
+  header {
+    display: flex; align-items: center; gap: 16px; padding: 12px 20px;
+    background: var(--panel); border-bottom: 1px solid var(--border);
+  }
+  header h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  header .spacer { flex: 1; }
+  .btn {
+    background: var(--accent2); color: #fff; border: none; border-radius: 8px;
+    padding: 8px 14px; font-size: 14px; cursor: pointer;
+  }
+  .btn:hover { filter: brightness(1.1); }
+  .btn.secondary { background: var(--panel2); color: var(--text); border: 1px solid var(--border2); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  main { flex: 1; display: flex; min-height: 0; }
+  aside {
+    width: 280px; background: var(--panel); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; min-height: 0;
+  }
+  aside .list { overflow-y: auto; flex: 1; padding: 8px; }
+  .chapter {
+    padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 14px;
+    color: var(--muted); margin-bottom: 4px; line-height: 1.35;
+    display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  }
+  .chapter .ct { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chapter .chpg {
+    font-size: 11px; color: var(--muted); flex: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .chapter.active .chpg { color: var(--accent); }
+  .chapter.group { color: var(--text); font-weight: 600; cursor: pointer; }
+  .chapter.group:hover { background: var(--panel2); }
+  .chapter.group .caret { flex: none; font-size: 10px; color: var(--muted); width: 12px; }
+  .chapter.child { padding-left: 30px; }
+  .pgbreak {
+    text-align: center; font-size: 11px; color: var(--muted);
+    margin: 18px 0; position: relative; letter-spacing: .5px;
+  }
+  .pgbreak::before, .pgbreak::after {
+    content: ""; position: absolute; top: 50%; width: 32%; height: 1px; background: var(--border);
+  }
+  .pgbreak::before { left: 4%; }
+  .pgbreak::after { right: 4%; }
+  .chapter:hover { background: var(--panel2); color: var(--text); }
+  .chapter.active { background: var(--panel2); color: var(--accent); font-weight: 600; }
+  .book-select { padding: 10px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+  select, input[type="file"] {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border2);
+    border-radius: 8px; padding: 8px; font-size: 13px; width: 100%;
+  }
+  section.content { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .toolbar {
+    display: flex; align-items: center; gap: 12px; padding: 12px 20px;
+    background: var(--panel); border-bottom: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .toolbar label { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .search-box { display: flex; align-items: center; gap: 8px; background: var(--panel2); border: 1px solid var(--border2); border-radius: 8px; padding: 4px; }
+  .search-box input { background: transparent; border: none; color: var(--text); font-size: 16px; width: min(200px, 36vw); }
+  .search-box input:focus { outline: none; }
+  .search-box .btn { padding: 10px 12px; font-size: 14px; min-width: 44px; min-height: 44px; }
+  .stage-area { position: relative; flex: 1; display: flex; min-height: 0; }
+  .results-panel {
+    position: absolute; inset: 0; z-index: 5;
+    background: var(--panel); overflow-y: auto; display: none;
+  }
+  .results-panel.visible { display: block; }
+  .results-panel .empty { padding: 24px; color: var(--muted); text-align: center; }
+  .results-row {
+    display: block; width: 100%; text-align: left;
+    min-height: 56px; padding: 12px 16px;
+    background: none; border: none; border-bottom: 1px solid var(--border);
+    color: var(--text); font-size: 14px; cursor: pointer;
+    font-family: inherit;
+  }
+  .results-row:active { background: var(--panel2); }
+  .results-title { font-weight: 600; margin-bottom: 4px; color: var(--accent); font-size: 13px; }
+  .results-snip { color: var(--text); line-height: 1.45; }
+  .results-snip mark { background: var(--accent2); color: #fff; border-radius: 3px; padding: 0 2px; }
+  .results-meta { color: var(--muted); font-size: 12px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .results-more { padding: 12px 16px; color: var(--muted); font-size: 13px; text-align: center; }
+  .para.match { background: var(--match-bg); border-radius: 6px; padding: 2px 6px; margin-left: -6px; }
+  .para.hl { background: #f5d76e33; border-left: 3px solid #f5d76e; padding: 2px 6px; margin-left: -6px; border-radius: 4px; }
+  .marks-panel {
+    position: absolute; inset: 0; z-index: 6;
+    background: var(--panel); overflow-y: auto; display: none;
+  }
+  .marks-panel.visible { display: block; }
+  .marks-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; background: var(--panel); z-index: 1;
+  }
+  .marks-head .btn { min-height: 44px; }
+  .hl-mode-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border);
+    font-size: 14px; color: var(--text);
+  }
+  .marks-panel .empty { padding: 24px; color: var(--muted); text-align: center; }
+  .marks-row {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 8px; width: 100%; text-align: left;
+    min-height: 56px; padding: 12px 16px;
+    background: none; border: none; border-bottom: 1px solid var(--border);
+    color: var(--text); font-size: 14px; cursor: pointer; font-family: inherit;
+  }
+  .marks-row:active { background: var(--panel2); }
+  .marks-row .m-body { flex: 1; min-width: 0; }
+  .marks-row .m-title { font-weight: 600; color: var(--accent); font-size: 13px; margin-bottom: 4px; }
+  .marks-row .m-snip {
+    color: var(--text); line-height: 1.45;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .marks-row .m-meta { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .marks-del {
+    flex-shrink: 0; min-width: 44px; min-height: 44px;
+    background: none; border: 1px solid var(--border); border-radius: 8px;
+    color: var(--muted); font-size: 16px; cursor: pointer;
+  }
+  .marks-del:active { background: var(--panel2); color: var(--danger); }
+  body.hl-mode .stage .para { cursor: pointer; }
+  body.hl-mode .stage .para:hover { outline: 1px dashed var(--accent2); }
+  input[type="range"] { accent-color: var(--accent2); }
+  .player { display: flex; align-items: center; gap: 8px; }
+  .progress-wrap { flex: 1; min-width: 120px; }
+  .progress-bar { height: 6px; background: var(--panel2); border-radius: 3px; overflow: hidden; }
+  .progress-bar > div { height: 100%; background: var(--accent2); width: 0%; transition: width .2s; }
+  .progress-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .stage { flex: 1; overflow-y: auto; padding: 28px 40px; }
+  .stage-inner { max-width: 760px; margin: 0 auto; }
+  .stage h2 { font-size: 22px; margin: 0 0 16px; }
+  .pagesub { font-size: 13px; color: var(--muted); margin: -10px 0 16px; font-variant-numeric: tabular-nums; }
+  .para { font-size: var(--read-size); line-height: 1.75; color: var(--para); margin: 0 0 14px; }
+  .para.current { color: var(--text); }
+  .para.current::before { content: "\25B6"; color: var(--accent2); font-size: 11px; margin-right: 8px; vertical-align: 2px; }
+  .empty {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: var(--muted); gap: 12px; padding: 40px; text-align: center;
+  }
+  .empty h2 { color: var(--text); margin: 0; }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: var(--danger); color: #fff; padding: 10px 18px; border-radius: 8px;
+    font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; max-width: 80vw;
+  }
+  .toast.show { opacity: 1; }
+  .modal {
+    position: fixed; inset: 0; background: var(--overlay); z-index: 50;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal[hidden] { display: none; }
+  .modal-box {
+    background: var(--panel); border: 1px solid var(--border2); border-radius: 12px;
+    padding: 24px 28px; width: min(420px, 90vw); text-align: center;
+  }
+  .modal-box h3 { margin: 0 0 8px; font-size: 17px; }
+  .modal-box p { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+
+  .drop-overlay {
+    position: fixed; inset: 0; z-index: 60; display: none;
+    background: var(--overlay); align-items: center; justify-content: center;
+    pointer-events: none;
+  }
+  .drop-overlay.visible { display: flex; }
+  .drop-overlay .drop-box {
+    border: 3px dashed var(--accent); border-radius: 16px;
+    background: var(--panel); color: var(--text);
+    padding: 40px 48px; text-align: center; font-size: 18px; font-weight: 600;
+    box-shadow: 0 8px 32px rgba(0,0,0,.35);
+  }
+  .drop-overlay .drop-box span { display: block; font-size: 13px; font-weight: 400; color: var(--muted); margin-top: 8px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: center; }
+  .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid #fff4;
+    border-top-color: var(--accent); border-radius: 50%; animation: r .7s linear infinite; vertical-align: -2px; }
+  @keyframes r { to { transform: rotate(360deg); } }
+  @media (max-width: 720px) {
+    aside { width: 140px; }
+    .stage { padding: 16px; }
+    header { padding: 10px 12px; gap: 8px; flex-wrap: wrap; }
+    header h1 { font-size: 15px; }
+    .toolbar { padding: 10px 12px; gap: 8px; }
+    .search-box { flex: 1; min-width: 0; }
+    .search-box input { width: 100%; min-width: 0; }
+    .settings-box label { font-size: 12px; }
+    .results-row { min-height: 64px; padding: 14px 16px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Book Reader</h1>
+  <span id="aiBadge" style="font-size:12px;color:var(--muted)"></span>
+  <div class="spacer"></div>
+  <label class="btn" for="fileInput">Upload book</label>
+  <input id="fileInput" type="file" accept=".epub,.pdf,.docx,.txt,.md,.html,.htm" hidden>
+  <button id="refreshBtn" class="btn secondary" title="Reload library and book info">Refresh</button>
+  <button id="deleteBtn" class="btn secondary" hidden>Delete</button>
+</header>
+<main>
+  <aside>
+    <div class="book-select">
+      <select id="bookSelect"><option value="">No books yet</option></select>
+    </div>
+    <div class="list" id="chapterList"></div>
+  </aside>
+  <section class="content">
+    <div class="toolbar" id="toolbar" hidden>
+      <div class="player">
+        <button id="playBtn" class="btn" disabled>Play</button>
+        <button id="stopBtn" class="btn secondary" disabled>Stop</button>
+        <button id="prevBtn" class="btn secondary" disabled>&#8249;</button>
+        <button id="nextBtn" class="btn secondary" disabled>&#8250;</button>
+        <button id="enhanceBtn" class="btn secondary" title="Rewrite this chapter with your local AI so it reads more naturally" hidden>AI cleanup</button>
+      </div>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search…" aria-label="Search book content">
+        <button id="searchBtn" class="btn" title="Search">🔍</button>
+        <button id="marksBtn" class="btn" title="Bookmarks & highlights">🔖</button>
+      </div>
+      <div class="settings-box">
+        <label>Theme
+          <select id="themeSelect">
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+          </select>
+        </label>
+        <label>Size <select id="fontSizeSelect">
+          <option value="14px">14</option>
+          <option value="16px" selected>16</option>
+          <option value="18px">18</option>
+          <option value="20px">20</option>
+          <option value="24px">24</option>
+        </select></label>
+        <label>Font <select id="fontFamilySelect">
+          <option value="system-ui, -apple-system, 'Segoe UI', sans-serif">System</option>
+          <option value="Georgia, 'Times New Roman', serif">Georgia</option>
+          <option value="'Palatino Linotype', Palatino, serif">Palatino</option>
+          <option value="Verdana, Geneva, sans-serif">Verdana</option>
+        </select></label>
+      </div>
+      <label>Voice <select id="voiceSelect" style="width:auto"></select></label>
+      <label>Speed <input id="speedRange" type="range" min="0.6" max="1.8" step="0.05" value="1"> <span id="speedLabel">1.00x</span></label>
+      <div class="progress-wrap">
+        <div class="progress-bar"><div id="progressFill"></div></div>
+        <div class="progress-label" id="progressLabel">-</div>
+      </div>
+    </div>
+      <div class="stage-area" id="stageArea">
+        <div class="results-panel" id="resultsPanel">
+          <div class="empty" id="resultsEmpty">Type to search…</div>
+          <div class="results-list" id="resultsList"></div>
+        </div>
+        <div class="marks-panel" id="marksPanel">
+        <div class="marks-head">
+          <strong>Bookmarks & highlights</strong>
+          <div style="display:flex;gap:6px">
+            <button id="marksBookmarkBtn" class="btn" type="button">+ Bookmark here</button>
+            <button id="marksClose" class="btn secondary" type="button">✕</button>
+          </div>
+        </div>
+          <div class="hl-mode-row">
+            <span>Highlight mode — tap sentences to highlight</span>
+            <button id="hlModeBtn" class="btn secondary" type="button" aria-pressed="false">Off</button>
+          </div>
+          <div class="empty" id="marksEmpty">No marks yet</div>
+          <div class="results-list" id="marksList"></div>
+        </div>
+        <div class="stage" id="stage">
+        <div class="empty" id="emptyState">
+          <h2>Read your books aloud</h2>
+          <p>Upload an EPUB, PDF, DOCX, TXT, Markdown, or HTML file.<br>Voices run 100% locally with Piper.</p>
+        </div>
+        <div class="stage-inner" id="stageInner" hidden></div>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<div class="drop-overlay" id="dropOverlay">
+  <div class="drop-box">Drop your book here<span>EPUB · PDF · DOCX · TXT · Markdown</span></div>
+</div>
+<div class="modal" id="resumeModal" hidden>
+  <div class="modal-box">
+    <h3>Resume where you left off?</h3>
+    <p id="resumeMsg"></p>
+    <div class="modal-actions">
+      <button id="resumeBtn" class="btn">Resume</button>
+      <button id="restartBtn" class="btn secondary">Start over</button>
+    </div>
+  </div>
+</div>
+<audio id="audio" hidden></audio>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const state = {
+  books: [], book: null, chapterIdx: 0, sentIdx: 0, resumeIdx: 0,
+  playing: false, busy: false, cache: new Map(), audioUrl: null,
+  voice: "", speed: 1.0, gemma: false, collapsed: new Set,
+  theme: "dark",
+  fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif",
+  fontSize: "16px",
+  searchHighlight: null,
+  hlMode: false,
+  highlights: new Map(),
+};
+
+function toast(msg, ms = 3500) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove("show"), ms);
+}
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, opts);
+  if (!r.ok) {
+    let msg = r.statusText;
+    try { msg = (await r.json()).detail || msg; } catch {}
+    throw new Error(msg);
+  }
+  return r;
+}
+
+async function refreshStatus() {
+  try {
+    const s = await (await api("/api/status")).json();
+    state.gemma = s.gemma;
+    $("aiBadge").textContent = s.gemma ? "Local AI: " + (s.gemma_model || "connected") : "";
+    $("enhanceBtn").hidden = !s.gemma;
+    const vs = $("voiceSelect");
+    vs.innerHTML = "";
+    for (const v of s.voices) {
+      const o = document.createElement("option");
+      o.value = v; o.textContent = v.replace(/-/g, " ");
+      vs.appendChild(o);
+    }
+    state.voice = s.voices[0] || "";
+  } catch (e) {
+    toast("Status failed: " + e.message);
+  }
+}
+
+function progressHint(b) {
+  const p = b.progress;
+  if (!p || (p.chapter === 0 && p.sentence === 0)) return "";
+  const total = b.chapters.reduce((a, c) => a + (c.sentences || 0), 0);
+  let before = 0;
+  for (let i = 0; i < p.chapter && i < b.chapters.length; i++) before += b.chapters[i].sentences || 0;
+  const pct = total ? Math.round(((before + p.sentence) / total) * 100) : 0;
+  return ` — Ch. ${p.chapter + 1} · ${pct}%`;
+}
+
+async function refreshBooks(selectId) {
+  try {
+    state.books = await (await api("/api/books")).json();
+    const sel = $("bookSelect");
+    sel.innerHTML = "";
+    if (!state.books.length) {
+      sel.innerHTML = '<option value="">No books yet</option>';
+      return;
+    }
+    for (const b of state.books) {
+      const o = document.createElement("option");
+      o.value = b.id; o.textContent = b.title + progressHint(b);
+      sel.appendChild(o);
+    }
+    if (selectId) { sel.value = selectId; await openBook(selectId); }
+  } catch (e) {
+    toast("Could not load books: " + e.message);
+  }
+}
+
+async function openBook(id) {
+  stopPlayback();
+  $("resumeModal").hidden = true;
+  pendingResume = null;
+  try {
+    state.book = await (await api("/api/books/" + id)).json();
+  } catch (e) {
+    toast(e.message);
+    state.book = null;
+    return;
+  }
+  await loadMarks();
+  $("emptyState").hidden = true;
+  $("stageInner").hidden = false;
+  $("toolbar").hidden = false;
+  $("deleteBtn").hidden = false;
+  $("playBtn").disabled = false;
+  $("stopBtn").disabled = false;
+  $("prevBtn").disabled = false;
+  $("nextBtn").disabled = false;
+  renderChapterList();
+  const p = state.book.progress;
+  const ch = p ? state.book.chapters[p.chapter] : null;
+  if (ch && (p.chapter > 0 || p.sentence > 0)) {
+    const total = ch.sentences || p.sentence + 1;
+    $("resumeMsg").textContent =
+      `Chapter ${p.chapter + 1} — sentence ${Math.min(p.sentence + 1, total)}`;
+    pendingResume = p;
+    $("resumeModal").hidden = false;
+  } else {
+    await openChapter(0);
+  }
+}
+
+let pendingResume = null;
+let saveTimer = null;
+
+function saveProgress() {
+  if (!state.book) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    if (!state.book) return;
+    fetch(`/api/books/${state.book.id}/progress`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chapter: state.chapterIdx, sentence: state.resumeIdx }),
+    }).catch(() => {});
+  }, 400);
+}
+
+$("resumeBtn").onclick = async () => {
+  $("resumeModal").hidden = true;
+  const p = pendingResume;
+  pendingResume = null;
+  if (p && state.book) {
+    await openChapter(Math.min(p.chapter, state.book.chapters.length - 1), p.sentence);
+  }
+};
+
+$("restartBtn").onclick = async () => {
+  $("resumeModal").hidden = true;
+  pendingResume = null;
+  if (!state.book) return;
+  try {
+    await api(`/api/books/${state.book.id}/progress`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chapter: 0, sentence: 0 }),
+    });
+    state.book.progress = null;
+  } catch {}
+  await openChapter(0);
+};
+
+function renderChapterList() {
+  const list = $("chapterList");
+  list.innerHTML = "";
+  if (!state.book) return;
+  const chs = state.book.chapters;
+  const badge = (a, b) => {
+    if (a == null) return null;
+    const span = document.createElement("span");
+    span.className = "chpg";
+    span.textContent = b != null && b !== a ? `p. ${a}\u2013${b}` : `p. ${a}`;
+    return span;
+  };
+  let i = 0;
+  while (i < chs.length) {
+    const ch = chs[i];
+    if (ch.section) {
+      let j = i;
+      while (j < chs.length && chs[j].section === ch.section) j++;
+      const collapsed = state.collapsed.has(ch.section);
+      const group = document.createElement("div");
+      group.className = "chapter group";
+      const caret = document.createElement("span");
+      caret.className = "caret";
+      caret.textContent = collapsed ? "\u25B8" : "\u25BE";
+      const gt = document.createElement("span");
+      gt.className = "ct";
+      gt.textContent = ch.section;
+      group.append(caret, gt);
+      const gb = badge(chs[i].page_start, chs[j - 1].page_end);
+      if (gb) group.appendChild(gb);
+      group.onclick = () => {
+        if (collapsed) state.collapsed.delete(ch.section);
+        else state.collapsed.add(ch.section);
+        renderChapterList();
+      };
+      list.appendChild(group);
+      if (!collapsed) {
+        for (let k = i; k < j; k++) {
+          const div = document.createElement("div");
+          div.className = "chapter child" + (k === state.chapterIdx ? " active" : "");
+          const t = document.createElement("span");
+          t.className = "ct";
+          t.textContent = chs[k].title;
+          div.appendChild(t);
+          const b = badge(chs[k].page_start, chs[k].page_end);
+          if (b) div.appendChild(b);
+          const idx = k;
+          div.onclick = () => openChapter(idx);
+          list.appendChild(div);
+        }
+      }
+      i = j;
+    } else {
+      const div = document.createElement("div");
+      div.className = "chapter" + (i === state.chapterIdx ? " active" : "");
+      const t = document.createElement("span");
+      t.className = "ct";
+      t.textContent = ch.title;
+      div.appendChild(t);
+      const b = badge(ch.page_start, ch.page_end);
+      if (b) div.appendChild(b);
+      const idx = i;
+      div.onclick = () => openChapter(idx);
+      list.appendChild(div);
+      i++;
+    }
+  }
+}
+
+let currentChapter = null;
+
+async function openChapter(idx, sentIdx = 0) {
+  stopPlayback();
+  state.chapterIdx = idx;
+  renderChapterList();
+  try {
+    currentChapter = await (await api(`/api/books/${state.book.id}/chapters/${idx}`)).json();
+  } catch (e) {
+    toast(e.message);
+    return;
+  }
+  state.sentIdx = Math.min(Math.max(sentIdx, 0), Math.max(currentChapter.sentences.length - 1, 0));
+  state.resumeIdx = state.sentIdx;
+  renderStage();
+  updateProgress();
+  saveProgress();
+}
+
+function renderStage() {
+  const inner = $("stageInner");
+  inner.innerHTML = "";
+  if (!currentChapter) return;
+  const h = document.createElement("h2");
+  h.textContent = currentChapter.title;
+  inner.appendChild(h);
+  if (currentChapter.page_start != null) {
+    const sub = document.createElement("div");
+    sub.className = "pagesub";
+    const total = state.book && state.book.pages;
+    const range = currentChapter.page_end != null && currentChapter.page_end !== currentChapter.page_start
+      ? `Pages ${currentChapter.page_start}\u2013${currentChapter.page_end}`
+      : `Page ${currentChapter.page_start}`;
+    sub.textContent = total ? `${range} of ${total}` : range;
+    inner.appendChild(sub);
+  }
+  let lastPg = null;
+  currentChapter.sentences.forEach((s, i) => {
+    const pg = currentChapter.sentence_pages ? currentChapter.sentence_pages[i] : null;
+    if (pg != null && lastPg != null && pg !== lastPg) {
+      const br = document.createElement("div");
+      br.className = "pgbreak";
+      br.textContent = `p. ${pg}`;
+      inner.appendChild(br);
+    }
+    if (pg != null) lastPg = pg;
+    const p = document.createElement("p");
+    const hl = state.highlights.has(`${state.chapterIdx}-${i}`);
+    p.className = "para" + (i === state.sentIdx ? " current" : "")
+      + (state.searchHighlight != null && i === state.searchHighlight ? " match" : "")
+      + (hl ? " hl" : "");
+    p.textContent = s;
+    p.id = "sent-" + i;
+    p.onclick = () => {
+      if (state.hlMode) {
+        if (hl) {
+          const mark = state.highlights.get(`${state.chapterIdx}-${i}`);
+          if (mark) removeMark(mark.id);
+        } else {
+          addMark("highlight");
+        }
+      } else {
+        state.sentIdx = i;
+        state.resumeIdx = i;
+        renderStage();
+        updateProgress();
+        saveProgress();
+        if (state.playing) playCurrent();
+      }
+    };
+    inner.appendChild(p);
+  });
+}
+
+function updateProgress() {
+  const total = currentChapter ? currentChapter.sentences.length : 0;
+  const chTotal = state.book ? state.book.chapters.length : 0;
+  const pct = total ? (state.sentIdx / total) * 100 : 0;
+  $("progressFill").style.width = pct + "%";
+  let label = currentChapter
+    ? `Ch. ${state.chapterIdx + 1}/${chTotal} - sentence ${Math.min(state.sentIdx + 1, total)}/${total}`
+    : "-";
+  const pg = currentChapter && currentChapter.sentence_pages
+    ? currentChapter.sentence_pages[state.sentIdx]
+    : null;
+  if (pg != null) label += ` - p. ${pg}`;
+  $("progressLabel").textContent = label;
+  const el = $("sent-" + state.sentIdx);
+  if (el) el.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
+function cacheKey(i) { return `${state.voice}|${state.speed}|${state.chapterIdx}|${i}`; }
+
+async function fetchSentence(i) {
+  const key = cacheKey(i);
+  if (state.cache.has(key)) return state.cache.get(key);
+  const text = currentChapter.sentences[i];
+  const r = await api("/api/tts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, voice: state.voice, speed: state.speed }),
+  });
+  const blob = await r.blob();
+  const url = URL.createObjectURL(blob);
+  state.cache.set(key, url);
+  if (state.cache.size > 60) {
+    const first = state.cache.keys().next().value;
+    URL.revokeObjectURL(state.cache.get(first));
+    state.cache.delete(first);
+  }
+  return url;
+}
+
+function prefetch(i) {
+  if (i >= 0 && i < currentChapter.sentences.length) {
+    fetchSentence(i).catch(() => {});
+  }
+}
+
+async function playCurrent() {
+  if (!currentChapter || state.busy) return;
+  if (state.sentIdx >= currentChapter.sentences.length) {
+    if (state.chapterIdx + 1 < state.book.chapters.length) {
+      await openChapter(state.chapterIdx + 1);
+      return playCurrent();
+    }
+    state.playing = false;
+    $("playBtn").textContent = "Play";
+    updateProgress();
+    return;
+  }
+  state.busy = true;
+  try {
+    const url = await fetchSentence(state.sentIdx);
+    const audio = $("audio");
+    if (state.audioUrl && state.audioUrl !== url) { /* keep cached */ }
+    state.audioUrl = url;
+    audio.src = url;
+    audio.playbackRate = 1;
+    await audio.play();
+    prefetch(state.sentIdx + 1);
+    prefetch(state.sentIdx + 2);
+    updateProgress();
+    renderStage();
+  } catch (e) {
+    toast("Playback failed: " + e.message);
+    state.playing = false;
+    $("playBtn").textContent = "Play";
+  } finally {
+    state.busy = false;
+  }
+}
+
+function stopPlayback() {
+  const audio = $("audio");
+  audio.pause();
+  audio.removeAttribute("src");
+  state.playing = false;
+  state.busy = false;
+  $("playBtn").textContent = "Play";
+}
+
+$("audio").addEventListener("ended", () => {
+  if (!state.playing) return;
+  state.sentIdx++;
+  state.resumeIdx = state.sentIdx;
+  saveProgress();
+  playCurrent();
+});
+
+$("playBtn").onclick = async () => {
+  if (!currentChapter) return;
+  if (state.playing) {
+    state.playing = false;
+    $("audio").pause();
+    $("playBtn").textContent = "Play";
+  } else {
+    state.playing = true;
+    $("playBtn").textContent = "Pause";
+    await playCurrent();
+  }
+};
+
+$("stopBtn").onclick = () => {
+  stopPlayback();
+  state.sentIdx = 0;
+  renderStage();
+  updateProgress();
+};
+
+$("prevBtn").onclick = () => {
+  if (state.chapterIdx > 0) openChapter(state.chapterIdx - 1);
+};
+
+$("nextBtn").onclick = () => {
+  if (state.book && state.chapterIdx + 1 < state.book.chapters.length) openChapter(state.chapterIdx + 1);
+};
+
+$("enhanceBtn").onclick = async () => {
+  if (!state.book || !currentChapter) return;
+  const btn = $("enhanceBtn");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> Cleaning';
+  try {
+    const res = await (await api(`/api/books/${state.book.id}/chapters/${state.chapterIdx}/enhance`, { method: "POST" })).json();
+    currentChapter.sentences = res.sentences;
+    currentChapter.sentence_pages = null;
+    stopPlayback();
+    state.sentIdx = 0;
+    state.cache.clear();
+    renderStage();
+    updateProgress();
+    toast("Chapter cleaned up with local AI");
+  } catch (e) {
+    toast(e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "AI cleanup";
+  }
+};
+
+$("voiceSelect").onchange = (e) => { state.voice = e.target.value; persistSettings(); };
+
+$("speedRange").oninput = (e) => {
+  state.speed = parseFloat(e.target.value);
+  $("speedLabel").textContent = state.speed.toFixed(2) + "x";
+};
+$("speedRange").onchange = () => persistSettings();
+
+$("bookSelect").onchange = (e) => {
+  if (e.target.value) openBook(e.target.value);
+};
+
+$("deleteBtn").onclick = async () => {
+  if (!state.book) return;
+  if (!confirm(`Delete "${state.book.title}"?`)) return;
+  try {
+    await api("/api/books/" + state.book.id, { method: "DELETE" });
+    stopPlayback();
+    $("resumeModal").hidden = true;
+    pendingResume = null;
+    state.book = null; currentChapter = null;
+    $("toolbar").hidden = true;
+    $("deleteBtn").hidden = true;
+    $("stageInner").hidden = true;
+    $("emptyState").hidden = false;
+    $("chapterList").innerHTML = "";
+    await refreshBooks();
+  } catch (e) { toast(e.message); }
+};
+
+$("refreshBtn").onclick = async () => {
+  const btn = $("refreshBtn");
+  btn.disabled = true;
+  try {
+    await refreshStatus();
+    await refreshBooks();
+    if (state.book) {
+      const sel = $("bookSelect");
+      if ([...sel.options].some(o => o.value === state.book.id)) sel.value = state.book.id;
+      state.book = await (await api("/api/books/" + state.book.id)).json();
+      renderChapterList();
+    }
+    toast("Refreshed");
+  } catch (e) {
+    toast("Refresh failed: " + e.message);
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+const MAX_UPLOAD_BYTES = 200 * 1024 * 1024;
+
+async function uploadFile(file) {
+  if (!file) return;
+  if (file.size > MAX_UPLOAD_BYTES) {
+    toast(`File too large (limit ${MAX_UPLOAD_BYTES / 1024 / 1024} MB).`);
+    return;
+  }
+  const fd = new FormData();
+  fd.append("file", file);
+  const showParse = (msg) => {
+    if (!$("emptyState").hidden) {
+      $("emptyState").innerHTML = `<h2>${msg}</h2><p>Keep this tab open while we organize the pages.</p>`;
+    }
+    toast(msg, 2500);
+  };
+  showParse("Organizing your book&hellip;");
+  try {
+    const started = await (await api("/api/books", { method: "POST", body: fd })).json();
+    const id = started.id;
+    for (;;) {
+      await new Promise(r => setTimeout(r, 700));
+      const st = await (await api(`/api/books/${id}/status`)).json();
+      if (st.status === "ready") {
+        if (st.warning) toast(st.warning, 6000);
+        break;
+      }
+      if (st.status === "error") throw new Error(st.error || "Parse failed");
+      if (st.total > 0) {
+        const pct = Math.min(100, Math.round((st.page / st.total) * 100));
+        showParse(`Organizing your book&hellip; ${pct}%`);
+      } else {
+        showParse("Organizing your book&hellip;");
+      }
+    }
+    const book = await (await api("/api/books/" + id)).json();
+    await refreshBooks(book.id);
+    toast(`Added "${book.title}" (${book.chapters.length} chapters)`);
+    if (book.warning) toast(book.warning, 6000);
+  } catch (err) {
+    toast(err.message);
+    if (!state.book) $("emptyState").innerHTML =
+      '<h2>Read your books aloud</h2><p>Upload an EPUB, PDF, DOCX, TXT, Markdown, or HTML file.<br>Voices run 100% locally with Piper.</p>';
+  }
+}
+
+$("fileInput").onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  await uploadFile(file);
+};
+
+// --- drag-and-drop upload ---
+let dragDepth = 0;
+const hasFiles = (dt) => dt && Array.from(dt.types || []).includes("Files");
+window.addEventListener("dragenter", (e) => {
+  if (!hasFiles(e.dataTransfer)) return;
+  e.preventDefault();
+  dragDepth++;
+  $("dropOverlay").classList.add("visible");
+});
+window.addEventListener("dragover", (e) => {
+  if (!hasFiles(e.dataTransfer)) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = "copy";
+});
+window.addEventListener("dragleave", (e) => {
+  if (!hasFiles(e.dataTransfer)) return;
+  dragDepth = Math.max(0, dragDepth - 1);
+  if (dragDepth === 0) $("dropOverlay").classList.remove("visible");
+});
+window.addEventListener("drop", (e) => {
+  if (!hasFiles(e.dataTransfer)) return;
+  e.preventDefault();
+  dragDepth = 0;
+  $("dropOverlay").classList.remove("visible");
+  const file = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (file) uploadFile(file);
+});
+
+// --- keyboard shortcuts ---
+document.addEventListener("keydown", (e) => {
+  const t = e.target;
+  const typing = t && (
+    t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" ||
+    (t.isContentEditable && t.isContentEditable)
+  );
+  if (typing) return;
+  // let Space natively activate a focused button/link
+  const onControl = t && (t.tagName === "BUTTON" || t.tagName === "A");
+  if (e.key === "Escape") {
+    $("resultsPanel").classList.remove("visible");
+    if (t && t.blur) t.blur();
+    return;
+  }
+  if (e.key === " ") {
+    if (onControl || !state.book) return;
+    e.preventDefault();
+    $("playBtn").click();
+    return;
+  }
+  if (e.key === "ArrowLeft") {
+    if (state.book && state.chapterIdx > 0) openChapter(state.chapterIdx - 1);
+  } else if (e.key === "ArrowRight") {
+    if (state.book && state.chapterIdx + 1 < state.book.chapters.length) openChapter(state.chapterIdx + 1);
+  }
+});
+
+let userScrollAt = 0;
+let scrollTimer = null;
+$("stage").addEventListener("wheel", () => { userScrollAt = Date.now(); }, { passive: true });
+$("stage").addEventListener("touchmove", () => { userScrollAt = Date.now(); }, { passive: true });
+$("stage").addEventListener("scroll", () => {
+  if (Date.now() - userScrollAt > 1500) return;
+  clearTimeout(scrollTimer);
+  scrollTimer = setTimeout(() => {
+    if (!state.book || !currentChapter) return;
+    const stage = $("stage");
+    const top = stage.getBoundingClientRect().top + 60;
+    let idx = null;
+    for (const p of stage.querySelectorAll(".para")) {
+      if (p.getBoundingClientRect().bottom > top) {
+        idx = parseInt(p.id.slice(5), 10);
+        break;
+      }
+    }
+    if (idx == null) return;
+    if (idx !== state.resumeIdx) {
+      state.resumeIdx = idx;
+      saveProgress();
+    }
+  }, 600);
+}, { passive: true });
+
+window.addEventListener("beforeunload", () => {
+  if (state.book && state.resumeIdx != null) {
+    fetch(`/api/books/${state.book.id}/progress`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chapter: state.chapterIdx, sentence: state.resumeIdx }),
+      keepalive: true,
+    }).catch(() => {});
+  }
+  for (const url of state.cache.values()) URL.revokeObjectURL(url);
+});
+
+function applySettings() {
+  document.body.classList.toggle("light", state.theme === "light");
+  document.body.style.setProperty("--read-size", state.fontSize);
+  document.body.style.fontFamily = state.fontFamily;
+  $("speedLabel").textContent = state.speed.toFixed(2) + "x";
+}
+
+function settingsPayload() {
+  return {
+    theme: state.theme, fontFamily: state.fontFamily,
+    fontSize: state.fontSize, speed: state.speed, voice: state.voice,
+  };
+}
+
+function persistSettings() {
+  const payload = settingsPayload();
+  localStorage.setItem("readerSettings", JSON.stringify(payload));
+  api("/api/settings", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  }).catch(() => {});
+}
+
+function syncSettingsUI() {
+  $("themeSelect").value = state.theme;
+  $("fontSizeSelect").value = state.fontSize;
+  $("fontFamilySelect").value = state.fontFamily;
+  $("speedRange").value = state.speed;
+  if (state.voice) $("voiceSelect").value = state.voice;
+}
+
+function applyLocalSettings(s) {
+  if (s.theme) state.theme = s.theme;
+  if (s.fontFamily) state.fontFamily = s.fontFamily;
+  if (s.fontSize) state.fontSize = s.fontSize;
+  if (s.speed) state.speed = parseFloat(s.speed) || state.speed;
+  if (s.voice) state.voice = s.voice;
+}
+
+// boot: localStorage first (instant), then server (authoritative, may differ)
+(function loadSettings() {
+  try {
+    applyLocalSettings(JSON.parse(localStorage.getItem("readerSettings") || "{}"));
+  } catch (e) {}
+  syncSettingsUI();
+  applySettings();
+  api("/api/settings").then(async (r) => {
+    const srv = await r.json();
+    if (srv && Object.keys(srv).length) {
+      applyLocalSettings(srv);
+      syncSettingsUI();
+      applySettings();
+      localStorage.setItem("readerSettings", JSON.stringify(settingsPayload()));
+    }
+  }).catch(() => {});
+})();
+
+$("themeSelect").onchange = () => { state.theme = $("themeSelect").value; applySettings(); persistSettings(); };
+$("fontSizeSelect").onchange = () => { state.fontSize = $("fontSizeSelect").value; applySettings(); persistSettings(); };
+$("fontFamilySelect").onchange = () => { state.fontFamily = $("fontFamilySelect").value; applySettings(); persistSettings(); };
+
+let searchTimeout = null;
+
+$("searchInput").oninput = () => {
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(doSearch, 400);
+};
+$("searchBtn").onclick = doSearch;
+$("marksBtn").onclick = () => {
+  $("resultsPanel").classList.remove("visible");
+  const panel = $("marksPanel");
+  panel.classList.toggle("visible");
+  if (panel.classList.contains("visible")) loadMarks();
+};
+$("marksClose").onclick = () => { $("marksPanel").classList.remove("visible"); };
+$("marksBookmarkBtn").onclick = () => {
+  $("marksPanel").classList.remove("visible");
+  addMark("bookmark");
+};
+$("hlModeBtn").onclick = () => {
+  state.hlMode = !state.hlMode;
+  $("hlModeBtn").textContent = state.hlMode ? "On" : "Off";
+  $("hlModeBtn").setAttribute("aria-pressed", String(state.hlMode));
+  document.body.classList.toggle("hl-mode", state.hlMode);
+  renderStage();
+};
+$("searchInput").onkeydown = (e) => { if (e.key === "Enter") { clearTimeout(searchTimeout); doSearch(); } };
+
+async function doSearch() {
+  const q = $("searchInput").value.trim();
+  if (!state.book) return;
+  if (q.length < 2) {
+    $("resultsPanel").classList.remove("visible");
+    return;
+  }
+  try {
+    const res = await (await api(`/api/books/${state.book.id}/search?q=${encodeURIComponent(q)}`)).json();
+    renderSearchResults(res);
+  } catch (e) {
+    toast("Search failed: " + e.message);
+  }
+}
+
+function renderSearchResults(res) {
+  const list = $("resultsList");
+  const empty = $("resultsEmpty");
+  list.innerHTML = "";
+  const matches = res.matches || [];
+  if (matches.length === 0) {
+    empty.textContent = `No matches for "${res.query}"`;
+    empty.hidden = false;
+    $("resultsPanel").classList.add("visible");
+    return;
+  }
+  empty.hidden = true;
+  const total = res.total;
+  for (const m of matches) {
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "results-row";
+    const title = document.createElement("div");
+    title.className = "results-title";
+    title.textContent = m.title;
+    const snip = document.createElement("div");
+    snip.className = "results-snip";
+    snip.innerHTML = m.snippet;
+    const meta = document.createElement("div");
+    meta.className = "results-meta";
+    meta.textContent = (m.page != null ? `p. ${m.page}` : "");
+    row.append(title, snip, meta);
+    row.onclick = () => jumpToMatch(m);
+    list.appendChild(row);
+  }
+  if (total > matches.length) {
+    const more = document.createElement("div");
+    more.className = "results-more";
+    more.textContent = `Showing ${matches.length} of ${total} matches`;
+    list.appendChild(more);
+  }
+  $("resultsPanel").classList.add("visible");
+}
+
+async function jumpToMatch(m) {
+  $("resultsPanel").classList.remove("visible");
+  $("searchInput").blur();
+  state.searchHighlight = m.sentence;
+  await openChapter(m.chapter, m.sentence);
+  setTimeout(() => {
+    state.searchHighlight = null;
+    const el = document.getElementById("sent-" + m.sentence);
+    if (el) el.classList.remove("match");
+  }, 2500);
+}
+
+async function loadMarks() {
+  if (!state.book) return;
+  try {
+    const res = await (await api(`/api/books/${state.book.id}/marks`)).json();
+    state.highlights.clear();
+    for (const m of res.highlights || []) {
+      state.highlights.set(`${m.chapter}-${m.sentence}`, m);
+    }
+    renderMarks(res);
+  } catch (e) {
+    toast("Marks failed: " + e.message);
+  }
+}
+
+function renderMarks(marks) {
+  const list = $("marksList");
+  const empty = $("marksEmpty");
+  const bookmarks = marks.bookmarks || [];
+  const highlights = marks.highlights || [];
+  list.innerHTML = "";
+  if (bookmarks.length === 0 && highlights.length === 0) {
+    empty.hidden = false;
+    return;
+  }
+  empty.hidden = true;
+  const groups = [
+    { title: "Bookmarks", items: bookmarks },
+    { title: "Highlights", items: highlights },
+  ];
+  for (const g of groups) {
+    if (g.items.length === 0) continue;
+    const h = document.createElement("div");
+    h.className = "results-title";
+    h.textContent = g.title;
+    list.appendChild(h);
+    for (const m of g.items) {
+      const ch = state.book.chapters[m.chapter];
+      const title = ch ? ch.title : "";
+      const snip = ch && ch.sentences && ch.sentences[m.sentence] ? ch.sentences[m.sentence] : "";
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "marks-row";
+      const body = document.createElement("div");
+      body.className = "m-body";
+      const t = document.createElement("div");
+      t.className = "m-title";
+      t.textContent = title;
+      const s = document.createElement("div");
+      s.className = "m-snip";
+      s.textContent = snip;
+      const meta = document.createElement("div");
+      meta.className = "m-meta";
+      meta.textContent = `Ch. ${m.chapter + 1} · sent. ${m.sentence + 1}`;
+      body.append(t, s, meta);
+      row.appendChild(body);
+      row.onclick = (ev) => {
+        ev.stopPropagation();
+        $("marksPanel").classList.remove("visible");
+        openChapter(m.chapter, m.sentence);
+      };
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "marks-del";
+      del.textContent = "🗑";
+      del.title = "Remove";
+      del.onclick = (ev) => {
+        ev.stopPropagation();
+        removeMark(m.id);
+      };
+      row.appendChild(del);
+      list.appendChild(row);
+    }
+  }
+}
+
+async function addMark(kind) {
+  if (!state.book) return;
+  try {
+    const res = await (await api(`/api/books/${state.book.id}/marks`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chapter: state.chapterIdx, sentence: state.sentIdx, kind }),
+    })).json();
+    if (res.ok && res.mark) {
+      if (kind === "highlight") {
+        state.highlights.set(`${state.chapterIdx}-${state.sentIdx}`, res.mark);
+      }
+      if ($("marksPanel").classList.contains("visible")) loadMarks();
+      toast(kind === "bookmark" ? "Bookmark added" : "Highlight added", 2000);
+    }
+  } catch (e) {
+    toast("Mark failed: " + e.message);
+  }
+}
+
+async function removeMark(markId) {
+  if (!state.book) return;
+  try {
+    const res = await (await api(`/api/books/${state.book.id}/marks/${markId}`, {
+      method: "DELETE",
+    })).json();
+    if (res.ok) {
+      loadMarks();
+      toast("Mark removed", 2000);
+    }
+  } catch (e) {
+    toast("Remove failed: " + e.message);
+  }
+}
+
+refreshStatus();
+refreshBooks();
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+books/
+voices/
+*.wav
+*.part
+.git/
+test_*.py
+testutil.py
+books.db*
