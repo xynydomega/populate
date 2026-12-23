@@ -1,7 +1,7 @@
 ﻿# Offline Audio — Build Plan
 
 ## Status
-- **Phase:** P0 done: Paradee faster than Piper, added as voice paradee-heart (12/12 suites pass). Manual test pending. P1 not started.
+- **Phase:** P0 done: Paradee faster than Piper, added as voice paradee-heart (12/12 suites pass). Manual test pending. P1 done: parts.py splits chapters into parts (13/13 suites pass). P2 done: audio_jobs.py generates and saves MP3 (14/14 suites pass). State is kept in files, not db.py. P3 not started.
 - **Prerequisites:**
   - [x] Kokoro works in `.venv312` (automated tests)
   - [ ] User has listened to Kokoro
@@ -54,4 +54,6 @@ Listen immediately, then keep better audio offline, part by part, and switch voi
 
 ## Note
 Paradee files live in book-reader\models\paradee (ignored by Git and Docker); a deployment must add them.
+
+
 

@@ -14,6 +14,7 @@ from starlette.concurrency import run_in_threadpool
 import cleanup
 import db
 import parsers
+import audio_jobs
 import tts
 
 BASE_DIR = Path(__file__).parent
@@ -409,5 +410,7 @@ async def synthesize(req: TTSRequest):
         raise HTTPException(400, str(e))
     return Response(content=wav, media_type="audio/wav")
 
+
+audio_jobs.register(app, _load_book)
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

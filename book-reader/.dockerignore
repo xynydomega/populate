@@ -10,3 +10,4 @@ testutil.py
 books.db*
 .venv312
 models
+audio

@@ -9,3 +9,4 @@ books.db-wal
 books.db-shm
 .venv312/
 models/
+audio/
