@@ -12,7 +12,7 @@
 
 | Feature | Components done | Feature completed? |
 |---------|-----------------|--------------------|
-| Book Reader | B0, B1, B1b–B1e, B2–B11 | ⏳ B8–B11 done — pending B12 |
+| Book Reader | B0, B1, B1b–B1e, B2–B12 | ✅ FEATURE-COMPLETED (2026-12-23) |
 
 ## Contents
 - `book reader\B0.md`
@@ -31,3 +31,5 @@
 - `book reader\B9.md`
 - `book reader\B10.md`
 - `book reader\B11.md`
+- `book reader\B12.md`
+- `book reader\FEATURE-COMPLETED.md`

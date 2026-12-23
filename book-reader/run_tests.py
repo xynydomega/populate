@@ -22,6 +22,7 @@ SUITES = [
     "test_b9.py",         # B9 HTML files
     "test_b10.py",        # B10 OCR for scanned PDFs
     "test_b11.py",        # B11 Bookmarks + highlights
+    "test_b12.py",        # B12 Phone bottom-bar
     "test_p0_kokoro_tts.py", "test_paradee.py", "test_parts.py", "test_audio_jobs.py",  # P0 Kokoro TTS integration
 ]
 

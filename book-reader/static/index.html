@@ -150,6 +150,7 @@
   body.hl-mode .stage .para:hover { outline: 1px dashed var(--accent2); }
   input[type="range"] { accent-color: var(--accent2); }
   .player { display: flex; align-items: center; gap: 8px; }
+  .bottom-bar { display: none; }
   .progress-wrap { flex: 1; min-width: 120px; }
   .progress-bar { height: 6px; background: var(--panel2); border-radius: 3px; overflow: hidden; }
   .progress-bar > div { height: 100%; background: var(--accent2); width: 0%; transition: width .2s; }
@@ -203,10 +204,23 @@
   @keyframes r { to { transform: rotate(360deg); } }
   @media (max-width: 720px) {
     aside { width: 140px; }
-    .stage { padding: 16px; }
+    .stage { padding: 16px 16px 76px; }
     header { padding: 10px 12px; gap: 8px; flex-wrap: wrap; }
     header h1 { font-size: 15px; }
     .toolbar { padding: 10px 12px; gap: 8px; }
+    .player #playBtn, .player #prevBtn, .player #nextBtn { display: none; }
+    .bottom-bar:not([hidden]) {
+      display: flex; align-items: center; gap: 10px;
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+      background: var(--panel); border-top: 1px solid var(--border);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+    .bottom-bar .btn { min-height: 44px; min-width: 44px; font-size: 16px; }
+    #bottomPlayBtn { flex: 1; }
+    #bottomLabel {
+      font-size: 13px; color: var(--muted); margin-left: auto;
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
     .search-box { flex: 1; min-width: 0; }
     .search-box input { width: 100%; min-width: 0; }
     .settings-box label { font-size: 12px; }
@@ -303,6 +317,12 @@
     </div>
   </section>
 </main>
+<div class="bottom-bar" id="bottomBar" hidden>
+  <button id="bottomPrevBtn" class="btn secondary" disabled>&#8249;</button>
+  <button id="bottomPlayBtn" class="btn" disabled>Play</button>
+  <button id="bottomNextBtn" class="btn secondary" disabled>&#8250;</button>
+  <span id="bottomLabel">-</span>
+</div>
 <div class="toast" id="toast"></div>
 <div class="drop-overlay" id="dropOverlay">
   <div class="drop-box">Drop your book here<span>EPUB · PDF · DOCX · TXT · Markdown</span></div>
@@ -421,6 +441,7 @@ async function openBook(id) {
   $("stopBtn").disabled = false;
   $("prevBtn").disabled = false;
   $("nextBtn").disabled = false;
+  syncBottomBar();
   renderChapterList();
   const p = state.book.progress;
   const ch = p ? state.book.chapters[p.chapter] : null;
@@ -633,6 +654,20 @@ function updateProgress() {
   $("progressLabel").textContent = label;
   const el = $("sent-" + state.sentIdx);
   if (el) el.scrollIntoView({ block: "center", behavior: "smooth" });
+  syncBottomBar();
+}
+
+function syncBottomBar() {
+  $("bottomBar").hidden = !state.book;
+  if (!state.book) return;
+  $("bottomPlayBtn").textContent = $("playBtn").textContent;
+  $("bottomPlayBtn").disabled = $("playBtn").disabled;
+  $("bottomPrevBtn").disabled = $("prevBtn").disabled;
+  $("bottomNextBtn").disabled = $("nextBtn").disabled;
+  const chTotal = state.book.chapters.length;
+  const total = currentChapter ? currentChapter.sentences.length : 0;
+  const pct = total ? Math.round((state.sentIdx / total) * 100) : 0;
+  $("bottomLabel").textContent = `Ch. ${state.chapterIdx + 1}/${chTotal} \u00B7 ${pct}%`;
 }
 
 function cacheKey(i) { return `${state.voice}|${state.speed}|${state.chapterIdx}|${i}`; }
@@ -704,6 +739,7 @@ function stopPlayback() {
   state.playing = false;
   state.busy = false;
   $("playBtn").textContent = "Play";
+  syncBottomBar();
 }
 
 $("audio").addEventListener("ended", () => {
@@ -725,6 +761,7 @@ $("playBtn").onclick = async () => {
     $("playBtn").textContent = "Pause";
     await playCurrent();
   }
+  syncBottomBar();
 };
 
 $("stopBtn").onclick = () => {
@@ -741,6 +778,10 @@ $("prevBtn").onclick = () => {
 $("nextBtn").onclick = () => {
   if (state.book && state.chapterIdx + 1 < state.book.chapters.length) openChapter(state.chapterIdx + 1);
 };
+
+$("bottomPlayBtn").onclick = () => $("playBtn").click();
+$("bottomPrevBtn").onclick = () => $("prevBtn").click();
+$("bottomNextBtn").onclick = () => $("nextBtn").click();
 
 $("enhanceBtn").onclick = async () => {
   if (!state.book || !currentChapter) return;
@@ -787,6 +828,7 @@ $("deleteBtn").onclick = async () => {
     pendingResume = null;
     state.book = null; currentChapter = null;
     $("toolbar").hidden = true;
+    syncBottomBar();
     $("deleteBtn").hidden = true;
     $("stageInner").hidden = true;
     $("emptyState").hidden = false;

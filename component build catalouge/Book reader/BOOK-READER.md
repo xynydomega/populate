@@ -68,7 +68,7 @@ Built to be easy for **people** to read and easy for **machines** to use.
 **Nice to have (P2)**
 - ~~HTML files, OCR for scanned PDFs~~ → B9/B10 ✅
 - ~~Bookmarks + highlights~~ → B11 ✅
-- Phone bottom-bar layout → B12
+- ~~Phone bottom-bar layout~~ → B12 ✅
 
 ---
 
@@ -91,8 +91,8 @@ Built to be easy for **people** to read and easy for **machines** to use.
 | B8 ✅ | SQLite storage | done |
 | B9 ✅ | HTML files | done |
 | B10 ✅ | OCR scanned PDFs | done |
-- B11 | Bookmarks + highlights | done |
-| B12 | Phone bottom-bar | — |
+- B11 ✅ | Bookmarks + highlights | done |
+| B12 ✅ | Phone bottom-bar | done |
 | **Total** | | **22–32 h** |
 
 **→ 3–5 working days** (2–3 focused days)
