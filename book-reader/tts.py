@@ -1,18 +1,12 @@
+import importlib.util
 import io
 import re
 import threading
 import urllib.request
 import wave
 from pathlib import Path
-from typing import Optional, Tuple, Dict
 
 from piper import PiperVoice, SynthesisConfig
-
-try:
-    from kokoro import KPipeline
-    _KOKORO_AVAILABLE = True
-except ImportError:
-    _KOKORO_AVAILABLE = False
 
 VOICES_DIR = Path(__file__).parent / "voices"
 
@@ -24,8 +18,8 @@ _DEFAULT_VOICES = {
 
 _voice_cache: dict[str, PiperVoice] = {}
 _locks: dict[str, threading.Lock] = {}
-_kokoro_pipeline: Optional[KPipeline] = None
-_kokoro_lock: threading.Lock = threading.Lock()
+_kokoro_pipelines: dict = {}
+_kokoro_lock = threading.Lock()
 
 
 def ensure_voices() -> None:
@@ -60,7 +54,8 @@ def list_voices() -> list[str]:
     voices = []
     if VOICES_DIR.exists():
         voices.extend(sorted(p.stem for p in VOICES_DIR.glob("*.onnx")))
-    voices.extend(list_kokoro_voices().keys())
+    voices.extend(list_kokoro_voices())
+    voices.extend(list_paradee_voices())
     return voices
 
 
@@ -76,6 +71,8 @@ def _get_voice(name: str) -> PiperVoice:
 
 def synthesize(text: str, voice_name: str, length_scale: float = 1.0) -> bytes:
     """Generate speech using either Piper or Kokoro backend based on voice name."""
+    if voice_name == PARADEE_VOICE:
+        return synthesize_paradee(text, length_scale)
     if voice_name.startswith("kokoro-"):
         return synthesize_kokoro(text, voice_name, length_scale)
     else:
@@ -145,51 +142,104 @@ def split_sentences(text: str, max_chars: int = 380) -> list[str]:
 
 
 # Kokoro TTS Backend
-_KOKORO_VOICES = ["am-male", "af-male", "bf-female"]
-
-def _get_kokoro_pipeline() -> Optional[KPipeline]:
-    """Lazy-load Kokoro pipeline on first use."""
-    global _kokoro_pipeline
-    with _kokoro_lock:
-        if _kokoro_pipeline is None:
-            if not _KOKORO_AVAILABLE:
-                return None
-            try:
-                _kokoro_pipeline = KPipeline(lang_code='a')
-            except Exception as e:
-                print(f"Kokoro pipeline init error: {e}")
-                _kokoro_pipeline = None
-        return _kokoro_pipeline
+_KOKORO_VOICES = ("af_heart", "am_adam", "bf_emma")  # first letter = accent
+_KOKORO_RATE = 24000
 
 
 def kokoro_available() -> bool:
-    """Check if Kokoro TTS backend is available."""
-    return _KOKORO_AVAILABLE and _get_kokoro_pipeline() is not None
+    """True if the kokoro package is installed (does not load the model)."""
+    return importlib.util.find_spec("kokoro") is not None
 
 
-def list_kokoro_voices() -> dict[str, str]:
-    """List available Kokoro voices with display names."""
+def list_kokoro_voices() -> list[str]:
     if not kokoro_available():
-        return {}
-    return {f"kokoro-{v}": f"Kokoro {v.replace('-', ' ').title()}" for v in _KOKORO_VOICES}
+        return []
+    return [f"kokoro-{v}" for v in _KOKORO_VOICES]
 
 
 def synthesize_kokoro(text: str, voice_name: str, length_scale: float = 1.0) -> bytes:
-    """Generate speech using Kokoro TTS backend."""
-    pipeline = _get_kokoro_pipeline()
-    if pipeline is None:
-        raise ValueError("Kokoro TTS backend is not available")
-    
-    voice_id = voice_name.replace("kokoro-", "")
+    """Return a 16-bit mono WAV spoken by a Kokoro voice."""
+    voice_id = voice_name.removeprefix("kokoro-")
     if voice_id not in _KOKORO_VOICES:
         raise ValueError(f"Unknown Kokoro voice: {voice_name}")
-    
+    if not kokoro_available():
+        raise ValueError("Kokoro TTS backend is not available")
+
+    import numpy as np
+    from kokoro import KPipeline
+
+    speed = max(0.5, min(2.0, 1.0 / length_scale))
+    with _kokoro_lock:
+        lang = voice_id[0]
+        if lang not in _kokoro_pipelines:
+            _kokoro_pipelines[lang] = KPipeline(lang_code=lang, repo_id="hexgrad/Kokoro-82M")
+        results = _kokoro_pipelines[lang](text, voice=voice_id, speed=speed)
+        chunks = [np.asarray(r.audio) for r in results if r.audio is not None]
+    if not chunks:
+        raise ValueError("Kokoro produced no audio")
+
+    pcm = (np.clip(np.concatenate(chunks), -1.0, 1.0) * 32767).astype("<i2")
     buf = io.BytesIO()
-    try:
-        stream = pipeline(text, voice=voice_id)
-        for piece in stream:
-            buf.write(piece.tobytes())
-    except Exception as e:
-        raise ValueError(f"Kokoro synthesis error: {e}")
-    
+    with wave.open(buf, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(_KOKORO_RATE)
+        wf.writeframes(pcm.tobytes())
+    return buf.getvalue()
+
+
+# Paradee backend (small single-voice model distilled from Kokoro af_heart)
+PARADEE_VOICE = "paradee-heart"
+_PARADEE_DIR = Path(__file__).parent / "models" / "paradee"
+_paradee = None
+_paradee_lock = threading.Lock()
+
+
+def list_paradee_voices() -> list[str]:
+    ready = (_PARADEE_DIR / "paradee_int8.onnx").exists() and (_PARADEE_DIR / "config.json").exists()
+    return [PARADEE_VOICE] if ready and importlib.util.find_spec("misaki") else []
+
+
+def synthesize_paradee(text: str, length_scale: float = 1.0) -> bytes:
+    """Return a 16-bit mono WAV spoken by Paradee."""
+    global _paradee
+    if not list_paradee_voices():
+        raise ValueError("Paradee voice is not available")
+
+    import json
+    import numpy as np
+
+    speed = np.array([max(0.5, min(2.0, 1.0 / length_scale))], np.float32)
+    with _paradee_lock:
+        if _paradee is None:
+            import onnxruntime as ort
+            from misaki import en, espeak
+
+            vocab = json.loads((_PARADEE_DIR / "config.json").read_text(encoding="utf-8"))["vocab"]
+            session = ort.InferenceSession(str(_PARADEE_DIR / "paradee_int8.onnx"), providers=["CPUExecutionProvider"])
+            g2p = en.G2P(trf=False, british=False, fallback=espeak.EspeakFallback(british=False))
+            _paradee = (vocab, session, g2p)
+        vocab, session, g2p = _paradee
+
+        phonemes = g2p(text)[0]
+        chunks = []
+        while phonemes.strip():
+            cut = len(phonemes)
+            if cut > 500:  # model limit is 512 tokens
+                cut = phonemes.rfind(" ", 0, 500)
+                cut = cut if cut > 0 else 500
+            ids = [0] + [vocab[c] for c in phonemes[:cut] if c in vocab] + [0]
+            phonemes = phonemes[cut:]
+            out = session.run(None, {"input_ids": np.array([ids], np.int64), "speed": speed})[0]
+            chunks.append(np.asarray(out).reshape(-1))
+    if not chunks:
+        raise ValueError("Paradee produced no audio")
+
+    pcm = (np.clip(np.concatenate(chunks), -1.0, 1.0) * 32767).astype("<i2")
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(24000)
+        wf.writeframes(pcm.tobytes())
     return buf.getvalue()

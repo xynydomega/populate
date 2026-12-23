@@ -8,3 +8,5 @@ voices/
 test_*.py
 testutil.py
 books.db*
+.venv312
+models

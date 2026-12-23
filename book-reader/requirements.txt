@@ -12,3 +12,5 @@ onnxruntime>=1.17
 opencv-python-headless>=4.9
 pytesseract>=0.3.10
 pillow>=10.0
+kokoro==0.9.4
+torch==2.9.1

@@ -49,3 +49,6 @@ docker run -p 7860:7860 book-reader
 - Uploads up to 200 MB (`MAX_UPLOAD_MB` in `app.py`)
 - Layout detection can be disabled with `BOOK_READER_LAYOUT=0`
 - AI cleanup needs LM Studio on port 1234 (optional)
+
+## Kokoro voices
+Needs Python 3.12: `py -3.12 -m venv .venv312`, then `.venv312\Scripts\pip install -r requirements.txt`. Run with `.venv312\Scripts\uvicorn.exe app:app --port 7860`.

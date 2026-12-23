@@ -17,7 +17,7 @@ Kokoro is a lightweight TTS model that provides high-quality speech with minimal
 ## The parts of a good TTS system
 
 1. **Text Input** — Clean text preprocessing, SSML support, language selection
-2. **Kokoro Model** — Load and initialize the Kokoro ONNX model
+2. **Kokoro Model** — Load and initialize the Kokoro PyTorch model
 3. **Audio Output** — Generate speech audio from text
 4. **Voice Selection** — Multiple voice/accent options
 5. **Speed Control** — Adjustable playback speed
@@ -43,7 +43,7 @@ Kokoro is a lightweight TTS model that provides high-quality speech with minimal
 - ✅ Text to speech generation pipeline (synthesize_kokoro, lazy loading) — code implemented in `tts.py:177-195`
 - ✅ Basic voice output functionality — `/api/tts` endpoint implemented in `app.py:402-410`
 
-⚠️ **Note:** Kokoro TTS backend requires `kokoro` package (`pip install kokoro-tts` or `pip install kokoro`). Not available in current environment (Python 3.14.7), but code is ready. Manual testing steps documented below can be run after package installation.
+Kokoro runs in `.venv312` (Python 3.12). Automated tests pass (2026-12-23); manual listening test pending.
 
 **⏳ P1 — To Do**
 
@@ -55,7 +55,7 @@ Kokoro is a lightweight TTS model that provides high-quality speech with minimal
 
 1. Install Kokoro package:
    ```bash
-   pip install kokoro-tts
+   pip install -r requirements.txt
    ```
 
 2. Start the book reader server:
@@ -64,7 +64,7 @@ Kokoro is a lightweight TTS model that provides high-quality speech with minimal
    uvicorn app:app --port 7860
    ```
 
-3. Open http://localhost:7860 → Settings → select Kokoro voice (kokoro-am-male)
+3. Open http://localhost:7860 → Settings → select Kokoro voice (kokoro-am_adam)
 
 4. Load a book/chapter → click Play → audio plays via Kokoro
 
@@ -72,7 +72,7 @@ Kokoro is a lightweight TTS model that provides high-quality speech with minimal
    ```bash
    curl -X POST http://localhost:7860/api/tts \
      -H "Content-Type: application/json" \
-     -d '{"text": "Hello world", "voice": "kokoro-am-male", "speed": 1.0}'
+     -d '{"text": "Hello world", "voice": "kokoro-am_adam", "speed": 1.0}'
    ```
    Expected: HTTP 200 + valid WAV audio
 
