@@ -24,6 +24,10 @@ SUITES = [
     "test_b11.py",        # B11 Bookmarks + highlights
     "test_b12.py",        # B12 Phone bottom-bar
     "test_p0_kokoro_tts.py", "test_paradee.py", "test_parts.py", "test_audio_jobs.py",  # P0 Kokoro TTS integration
+    "test_m1_map.py",     # Mental Map M1
+    "test_llama_cleanup.py",  # L1 local LLM (llama.cpp + qwen)
+    "test_map_chat.py",
+    "test_b13_overlay.py",  # B13 map overlay in reader
 ]
 
 failed = []

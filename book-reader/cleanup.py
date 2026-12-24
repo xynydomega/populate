@@ -2,7 +2,7 @@ import os
 
 import httpx
 
-LMSTUDIO_URL = os.environ.get("LMSTUDIO_URL", "http://localhost:1234/v1")
+LLAMA_URL = os.environ.get("LLAMA_URL", "http://localhost:8080/v1")
 
 _SYSTEM_PROMPT = (
     "You prepare book text for a text-to-speech engine. Rewrite the passage so it sounds "
@@ -15,7 +15,7 @@ _SYSTEM_PROMPT = (
 
 
 def _client() -> httpx.Client:
-    return httpx.Client(base_url=LMSTUDIO_URL, timeout=httpx.Timeout(180.0, connect=3.0))
+    return httpx.Client(base_url=LLAMA_URL, timeout=httpx.Timeout(300.0, connect=3.0))
 
 
 def available() -> bool:
@@ -37,34 +37,72 @@ def model_id() -> str | None:
         return None
     if not models:
         return None
+    pick = models[0]
     for m in models:
-        if "gemma" in m.lower():
-            return m
-    return models[0]
+        if "qwen" in m.lower():
+            pick = m
+            break
+    if "\\" in pick or "/" in pick:
+        pick = os.path.splitext(os.path.basename(pick))[0]
+    return pick
 
 
-def enhance_text(text: str) -> str:
+def split_chunks(text: str) -> list[str]:
+    return _chunk_for_llm(text, 2500)
+
+
+def enhance_chunk(chunk: str) -> str:
     model = model_id()
     if not model:
         raise RuntimeError("No local model available")
-    chunks = _chunk_for_llm(text, 3500)
-    out_parts = []
     with _client() as client:
-        for chunk in chunks:
-            r = client.post(
-                "/chat/completions",
-                json={
-                    "model": model,
-                    "messages": [
-                        {"role": "system", "content": _SYSTEM_PROMPT},
-                        {"role": "user", "content": chunk},
-                    ],
-                    "temperature": 0.2,
-                },
-            )
-            r.raise_for_status()
-            out_parts.append(r.json()["choices"][0]["message"]["content"].strip())
-    return "\n\n".join(out_parts)
+        r = client.post(
+            "/chat/completions",
+            json={
+                "model": model,
+                "messages": [
+                    {"role": "system", "content": _SYSTEM_PROMPT},
+                    {"role": "user", "content": chunk},
+                ],
+                "temperature": 0.2,
+            },
+        )
+        r.raise_for_status()
+        return r.json()["choices"][0]["message"]["content"].strip()
+
+
+def enhance_text(text: str) -> str:
+    return "\n\n".join(enhance_chunk(chunk) for chunk in split_chunks(text))
+
+
+_CHAT_SYSTEM_PROMPT = (
+    "You are the assistant inside Populate's mental map. Reply in plain text only "
+    "(no markdown, no bold, no lists, no numbering, no quotes around the reply). "
+    "Stay under 60 words: 2-4 short sentences, friendly and direct, suitable to be "
+    "read aloud by a TTS voice. Never stop mid-thought — always finish the sentence "
+    "you are on, even if you must cut the answer short."
+)
+
+
+def chat(message: str) -> str:
+    model = model_id()
+    if not model:
+        raise RuntimeError("No local model available")
+    with _client() as client:
+        r = client.post(
+            "/chat/completions",
+            json={
+                "model": model,
+                "messages": [
+                    {"role": "system", "content": _CHAT_SYSTEM_PROMPT},
+                    {"role": "user", "content": message},
+                ],
+                "temperature": 0.3,
+                "max_tokens": 300,
+            },
+        )
+        r.raise_for_status()
+        return r.json()["choices"][0]["message"]["content"].strip()
 
 
 def _chunk_for_llm(text: str, max_chars: int) -> list[str]:

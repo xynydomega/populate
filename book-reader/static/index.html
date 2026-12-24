@@ -185,6 +185,9 @@
   .modal-box h3 { margin: 0 0 8px; font-size: 17px; }
   .modal-box p { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
 
+  #mapOverlay { position:fixed; inset:0; z-index:200; background:var(--bg); }
+  #mapFrame { width:100%; height:100%; border:0; display:block; }
+
   .drop-overlay {
     position: fixed; inset: 0; z-index: 60; display: none;
     background: var(--overlay); align-items: center; justify-content: center;
@@ -233,6 +236,7 @@
   <h1>Book Reader</h1>
   <span id="aiBadge" style="font-size:12px;color:var(--muted)"></span>
   <div class="spacer"></div>
+  <a id="mapLink" class="btn secondary" href="/map" style="text-decoration:none">Mental Map</a>
   <label class="btn" for="fileInput">Upload book</label>
   <input id="fileInput" type="file" accept=".epub,.pdf,.docx,.txt,.md,.html,.htm" hidden>
   <button id="refreshBtn" class="btn secondary" title="Reload library and book info">Refresh</button>
@@ -337,6 +341,7 @@
     </div>
   </div>
 </div>
+<div id="mapOverlay" hidden></div>
 <audio id="audio" hidden></audio>
 
 <script>
@@ -344,7 +349,7 @@ const $ = (id) => document.getElementById(id);
 const state = {
   books: [], book: null, chapterIdx: 0, sentIdx: 0, resumeIdx: 0,
   playing: false, busy: false, cache: new Map(), audioUrl: null,
-  voice: "", speed: 1.0, gemma: false, collapsed: new Set,
+  voice: "", speed: 1.0, llm: false, collapsed: new Set,
   theme: "dark",
   fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif",
   fontSize: "16px",
@@ -374,9 +379,9 @@ async function api(path, opts = {}) {
 async function refreshStatus() {
   try {
     const s = await (await api("/api/status")).json();
-    state.gemma = s.gemma;
-    $("aiBadge").textContent = s.gemma ? "Local AI: " + (s.gemma_model || "connected") : "";
-    $("enhanceBtn").hidden = !s.gemma;
+    state.llm = s.llm;
+    $("aiBadge").textContent = s.llm ? "Local AI: " + (s.llm_model || "connected") : "";
+    $("enhanceBtn").hidden = !s.llm;
     const vs = $("voiceSelect");
     vs.innerHTML = "";
     for (const v of s.voices) {
@@ -786,18 +791,51 @@ $("bottomNextBtn").onclick = () => $("nextBtn").click();
 $("enhanceBtn").onclick = async () => {
   if (!state.book || !currentChapter) return;
   const btn = $("enhanceBtn");
+  const base = `/api/books/${state.book.id}/chapters/${state.chapterIdx}/enhance`;
+  const sameSentences = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
   btn.disabled = true;
   btn.innerHTML = '<span class="spin"></span> Cleaning';
   try {
-    const res = await (await api(`/api/books/${state.book.id}/chapters/${state.chapterIdx}/enhance`, { method: "POST" })).json();
-    currentChapter.sentences = res.sentences;
-    currentChapter.sentence_pages = null;
-    stopPlayback();
-    state.sentIdx = 0;
-    state.cache.clear();
-    renderStage();
-    updateProgress();
-    toast("Chapter cleaned up with local AI");
+    let started = null;
+    try {
+      started = await (await api(base, { method: "POST" })).json();
+    } catch (e) {
+      if (e.message !== "Enhance already running") throw e;
+    }
+    if (started && started.total != null) {
+      btn.innerHTML = '<span class="spin"></span> Cleaning 0/' + started.total;
+    }
+    const deadline = Date.now() + 30 * 60 * 1000;
+    const chIdx = state.chapterIdx;
+    for (;;) {
+      await new Promise(r => setTimeout(r, 1000));
+      if (state.chapterIdx !== chIdx) break;
+      const st = await (await api(base + "/status")).json();
+      if (st.state === "running") {
+        btn.innerHTML = '<span class="spin"></span> Cleaning ' + st.chunk + '/' + st.total;
+        if (st.sentences && !sameSentences(st.sentences, currentChapter.sentences)) {
+          currentChapter.sentences = st.sentences;
+          currentChapter.sentence_pages = null;
+          state.cache.clear();
+          if (state.sentIdx >= currentChapter.sentences.length) {
+            state.sentIdx = Math.max(0, currentChapter.sentences.length - 1);
+          }
+          renderStage();
+        }
+        if (Date.now() > deadline) throw new Error("AI cleanup timed out");
+        continue;
+      }
+      if (st.state === "error") throw new Error(st.error || "AI cleanup failed");
+      currentChapter.sentences = st.sentences || (started && started.sentences) || currentChapter.sentences;
+      currentChapter.sentence_pages = null;
+      stopPlayback();
+      state.sentIdx = 0;
+      state.cache.clear();
+      renderStage();
+      updateProgress();
+      toast("Chapter cleaned up with local AI");
+      break;
+    }
   } catch (e) {
     toast(e.message);
   } finally {
@@ -937,6 +975,35 @@ window.addEventListener("drop", (e) => {
   if (file) uploadFile(file);
 });
 
+const mapOverlay = $("mapOverlay");
+let mapFrame = null;
+
+function openMapOverlay() {
+  if (!mapFrame) {
+    mapFrame = document.createElement("iframe");
+    mapFrame.id = "mapFrame";
+    mapFrame.src = "/map";
+    mapFrame.title = "Mental Map";
+    mapOverlay.appendChild(mapFrame);
+  }
+  mapOverlay.hidden = false;
+}
+
+function closeMapOverlay() {
+  mapOverlay.hidden = true;
+}
+
+$("mapLink").onclick = (e) => {
+  e.preventDefault();
+  openMapOverlay();
+};
+
+window.addEventListener("message", (e) => {
+  if (!e.data || e.data.type !== "close-map") return;
+  if (mapFrame && e.source !== mapFrame.contentWindow) return;
+  closeMapOverlay();
+});
+
 // --- keyboard shortcuts ---
 document.addEventListener("keydown", (e) => {
   const t = e.target;
@@ -948,6 +1015,10 @@ document.addEventListener("keydown", (e) => {
   // let Space natively activate a focused button/link
   const onControl = t && (t.tagName === "BUTTON" || t.tagName === "A");
   if (e.key === "Escape") {
+    if (!mapOverlay.hidden) {
+      closeMapOverlay();
+      return;
+    }
     $("resultsPanel").classList.remove("visible");
     if (t && t.blur) t.blur();
     return;

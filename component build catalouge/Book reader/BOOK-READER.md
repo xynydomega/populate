@@ -55,6 +55,10 @@ Built to be easy for **people** to read and easy for **machines** to use.
 - **B8 ✅** — SQLite storage (P1): one `books.db` for books/progress/settings/marks; legacy JSON migration on boot; originals kept on disk
 - **B9 ✅** — HTML files (P2): `.html`/`.htm` upload, chapter split on headings, junk stripped
 - **B10 ✅** — OCR for scanned PDFs (P2): detect no text layer → tesseract OCR if available, else graceful warning on status/book meta + UI toast
+- **B11 ✅** — Bookmarks and highlights
+- **B12 ✅** — Bottom playback bar on phones
+
+- **B13 ✅** — Reader survives the map: "Mental Map" opens as a full-screen overlay so playback, AI cleanup and reading position keep running underneath; closing the overlay returns you exactly where you were (tests 19/19, 12-24; manual test pending)
 
 ---
 
@@ -93,6 +97,7 @@ Built to be easy for **people** to read and easy for **machines** to use.
 | B10 ✅ | OCR scanned PDFs | done |
 - B11 ✅ | Bookmarks + highlights | done |
 | B12 ✅ | Phone bottom-bar | done |
+| B13 ✅ | Reader keeps running under the map overlay | done |
 | **Total** | | **22–32 h** |
 
 **→ 3–5 working days** (2–3 focused days)

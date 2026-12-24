@@ -12,7 +12,9 @@
 
 | Feature | Components done | Feature completed? |
 |---------|-----------------|--------------------|
-| Book Reader | B0, B1, B1b–B1e, B2–B12 | ✅ FEATURE-COMPLETED (2026-12-23) |
+| Book Reader | B0, B1, B1b–B1e, B2–B13 | ✅ FEATURE-COMPLETED (2026-12-23) · B13 added 12-24 |
+| Mental Map | M1–M4 (tests passed: `mental map\M1-OPEN.md`, `M2-ZOOM.md`, `M3-SHELL.md`, `M4-MANUAL.md`) | Manual passed 12-24; updates + pending questions later |
+| Local LLM | L1, L2 (tests passed: `local llm\L1.md`, `L2.md`) | ✅ FEATURE-COMPLETED (2026-12-24) |
 
 ## Contents
 - `book reader\B0.md`
@@ -32,4 +34,11 @@
 - `book reader\B10.md`
 - `book reader\B11.md`
 - `book reader\B12.md`
+- `book reader\B13.md`
 - `book reader\FEATURE-COMPLETED.md`
+- `mental map\M1-OPEN.md`
+- `mental map\M2-ZOOM.md`
+- `mental map\M3-SHELL.md`
+- `mental map\M4-MANUAL.md`
+- `local llm\L1.md`
+- `local llm\L2.md`

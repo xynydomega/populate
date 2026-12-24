@@ -1,11 +1,12 @@
 # Kokoro TTS — Build Plan
 
 ## Status
-- **Phase:** P0 (REOPENED; automated tests pass, awaiting manual test)
+- **Phase:** P0 manual test **partial (12-24)**: voices play, **but the chosen voice is NOT remembered after reload — bug reported 12-24, fix not yet planned**
 - **Why reopened:** app ran on Python 3.14; kokoro 0.9.4 needs <3.13. Voice names were invalid, audio had no WAV header, and the tests never executed.
 - **Prerequisites:**
   - [x] Python 3.12 installed
   - [x] User approved plan (2026-12-22)
+  - [ ] Voice-save bug fixed and re-tested (reported 12-24)
 
 ## Build Plan
 1. [x] Rewrite this plan.
@@ -14,6 +15,7 @@
 4. [x] Rewrite `test_p0_kokoro_tts.py` so tests execute and fail if Kokoro is missing.
 5. [x] Run all suites.
 6. [x] Update completed component MD, build sheet, status table, README.
+7. [ ] **NEW (reported 12-24):** fix voice persistence — the chosen Kokoro voice is not remembered after reload. Investigate `PUT/GET /api/settings` save path + the reader's voiceSelect persist flow.
 
 | File | Change |
 |---|---|

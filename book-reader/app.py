@@ -1,5 +1,6 @@
 import asyncio
 import shutil
+import threading
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -112,11 +113,16 @@ async def index():
     return FileResponse(STATIC_DIR / "index.html")
 
 
+@app.get("/map")
+async def mental_map():
+    return FileResponse(STATIC_DIR / "map.html")
+
+
 @app.get("/api/status")
 async def status():
     voices = await run_in_threadpool(tts.list_voices)
-    gemma = await run_in_threadpool(cleanup.available)
-    return {"voices": voices, "gemma": gemma, "gemma_model": cleanup.model_id() if gemma else None}
+    llm = await run_in_threadpool(cleanup.available)
+    return {"voices": voices, "llm": llm, "llm_model": cleanup.model_id() if llm else None}
 
 
 _PARSE_STATUS: dict[str, dict] = {}
@@ -139,6 +145,20 @@ def _prune_status() -> None:
         if st.get("status") in ("ready", "error") and now - st.get("updated", 0) > 3600
     ]:
         _PARSE_STATUS.pop(bid, None)
+
+
+_ENHANCE_STATUS: dict[str, dict] = {}
+
+
+def _prune_enhance() -> None:
+    while len(_ENHANCE_STATUS) > 20:
+        stale = next(
+            (k for k, st in _ENHANCE_STATUS.items() if st.get("state") != "running"),
+            None,
+        )
+        if stale is None:
+            break
+        _ENHANCE_STATUS.pop(stale, None)
 
 
 async def _parse_background(book_id: str, dest: Path, ext: str, name: str) -> None:
@@ -380,24 +400,77 @@ async def load_settings():
     }
 
 
-@app.post("/api/books/{book_id}/chapters/{index}/enhance")
+def _run_enhance(book_id: str, index: int) -> None:
+    key = f"{book_id}:{index}"
+    try:
+        book = _load_book(book_id)
+        ch = book["chapters"][index]
+        original = ch["original_text"]
+        chunks = cleanup.split_chunks(original)
+        total = len(chunks)
+        cleaned_parts: list[str] = []
+        for i, chunk in enumerate(chunks):
+            job = _ENHANCE_STATUS.get(key)
+            if job is None or job.get("state") != "running":
+                return
+            piece = cleanup.enhance_chunk(chunk)
+            cleaned_parts.append(piece)
+            ch["text"] = "\n\n".join(cleaned_parts + chunks[i + 1:])
+            ch["sentences"] = tts.split_sentences(ch["text"])
+            ch.pop("sentence_pages", None)
+            _save_book(book)
+            job = _ENHANCE_STATUS.get(key)
+            if job is None or job.get("state") != "running":
+                return
+            job["chunk"] = i + 1
+            job["sentences"] = ch["sentences"]
+        ch["text"] = "\n\n".join(cleaned_parts)
+        ch["sentences"] = tts.split_sentences(ch["text"])
+        ch.pop("sentence_pages", None)
+        _save_book(book)
+        job = _ENHANCE_STATUS.get(key)
+        if job is None or job.get("state") != "running":
+            return
+        job.update({"state": "done", "chunk": total, "sentences": ch["sentences"]})
+    except Exception as e:
+        job = _ENHANCE_STATUS.get(key)
+        if job is not None:
+            job.update({"state": "error", "error": str(e) or "AI cleanup failed"})
+
+
+@app.post("/api/books/{book_id}/chapters/{index}/enhance", status_code=202)
 async def enhance_chapter(book_id: str, index: int):
     book = _load_book(book_id)
     if index < 0 or index >= len(book["chapters"]):
         raise HTTPException(404, "Chapter not found")
     if not cleanup.available():
-        raise HTTPException(503, "Local AI (LM Studio) is not running")
+        raise HTTPException(503, "Local AI (llama.cpp) is not running")
+    key = f"{book_id}:{index}"
+    job = _ENHANCE_STATUS.get(key)
+    if job is not None and job.get("state") == "running":
+        raise HTTPException(409, "Enhance already running")
     ch = book["chapters"][index]
-    try:
-        cleaned = await run_in_threadpool(cleanup.enhance_text, ch["text"])
-    except Exception as e:
-        raise HTTPException(502, f"AI cleanup failed: {e}")
-    ch["original_text"] = ch.get("original_text", ch["text"])
-    ch["text"] = cleaned
-    ch["sentences"] = tts.split_sentences(cleaned)
-    ch.pop("sentence_pages", None)
+    ch.setdefault("original_text", ch["text"])
     _save_book(book)
-    return {"sentences": ch["sentences"], "chars": len(cleaned), "sentence_pages": None}
+    total = len(cleanup.split_chunks(ch["original_text"]))
+    _prune_enhance()
+    _ENHANCE_STATUS[key] = {
+        "state": "running",
+        "chunk": 0,
+        "total": total,
+        "sentences": None,
+        "error": None,
+    }
+    threading.Thread(target=_run_enhance, args=(book_id, index), daemon=True).start()
+    return {"state": "running", "chunk": 0, "total": total}
+
+
+@app.get("/api/books/{book_id}/chapters/{index}/enhance/status")
+async def enhance_status(book_id: str, index: int):
+    job = _ENHANCE_STATUS.get(f"{book_id}:{index}")
+    if job is None:
+        raise HTTPException(404, "No enhance job for this chapter")
+    return {k: job.get(k) for k in ("state", "chunk", "total", "sentences", "error")}
 
 
 @app.post("/api/tts")
@@ -409,6 +482,24 @@ async def synthesize(req: TTSRequest):
     except ValueError as e:
         raise HTTPException(400, str(e))
     return Response(content=wav, media_type="audio/wav")
+
+
+class ChatRequest(BaseModel):
+    message: str
+
+
+@app.post("/api/map/chat")
+async def map_chat(req: ChatRequest):
+    message = req.message
+    if not message.strip():
+        raise HTTPException(400, "Say something first")
+    if not cleanup.available():
+        raise HTTPException(503, "Local AI (llama.cpp) is not running")
+    try:
+        reply = await run_in_threadpool(cleanup.chat, message)
+    except Exception as e:
+        raise HTTPException(502, f"AI chat failed: {e}")
+    return {"reply": reply}
 
 
 audio_jobs.register(app, _load_book)

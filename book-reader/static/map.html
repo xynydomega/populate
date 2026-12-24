@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Mental Map</title>
+<style>
+  :root { --bg:#12141a; --panel:#1b1e27; --text:#e8eaf0; --muted:#8b91a5; --border:#2a2f3d;
+          --topic:#4a7dff; --concept:#2db87a; --detail:#e8a838; }
+  body.light { --bg:#f8f9fa; --panel:#fff; --text:#12141a; --muted:#495057; --border:#dee2e6;
+               --topic:#3366e6; --concept:#1f9e65; --detail:#c98a1e; }
+  * { box-sizing: border-box; }
+  body { margin:0; height:100vh; display:flex; flex-direction:column; background:var(--bg); color:var(--text);
+         font-family:system-ui,-apple-system,"Segoe UI",sans-serif; overflow:hidden; }
+  header { display:flex; align-items:center; gap:12px; padding:10px 16px; background:var(--panel); border-bottom:1px solid var(--border); flex-shrink:0; z-index:20; }
+  #menuBtn { width:40px; height:40px; border:1px solid var(--border); border-radius:8px; background:transparent;
+    color:var(--text); font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  header h1 { font-size:18px; margin:0; flex-shrink:0; }
+  #searchBar { flex:1; max-width:320px; margin-left:auto; }
+  #searchBar input { width:100%; padding:9px 14px; border:1px solid var(--border); border-radius:999px;
+    background:var(--bg); color:var(--text); font-size:14px; outline:none; }
+  #searchBar input::placeholder { color:var(--muted); }
+  #menuDropdown { position:absolute; top:56px; left:16px; min-width:220px; background:var(--panel);
+    border:1px solid var(--border); border-radius:10px; padding:6px; z-index:30; display:none;
+    box-shadow:0 8px 24px rgba(0,0,0,0.35); }
+  #menuDropdown.open { display:block; }
+  #menuDropdown a, #menuDropdown button { display:block; width:100%; text-align:left; padding:11px 14px;
+    border:none; background:transparent; color:var(--text); font-size:14px; border-radius:6px;
+    cursor:pointer; text-decoration:none; }
+  #menuDropdown a:hover, #menuDropdown button:hover { background:var(--bg); }
+  #menuDropdown .menu-label { padding:8px 14px 4px; font-size:11px; text-transform:uppercase; color:var(--muted); letter-spacing:0.06em; }
+  #menuDropdown hr { border:none; border-top:1px solid var(--border); margin:4px 0; }
+  #mapArea { flex:1; position:relative; overflow:hidden; cursor:grab; touch-action:none; background:var(--bg); }
+  #mapArea.dragging { cursor:grabbing; }
+  #mapWorld { position:absolute; width:4000px; height:4000px; left:50%; top:50%; transform-origin:0 0; will-change:transform; }
+  .cloud { position:absolute; background:rgba(255,255,255,0.08); border-radius:50%; pointer-events:none; }
+  body.light .cloud { background:rgba(0,0,0,0.06); }
+  .cloud::before, .cloud::after { content:""; position:absolute; background:inherit; border-radius:50%; }
+  .cloud::before { width:60%; height:80%; top:-40%; left:15%; }
+  .cloud::after { width:50%; height:70%; top:-30%; right:15%; }
+  #zoomIn, #zoomOut { position:absolute; right:16px; width:44px; height:44px; border:1px solid var(--border); border-radius:8px;
+    background:var(--panel); color:var(--text); font-size:22px; cursor:pointer; z-index:5; display:flex; align-items:center; justify-content:center; }
+  #zoomIn { top:16px; }
+  #zoomOut { top:68px; }
+  #zoomLevel { position:absolute; right:16px; top:120px; font-size:12px; color:var(--muted); background:var(--panel);
+    border:1px solid var(--border); border-radius:6px; padding:4px 8px; z-index:5; }
+  #hint { position:absolute; left:50%; bottom:80px; transform:translateX(-50%); font-size:13px; color:var(--muted);
+    background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:8px 14px; z-index:5; pointer-events:none;
+    transition:opacity 0.4s; }
+  #chatPill { position:absolute; left:50%; bottom:16px; transform:translateX(-50%); display:flex; align-items:center; gap:8px;
+    width:min(520px, calc(100% - 32px)); background:var(--panel); border:1px solid var(--border); border-radius:999px;
+    padding:6px 6px 6px 18px; z-index:6; }
+  #chatPill input { flex:1; border:none; background:transparent; color:var(--text); font-size:14px; outline:none; padding:8px 0; }
+  #chatPill input::placeholder { color:var(--muted); }
+  #chatSend { width:38px; height:38px; border:none; border-radius:50%; background:var(--border); color:var(--text);
+    font-size:16px; cursor:pointer; flex-shrink:0; }
+  #chatSend:hover { background:var(--muted); }
+  #chatSend:disabled { opacity:.5; cursor:default; }
+  #chatReply { position:absolute; left:50%; bottom:76px; transform:translateX(-50%); width:min(520px, calc(100% - 32px));
+    background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 14px; z-index:6;
+    max-height:40vh; }
+  #chatReplyScroll { height:4.6em; font-size:14px; line-height:1.45; overflow-y:auto; color:var(--text); }
+  .node { position:absolute; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    text-align:center; cursor:grab; user-select:none; color:#fff; font-weight:600; padding:8px;
+    transform:translate(-50%,-50%); z-index:2; line-height:1.15; word-break:break-word; overflow:hidden; }
+  .node:active { cursor:grabbing; }
+  .node.topic { width:120px; height:120px; font-size:15px; background:var(--topic); }
+  .node.concept { width:80px; height:80px; font-size:13px; background:var(--concept); }
+  .node.detail { width:50px; height:50px; font-size:11px; background:var(--detail); color:#1a1a1a; }
+  #createPanel { position:absolute; z-index:15; background:var(--panel); border:1px solid var(--border);
+    border-radius:10px; padding:12px; display:none; width:220px; box-shadow:0 8px 24px rgba(0,0,0,0.35); }
+  #createPanel.open { display:block; }
+  #createPanel input[type="text"] { width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:6px;
+    background:var(--bg); color:var(--text); font-size:14px; outline:none; margin-bottom:8px; }
+  #createPanel .type-row { display:flex; gap:6px; margin-bottom:10px; }
+  #createPanel .type-row button { flex:1; padding:7px 4px; border:1px solid var(--border); border-radius:6px;
+    background:var(--bg); color:var(--text); font-size:12px; cursor:pointer; }
+  #createPanel .type-row button.active { border-color:var(--topic); color:var(--topic); font-weight:600; }
+  #createPanel .actions { display:flex; gap:8px; }
+  #createPanel .actions button { flex:1; padding:8px; border-radius:6px; border:1px solid var(--border);
+    background:var(--bg); color:var(--text); font-size:13px; cursor:pointer; }
+  #createPanel .actions #confirmCreate { background:var(--topic); border-color:var(--topic); color:#fff; font-weight:600; }
+  #editPanel { position:absolute; z-index:15; background:var(--panel); border:1px solid var(--border);
+    border-radius:10px; padding:12px; display:none; width:220px; box-shadow:0 8px 24px rgba(0,0,0,0.35); }
+  #editPanel.open { display:block; }
+  #editPanel input[type="text"] { width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:6px;
+    background:var(--bg); color:var(--text); font-size:14px; outline:none; margin-bottom:8px; }
+  #editPanel .actions { display:flex; gap:8px; }
+  #editPanel .actions button { flex:1; padding:8px; border-radius:6px; border:1px solid var(--border);
+    background:var(--bg); color:var(--text); font-size:13px; cursor:pointer; }
+  #editPanel .actions #deleteNode { background:#c0392b; border-color:#c0392b; color:#fff; font-weight:600; }
+  #editPanel .actions #saveNode { background:var(--topic); border-color:var(--topic); color:#fff; font-weight:600; }
+</style>
+</head>
+<body>
+<header>
+  <button id="menuBtn" aria-label="Menu" aria-haspopup="true" aria-expanded="false" data-testid="menu-btn">&#9776;</button>
+  <h1>Mental Map</h1>
+  <div id="searchBar">
+    <input type="search" id="searchInput" placeholder="Search topics…" aria-label="Search" data-testid="search-input">
+  </div>
+</header>
+<nav id="menuDropdown" data-testid="menu-dropdown" aria-label="Main menu">
+  <a href="/" data-testid="menu-book-reader">Book Reader</a>
+  <hr>
+  <div class="menu-label">Topics</div>
+  <button type="button" data-testid="menu-topics">Topics</button>
+  <button type="button" data-testid="menu-recent-topics">Recent topics</button>
+  <hr>
+  <button type="button" data-testid="menu-ai-chat">AI assistant chat</button>
+  <button type="button" data-testid="menu-organise">Organise</button>
+  <div class="menu-label">Track</div>
+  <button type="button" data-testid="menu-activities">Activities</button>
+  <button type="button" data-testid="menu-tracker">Tracker</button>
+</nav>
+<div id="mapArea" data-testid="map-area">
+  <div id="mapWorld" data-testid="map-world"></div>
+  <button id="zoomIn" aria-label="Zoom in" data-testid="zoom-in">+</button>
+  <button id="zoomOut" aria-label="Zoom out" data-testid="zoom-out">−</button>
+  <div id="zoomLevel" data-testid="zoom-level">100%</div>
+  <div id="hint">Click empty space to add a node · drag to move · scroll to zoom</div>
+  <div id="createPanel" data-testid="create-panel">
+    <input type="text" id="nodeName" placeholder="Name…" data-testid="node-name">
+    <div class="type-row">
+      <button type="button" data-type="topic" class="active" data-testid="type-topic">Topic</button>
+      <button type="button" data-type="concept" data-testid="type-concept">Concept</button>
+      <button type="button" data-type="detail" data-testid="type-detail">Detail</button>
+    </div>
+    <div class="actions">
+      <button type="button" id="cancelCreate">Cancel</button>
+      <button type="button" id="confirmCreate" data-testid="confirm-create">Add</button>
+    </div>
+  </div>
+  <div id="editPanel" data-testid="edit-panel">
+    <input type="text" id="editName" placeholder="Name…" data-testid="edit-name">
+    <div class="actions">
+      <button type="button" id="deleteNode" data-testid="delete-node">Delete</button>
+      <button type="button" id="saveNode" data-testid="save-node">Save</button>
+    </div>
+  </div>
+  <div id="chatReply" data-testid="chat-reply" hidden>
+    <div id="chatReplyScroll"></div>
+  </div>
+  <form id="chatPill" data-testid="chat-pill" autocomplete="off">
+    <input type="text" id="chatInput" placeholder="Ask the AI assistant…" aria-label="Chat message" data-testid="chat-input">
+    <button type="submit" id="chatSend" aria-label="Send" data-testid="chat-send">&#8593;</button>
+  </form>
+</div>
+<script>
+(function () {
+  try {
+    const s = JSON.parse(localStorage.getItem("readerSettings") || "{}");
+    if (s.theme === "light") document.body.classList.add("light");
+  } catch (e) {}
+
+  const menuBtn = document.getElementById("menuBtn");
+  const menu = document.getElementById("menuDropdown");
+  menuBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    const open = menu.classList.toggle("open");
+    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  document.addEventListener("click", function (e) {
+    if (!menu.contains(e.target) && e.target !== menuBtn) {
+      menu.classList.remove("open");
+      menuBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  menu.querySelector('[data-testid="menu-book-reader"]').addEventListener("click", function (e) {
+    if (window.self !== window.top) {
+      e.preventDefault();
+      parent.postMessage({ type: "close-map" }, "*");
+      menu.classList.remove("open");
+      menuBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) {
+      e.target.blur();
+      return;
+    }
+    if (window.self !== window.top) parent.postMessage({ type: "close-map" }, "*");
+  });
+
+  const chatReply = document.getElementById("chatReply");
+  const chatReplyScroll = document.getElementById("chatReplyScroll");
+  const chatSend = document.getElementById("chatSend");
+  const chatAudio = new Audio();
+  const chatCache = new Map();
+  let chatToken = 0;
+  let chatPlayResolve = null;
+  let chatTouchY = null;
+
+  function stopChatAudio() {
+    chatAudio.pause();
+    chatAudio.removeAttribute("src");
+    if (chatPlayResolve) {
+      const done = chatPlayResolve;
+      chatPlayResolve = null;
+      done(false);
+    }
+  }
+
+  async function chatVoiceSettings() {
+    let srv = null;
+    try { srv = await (await fetch("/api/settings")).json(); } catch (e) {}
+    let local = {};
+    try { local = JSON.parse(localStorage.getItem("readerSettings") || "{}"); } catch (e) {}
+    let voice = (srv && srv.voice) || local.voice || "";
+    let speed = parseFloat((srv && srv.speed) || local.speed) || 1.0;
+    try {
+      const st = await (await fetch("/api/status")).json();
+      const voices = st.voices || [];
+      if (!voices.includes(voice)) voice = voices.includes("paradee-heart") ? "paradee-heart" : voices[0] || "";
+    } catch (e) {}
+    return { voice: voice, speed: speed };
+  }
+
+  async function chatTtsUrl(text, voice, speed) {
+    const key = voice + "|" + speed + "|" + text;
+    if (chatCache.has(key)) return chatCache.get(key);
+    const r = await fetch("/api/tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: text, voice: voice, speed: speed }),
+    });
+    if (!r.ok) {
+      let msg = r.statusText;
+      try { msg = (await r.json()).detail || msg; } catch (e) {}
+      throw new Error(msg);
+    }
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+    chatCache.set(key, url);
+    if (chatCache.size > 60) {
+      const first = chatCache.keys().next().value;
+      URL.revokeObjectURL(chatCache.get(first));
+      chatCache.delete(first);
+    }
+    return url;
+  }
+
+  function playChatAudio(url) {
+    return new Promise(function (resolve) {
+      function onEnded() { finish(true); }
+      function onError() { finish(false); }
+      function finish(ok) {
+        chatAudio.removeEventListener("ended", onEnded);
+        chatAudio.removeEventListener("error", onError);
+        if (chatPlayResolve === finish) chatPlayResolve = null;
+        resolve(ok);
+      }
+      chatPlayResolve = finish;
+      chatAudio.addEventListener("ended", onEnded);
+      chatAudio.addEventListener("error", onError);
+      chatAudio.src = url;
+      chatAudio.playbackRate = 1;
+      chatAudio.play().catch(function () { finish(false); });
+    });
+  }
+
+  function alignChatSpan(span) {
+    if (!span) return;
+    span.scrollIntoView({ block: "nearest" });
+  }
+
+  async function speakReply(texts, spans, token) {
+    if (token !== chatToken) return;
+    const vs = await chatVoiceSettings();
+    for (let i = 0; i < texts.length; i++) {
+      if (token !== chatToken) return;
+      alignChatSpan(spans[i]);
+      let url;
+      try {
+        url = await chatTtsUrl(texts[i], vs.voice, vs.speed);
+      } catch (e) {
+        return;
+      }
+      if (token !== chatToken) return;
+      const ok = await playChatAudio(url);
+      if (token !== chatToken) return;
+      if (!ok) return;
+      alignChatSpan(spans[i]);
+    }
+  }
+
+  document.getElementById("chatPill").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const input = document.getElementById("chatInput");
+    const message = input.value;
+    input.value = "";
+    const token = ++chatToken;
+    stopChatAudio();
+    chatReply.hidden = true;
+    chatReplyScroll.textContent = "";
+    chatSend.disabled = true;
+    try {
+      const r = await fetch("/api/map/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: message }),
+      });
+      if (!r.ok) {
+        let msg = r.statusText;
+        try { msg = (await r.json()).detail || msg; } catch (err) {}
+        if (token !== chatToken) return;
+        chatReplyScroll.textContent = msg;
+        chatReply.hidden = false;
+        chatSend.disabled = false;
+        return;
+      }
+      const data = await r.json();
+      if (token !== chatToken) return;
+      const parts = (data.reply || "").match(/[^.!?]+[.!?]*/g) || [];
+      const texts = parts.map(function (s) { return s.trim(); }).filter(Boolean);
+      const spans = texts.map(function (t) {
+        const span = document.createElement("span");
+        span.className = "rSent";
+        span.textContent = t + " ";
+        chatReplyScroll.appendChild(span);
+        return span;
+      });
+      chatReply.hidden = false;
+      chatReplyScroll.scrollTop = 0;
+      chatSend.disabled = false;
+      await speakReply(texts, spans, token).catch(function () {});
+    } catch (err) {
+      if (token !== chatToken) return;
+      chatReplyScroll.textContent = err.message || String(err);
+      chatReply.hidden = false;
+      chatSend.disabled = false;
+    }
+  });
+
+  chatReplyScroll.addEventListener("wheel", function (e) {
+    e.stopPropagation();
+  });
+  chatReplyScroll.addEventListener("touchstart", function (e) {
+    chatTouchY = e.touches[0].clientY;
+  }, { passive: true });
+  chatReplyScroll.addEventListener("touchmove", function (e) {
+    if (chatTouchY === null) return;
+    const y = e.touches[0].clientY;
+    chatReplyScroll.scrollTop -= y - chatTouchY;
+    chatTouchY = y;
+  }, { passive: true });
+  chatReplyScroll.addEventListener("touchend", function () {
+    chatTouchY = null;
+  }, { passive: true });
+
+  const area = document.getElementById("mapArea");
+  const world = document.getElementById("mapWorld");
+  const zoomLabel = document.getElementById("zoomLevel");
+  const hint = document.getElementById("hint");
+  const createPanel = document.getElementById("createPanel");
+  const editPanel = document.getElementById("editPanel");
+  const nodeNameInput = document.getElementById("nodeName");
+  const editNameInput = document.getElementById("editName");
+
+  let scale = 1, tx = 0, ty = 0;
+  const MIN = 0.3, MAX = 4;
+  let dragging = false, startX = 0, startY = 0, originX = 0, originY = 0;
+  const pointers = new Map();
+  let pinchStartDist = 0, pinchStartScale = 1;
+  let clickX = 0, clickY = 0, moved = false;
+  let createType = "topic";
+  let createWorldX = 0, createWorldY = 0;
+  let editingId = null;
+  let nodeSeq = 0;
+  let nodes = [];
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function apply() {
+    world.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + scale + ")";
+    zoomLabel.textContent = Math.round(scale * 100) + "%";
+  }
+  function zoomAt(cx, cy, newScale) {
+    const rect = area.getBoundingClientRect();
+    const px = cx - rect.left - rect.width / 2;
+    const py = cy - rect.top - rect.height / 2;
+    const old = scale;
+    scale = clamp(newScale, MIN, MAX);
+    tx = px - (px - tx) * (scale / old);
+    ty = py - (py - ty) * (scale / old);
+    apply();
+  }
+  function screenToWorld(sx, sy) {
+    const rect = area.getBoundingClientRect();
+    const cx = sx - rect.left - rect.width / 2;
+    const cy = sy - rect.top - rect.height / 2;
+    return { x: (cx - tx) / scale, y: (cy - ty) / scale };
+  }
+
+  function loadNodes() {
+    try { nodes = JSON.parse(localStorage.getItem("mentalMapNodes") || "[]"); }
+    catch (e) { nodes = []; }
+    nodeSeq = nodes.reduce(function (m, n) { return Math.max(m, n.id); }, 0);
+    nodes.forEach(renderNode);
+  }
+  function saveNodes() {
+    localStorage.setItem("mentalMapNodes", JSON.stringify(nodes));
+  }
+  function renderNode(n) {
+    let el = document.getElementById("node-" + n.id);
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "node-" + n.id;
+      el.className = "node " + n.type;
+      el.setAttribute("data-testid", "node");
+      el.setAttribute("data-node-id", String(n.id));
+      world.appendChild(el);
+    }
+    el.textContent = n.label;
+    el.style.left = n.x + "px";
+    el.style.top = n.y + "px";
+  }
+
+  function spawnClouds() {
+    const n = 14;
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement("div");
+      c.className = "cloud";
+      c.setAttribute("data-testid", "cloud");
+      const w = 120 + Math.random() * 220;
+      c.style.width = w + "px";
+      c.style.height = w * 0.45 + "px";
+      c.style.left = Math.random() * 3600 + "px";
+      c.style.top = Math.random() * 3600 + "px";
+      c.dataset.speed = (0.15 + Math.random() * 0.35).toFixed(2);
+      c.dataset.baseX = parseFloat(c.style.left);
+      world.appendChild(c);
+    }
+  }
+  function driftClouds(t) {
+    world.querySelectorAll(".cloud").forEach(function (c, i) {
+      const sp = parseFloat(c.dataset.speed);
+      const base = parseFloat(c.dataset.baseX);
+      c.style.left = base + Math.sin(t / 4000 + i) * 60 * sp + "px";
+    });
+    requestAnimationFrame(driftClouds);
+  }
+
+  function isUiTarget(t) {
+    return t.closest("button, input, form, nav, #chatPill, #chatReply, #zoomLevel, #createPanel, #editPanel, .node");
+  }
+  function hidePanels() {
+    createPanel.classList.remove("open");
+    editPanel.classList.remove("open");
+    editingId = null;
+  }
+
+  function openCreate(sx, sy) {
+    editPanel.classList.remove("open");
+    const w = screenToWorld(sx, sy);
+    createWorldX = w.x;
+    createWorldY = w.y;
+    nodeNameInput.value = "";
+    createType = "topic";
+    createPanel.querySelectorAll(".type-row button").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.type === "topic");
+    });
+    const rect = area.getBoundingClientRect();
+    let px = sx - rect.left;
+    let py = sy - rect.top;
+    px = Math.min(px, rect.width - 236);
+    py = Math.min(py, rect.height - 180);
+    createPanel.style.left = Math.max(8, px) + "px";
+    createPanel.style.top = Math.max(8, py) + "px";
+    createPanel.classList.add("open");
+    nodeNameInput.focus();
+  }
+
+  function openEdit(n, sx, sy) {
+    createPanel.classList.remove("open");
+    editingId = n.id;
+    editNameInput.value = n.label;
+    const rect = area.getBoundingClientRect();
+    let px = sx - rect.left + 10;
+    let py = sy - rect.top + 10;
+    px = Math.min(px, rect.width - 236);
+    py = Math.min(py, rect.height - 120);
+    editPanel.style.left = Math.max(8, px) + "px";
+    editPanel.style.top = Math.max(8, py) + "px";
+    editPanel.classList.add("open");
+    editNameInput.focus();
+    editNameInput.select();
+  }
+
+  createPanel.querySelectorAll(".type-row button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      createType = btn.dataset.type;
+      createPanel.querySelectorAll(".type-row button").forEach(function (b) {
+        b.classList.toggle("active", b === btn);
+      });
+    });
+  });
+  document.getElementById("cancelCreate").addEventListener("click", hidePanels);
+  document.getElementById("confirmCreate").addEventListener("click", function () {
+    const label = nodeNameInput.value.trim();
+    if (!label) { nodeNameInput.focus(); return; }
+    nodeSeq += 1;
+    const n = { id: nodeSeq, label: label, type: createType, x: createWorldX, y: createWorldY };
+    nodes.push(n);
+    renderNode(n);
+    saveNodes();
+    hidePanels();
+    hint.style.opacity = "0";
+  });
+  nodeNameInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); document.getElementById("confirmCreate").click(); }
+    if (e.key === "Escape") { e.stopPropagation(); hidePanels(); }
+  });
+
+  document.getElementById("saveNode").addEventListener("click", function () {
+    const n = nodes.find(function (x) { return x.id === editingId; });
+    if (n) {
+      const label = editNameInput.value.trim();
+      if (label) { n.label = label; renderNode(n); saveNodes(); }
+    }
+    hidePanels();
+  });
+  document.getElementById("deleteNode").addEventListener("click", function () {
+    const el = document.getElementById("node-" + editingId);
+    if (el) el.remove();
+    nodes = nodes.filter(function (x) { return x.id !== editingId; });
+    saveNodes();
+    hidePanels();
+  });
+  editNameInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); document.getElementById("saveNode").click(); }
+    if (e.key === "Escape") { e.stopPropagation(); hidePanels(); }
+  });
+
+  let nodeDrag = null;
+  let lastClickTime = 0, lastClickId = null;
+
+  area.addEventListener("pointerdown", function (e) {
+    if (isUiTarget(e.target)) {
+      const nodeEl = e.target.closest(".node");
+      if (nodeEl) {
+        const id = parseInt(nodeEl.getAttribute("data-node-id"), 10);
+        const n = nodes.find(function (x) { return x.id === id; });
+        if (!n) return;
+        const now = Date.now();
+        if (now - lastClickTime < 350 && lastClickId === id) {
+          openEdit(n, e.clientX, e.clientY);
+          lastClickTime = 0;
+          return;
+        }
+        lastClickTime = now;
+        lastClickId = id;
+        nodeDrag = { id: id, el: nodeEl, ox: e.clientX, oy: e.clientY, nx: n.x, ny: n.y, moved: false };
+        area.setPointerCapture(e.pointerId);
+      }
+      return;
+    }
+    hidePanels();
+    area.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    clickX = e.clientX; clickY = e.clientY; moved = false;
+    if (pointers.size === 1) {
+      dragging = true;
+      area.classList.add("dragging");
+      startX = e.clientX; startY = e.clientY;
+      originX = tx; originY = ty;
+      hint.style.opacity = "0";
+    } else if (pointers.size === 2) {
+      dragging = false;
+      area.classList.remove("dragging");
+      const pts = Array.from(pointers.values());
+      pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      pinchStartScale = scale;
+    }
+  });
+
+  area.addEventListener("pointermove", function (e) {
+    if (nodeDrag) {
+      const dx = (e.clientX - nodeDrag.ox) / scale;
+      const dy = (e.clientY - nodeDrag.oy) / scale;
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) nodeDrag.moved = true;
+      const n = nodes.find(function (x) { return x.id === nodeDrag.id; });
+      if (n) {
+        n.x = nodeDrag.nx + dx;
+        n.y = nodeDrag.ny + dy;
+        nodeDrag.el.style.left = n.x + "px";
+        nodeDrag.el.style.top = n.y + "px";
+      }
+      return;
+    }
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (Math.abs(e.clientX - clickX) > 5 || Math.abs(e.clientY - clickY) > 5) moved = true;
+    if (pointers.size === 2) {
+      const pts = Array.from(pointers.values());
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      const midX = (pts[0].x + pts[1].x) / 2;
+      const midY = (pts[0].y + pts[1].y) / 2;
+      if (pinchStartDist > 0) zoomAt(midX, midY, pinchStartScale * (d / pinchStartDist));
+    } else if (dragging) {
+      tx = originX + (e.clientX - startX);
+      ty = originY + (e.clientY - startY);
+      apply();
+    }
+  });
+
+  function release(e) {
+    if (nodeDrag) {
+      if (nodeDrag.moved) saveNodes();
+      nodeDrag = null;
+      return;
+    }
+    if (!pointers.has(e.pointerId)) return;
+    const wasClick = !moved && pointers.size === 1;
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinchStartDist = 0;
+    if (pointers.size === 0) { dragging = false; area.classList.remove("dragging"); }
+    if (wasClick && e.type === "pointerup") {
+      openCreate(e.clientX, e.clientY);
+    }
+  }
+  area.addEventListener("pointerup", release);
+  area.addEventListener("pointercancel", release);
+
+  area.addEventListener("wheel", function (e) {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.1 : 1 / 1.1;
+    zoomAt(e.clientX, e.clientY, scale * factor);
+  }, { passive: false });
+
+  document.getElementById("zoomIn").addEventListener("click", function () {
+    const r = area.getBoundingClientRect();
+    zoomAt(r.left + r.width / 2, r.top + r.height / 2, scale * 1.25);
+  });
+  document.getElementById("zoomOut").addEventListener("click", function () {
+    const r = area.getBoundingClientRect();
+    zoomAt(r.left + r.width / 2, r.top + r.height / 2, scale / 1.25);
+  });
+
+  spawnClouds();
+  loadNodes();
+  requestAnimationFrame(driftClouds);
+  apply();
+})();
+</script>
+</body>
+</html>

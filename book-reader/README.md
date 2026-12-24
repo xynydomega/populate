@@ -16,6 +16,16 @@ Gemma model via LM Studio when running on your own machine.
 
 ## Run locally
 
+**Easiest:** from the Populate root (`C:\Projects\Populate`), run:
+
+```bash
+run
+```
+
+This activates `.venv312`, starts the server, and opens http://localhost:7860
+
+**Manual:**
+
 ```bash
 pip install -r requirements.txt
 uvicorn app:app --port 7860

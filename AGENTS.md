@@ -1,6 +1,8 @@
 # Agent Working Rules — Populate Repository
 
-**Scope:** These rules apply to every AI agent working with the codebase under `C:\Projects\Populate` (and any subdirectories, including `book-reader` and `component build catalouge`).
+**Scope:** every AI agent working under `C:\Projects\Populate`, including all subfolders.
+
+**Start here:** read `CBC PEDIGREE.md` (project root) for the layout, last work and next step. Open other files only if the task needs them.
 
 ---
 
@@ -24,137 +26,62 @@ The user performs all GitHub operations personally.
 
 ---
 
-## 3. Component Build Category Markdown Files
+## 3. Documentation Files
 
-There are two types of markdown component build documents:
+All of these are kept up to date:
 
-| Type | Location | Purpose |
-|------|----------|---------|
-| **Build Plan** | `component build catalouge\<feature>\` | Documents what is planned and how to implement it step by step. |
-| **Completed Component** | `component build catalouge\completed components\<feature>\` | Documents components that have been finished and their tests pass. |
+| File | Purpose |
+|---|---|
+| `CBC PEDIGREE.md` | The whole project at a glance |
+| `component build catalouge\<feature>\<COMPONENT>.md` | Build plan |
+| `component build catalouge\completed components\<feature>\<COMPONENT>.md` | Completed record |
 
-Rules:
+Keep this order in `CBC PEDIGREE.md`:
 
-- A component is considered complete only when its tests pass and a **Completed Component** `.md` file has been written for it.
-- When all components of a feature are done, add `FEATURE-COMPLETED.md` in the same folder.
-- The build sheet in the feature folder (e.g. `BOOK-READER.md`) must be ticked to reflect completion status.
+1. Start here: last worked on, next, waiting on the user, last test result
+2. Pedigree: feature → component → sub-component
+3. Glossary: what each is, unit test, manual check
+4. Next build: steps and files
+5. History: component, date planned, date completed
 
----
+Marks: ✅ done, 🧪 needs user test, ⏭ next, ⬜ later. 📍 marks the last work.
 
-## 4. Immediate MD Updates After Code Implementation
-
-After any code implementation is finished and verified, the agent must **immediately update** the relevant markdown files:
-
-- Update the **Build Plan** status to reflect completion.
-- Write or update the **Completed Component** `.md` file in `completed components\<feature>\`.
-- Update the feature build sheet (e.g. `BOOK-READER.md`) tick list.
-- Update the master `completed components\README.md` status table if present.
-
-No code change is considered finished until its documentation is updated.
+Write TL;DR: short, spaced, one or two lines per entry.
 
 ---
 
-## 5. CBC Step-by-Step Implementation
+## 4. Update Order (do it without being asked)
 
-The Component Build Catalogue (CBC) requires **step-by-step implementation plans**.
+**Before building:**
+1. Write or update the build plan file. It has: Status, Build Plan (steps and files), Test, Manual Testing, User Capabilities.
+2. Update `CBC PEDIGREE.md`: pedigree, glossary, next build, History.
+3. Get the user's approval.
 
-- Every build plan `.md` must contain ordered, concrete steps.
-- The agent must **always stick to the CBC plan** and not deviate without user approval.
-- If the plan is incomplete or missing, the agent must ask the user before proceeding.
+**After each built phase:**
+1. Update the build plan status.
+2. Write or update the completed record: summary, tests and results, files changed, what the user can do, known limits.
+3. Tick the feature build sheet and `completed components\README.md`, if present.
+4. Add `FEATURE-COMPLETED.md` when the whole feature is done.
+5. Update `CBC PEDIGREE.md`: marks, Start here, 📍, History.
 
----
-
-## 6. Always Start from Plan Mode
-
-The agent must **always start from plan mode**, never from build mode.
-
-- Plan mode: read existing MDs, understand the current state, outline the next steps, and present them to the user.
-- Build mode: only entered after the user explicitly authorizes implementation of the planned steps.
-- The agent must not begin writing code or modifying files until the user has confirmed the plan.
+Work is not finished until these files are updated.
 
 ---
 
-## 7. Standardized Component Build Workflow
+## 5. Build Practice
 
-Every component build must follow a consistent structure with the following required sections in the build plan MD:
-
-### Build Plan MD Structure Requirements
-
-Every component build plan (`component build catalouge\<feature>\<COMPONENT>.md`) **must** contain the following sections (in order):
-
-1. **Status Section** (at top after title):
-   - Phase identifier (e.g., "P0", "P1", "P2" or phase name)
-   - Prerequisites checklist
-
-2. **Build Plan Section** (step-by-step implementation):
-   - Numbered, concrete steps for each component
-   - Each step must describe:
-     - What file(s) will be modified
-     - Specific code changes or functions to add
-     - Dependencies to install/update (if any)
-   - File modifications table listing all affected files
-
-3. **Test Section**:
-   - List of all tests that will be carried out
-   - Each test must specify:
-     - What functionality it validates
-     - Expected results
-   - Integration with `run_tests.py`
-
-4. **Manual Testing Instructions Section** (required for comprehensive builds):
-   - Prerequisites for manual testing
-   - Step-by-step manual testing procedures
-   - Numbered manual test cases covering:
-     - Voice/listing availability
-     - Playback functionality
-     - API verification
-     - Browser integration
-     - Comparison with existing functionality
-
-5. **User Capabilities Section**:
-   - Clear statement of what the user can do after implementation
-   - User-facing features enabled
-   - Any new workflows or interactions added
-
-### Mandatory Build Practice Rules
-
-For every component:
-
-- **Step-by-step execution**: Implementation must follow the build plan order exactly. Do not skip steps or combine steps without user approval.
-- **Test coverage**: All planned tests must be written before marking the component complete. No tests = not complete.
-- **Documentation parity**: Documentation updates (README, Build Plan status, Completed Component MD) must follow immediately after code verification.
-- **Progress tracking**: Build plan status section must be updated after each completed step.
-- **Completion validation**: Component is complete only when:
-  - All planned tests pass
-  - Completed Component MD is written
-  - Feature build sheet ticked
-  - Master status table updated (if exists)
-
-### Test Files Naming Convention
-
-Test files for components must follow:
-- Location: `test_<PHASE>_<COMPONENT>.py` (e.g., `test_p0_kokoro_tts.py`)
-- Function naming: test `<feature>` method names aligned with build steps
-
-### Completed Component MD Structure
-
-Each completed component requires a `/completed components/<feature>/<COMPONENT>.md` that includes:
-- Implementation summary
-- Tests performed and their status
-- Files modified
-- User capabilities enabled
-- Known limitations or notes
+- **Plan first.** Present the steps; build only after the user approves.
+- Follow the approved steps in order, one phase at a time. Ask before deviating, or if the plan is missing.
+- No tests = not complete. Test files are `test_<phase>_<component>.py` and are added to `book-reader\run_tests.py`.
+- If the user asks for something not in the plan, add it to the plan first.
 
 ---
 
-## Summary
+## 6. Date Everything *(added 2026-12-24)*
 
-| Rule | Requirement |
-|------|-------------|
-| 1 | Ask permission before writing any code |
-| 2 | Never execute Git/GitHub commands; paste commit + diff in chat only |
-| 3 | Maintain Build Plan and Completed Component MDs in the correct locations |
-| 4 | Update MDs immediately after code implementation |
-| 5 | Follow CBC step-by-step implementation plans |
-| 6 | Always begin in plan mode; build mode only on user authorization |
-| 7 | Every component build plan must include status, steps, tests, manual testing, and user capabilities sections |
+**Every action must be dated.** Any change to the codebase, docs, tests, config, or system setup must carry its date (repo style: `MM-DD`, full `YYYY-MM-DD` where clarity needs it).
+
+- Build plans, completed records, History rows, test results, tuning/benchmark notes → date them when written.
+- When an agent reports work done in chat, the summary must include the date it was done.
+- When an agent amends a rule or process (like this one), record the date of the amendment in the same entry.
+- Undated work is unfinished work — the docs update is not complete until the date is on it.
