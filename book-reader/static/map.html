@@ -90,6 +90,14 @@
     background:var(--bg); color:var(--text); font-size:13px; cursor:pointer; }
   #editPanel .actions #deleteNode { background:#c0392b; border-color:#c0392b; color:#fff; font-weight:600; }
   #editPanel .actions #saveNode { background:var(--topic); border-color:var(--topic); color:#fff; font-weight:600; }
+  #chatSteps { position:absolute; left:50%; bottom:126px; transform:translateX(-50%); width:min(520px, calc(100% - 32px));
+    background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:8px 14px; z-index:6;
+    font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:10px; }
+  #chatSteps .step { display:flex; align-items:center; gap:6px; padding:4px 8px; background:var(--bg);
+    border:1px solid var(--border); border-radius:6px; }
+  #chatSteps .step.done { border-color:var(--topic); color:var(--topic); }
+  #chatSteps .step.skipped { opacity:.6; }
+  #chatSteps .step-num { font-weight:700; font-size:11px; }
 </style>
 </head>
 <body>
@@ -107,7 +115,7 @@
   <button type="button" data-testid="menu-topics">Topics</button>
   <button type="button" data-testid="menu-recent-topics">Recent topics</button>
   <hr>
-  <button type="button" data-testid="menu-ai-chat">AI assistant chat</button>
+  <a href="/chat" target="_blank" data-testid="menu-ai-chat">AI assistant chat</a>
   <button type="button" data-testid="menu-organise">Organise</button>
   <div class="menu-label">Track</div>
   <button type="button" data-testid="menu-activities">Activities</button>
@@ -141,6 +149,7 @@
   <div id="chatReply" data-testid="chat-reply" hidden>
     <div id="chatReplyScroll"></div>
   </div>
+  <div id="chatSteps" data-testid="chat-steps" hidden></div>
   <form id="chatPill" data-testid="chat-pill" autocomplete="off">
     <input type="text" id="chatInput" placeholder="Ask the AI assistant…" aria-label="Chat message" data-testid="chat-input">
     <button type="submit" id="chatSend" aria-label="Send" data-testid="chat-send">&#8593;</button>
@@ -323,6 +332,15 @@
         chatReplyScroll.appendChild(span);
         return span;
       });
+      // Render step indicator
+      const stepsEl = document.getElementById("chatSteps");
+      const steps = data.process_steps || [];
+      stepsEl.innerHTML = steps.map(function (s) {
+        const cls = s.status === "done" ? "done" : (s.status === "skipped" ? "skipped" : "active");
+        return '<div class="step ' + cls + '"><span class="step-num">' + s.step + '</span>' +
+          s.name + ': ' + s.detail + '</div>';
+      }).join("");
+      stepsEl.hidden = steps.length === 0;
       chatReply.hidden = false;
       chatReplyScroll.scrollTop = 0;
       chatSend.disabled = false;

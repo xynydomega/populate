@@ -77,11 +77,26 @@ Work is not finished until these files are updated.
 
 ---
 
-## 6. Date Everything *(added 2026-12-24)*
+## 6. Date Everything *(amended 2026-12-25)*
 
-**Every action must be dated.** Any change to the codebase, docs, tests, config, or system setup must carry its date (repo style: `MM-DD`, full `YYYY-MM-DD` where clarity needs it).
+**Every action must be dated.** Any change to the codebase, docs, tests, config, or system setup must carry its date (repo style: `MM-DD`, full `YYYY-MM-DD` where clarity needs it). Plan dates, build dates, and completion dates must include the time in `HH:MM` (24h) form, e.g. `2026-12-25 14:30`.
 
 - Build plans, completed records, History rows, test results, tuning/benchmark notes → date them when written.
-- When an agent reports work done in chat, the summary must include the date it was done.
-- When an agent amends a rule or process (like this one), record the date of the amendment in the same entry.
-- Undated work is unfinished work — the docs update is not complete until the date is on it.
+- When an agent reports work done in chat, the summary must include the date and time it was done.
+- When an agent amends a rule or process (like this one), record the date and time of the amendment in the same entry.
+- Undated work is unfinished work — the docs update is not complete until the date and time are on it.
+
+---
+
+## 7. Change Control *(added 2026-12-25)*
+
+Applies to every agent. No exceptions for "small" fixes.
+
+1. **Plan first, in the build plan file.** Date it and list: numbered steps, the exact files to be changed, and tests.
+2. **Wait for approval.** Write "Approved YYYY-MM-DD" in the plan only after the user says so.
+3. **Follow the plan to the letter.** No extra features, refactors, renames, new dependencies or edits to unlisted files.
+4. **If the plan must change, stop.** Write the change into the plan, dated, and get approval again.
+5. **Log it.** Add one line per change to `CHANGELOG.md`: date, agent, plan, files, test result. Newest first. Never edit older lines.
+6. **Report** any change you made outside the plan, immediately.
+
+`CHANGELOG.md` is an allowed documentation file, alongside those in section 3.

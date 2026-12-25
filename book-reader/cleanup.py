@@ -1,8 +1,6 @@
 import os
 
-import httpx
-
-LLAMA_URL = os.environ.get("LLAMA_URL", "http://localhost:8080/v1")
+from groq_client import client
 
 _SYSTEM_PROMPT = (
     "You prepare book text for a text-to-speech engine. Rewrite the passage so it sounds "
@@ -14,37 +12,12 @@ _SYSTEM_PROMPT = (
 )
 
 
-def _client() -> httpx.Client:
-    return httpx.Client(base_url=LLAMA_URL, timeout=httpx.Timeout(300.0, connect=3.0))
-
-
 def available() -> bool:
-    try:
-        with _client() as client:
-            r = client.get("/models")
-            return r.status_code == 200 and bool(r.json().get("data"))
-    except httpx.HTTPError:
-        return False
+    return bool(os.environ.get("GROQ_API_KEY"))
 
 
 def model_id() -> str | None:
-    try:
-        with _client() as client:
-            r = client.get("/models")
-            r.raise_for_status()
-            models = [m.get("id", "") for m in r.json().get("data", [])]
-    except httpx.HTTPError:
-        return None
-    if not models:
-        return None
-    pick = models[0]
-    for m in models:
-        if "qwen" in m.lower():
-            pick = m
-            break
-    if "\\" in pick or "/" in pick:
-        pick = os.path.splitext(os.path.basename(pick))[0]
-    return pick
+    return "openai/gpt-oss-20b"
 
 
 def split_chunks(text: str) -> list[str]:
@@ -52,23 +25,7 @@ def split_chunks(text: str) -> list[str]:
 
 
 def enhance_chunk(chunk: str) -> str:
-    model = model_id()
-    if not model:
-        raise RuntimeError("No local model available")
-    with _client() as client:
-        r = client.post(
-            "/chat/completions",
-            json={
-                "model": model,
-                "messages": [
-                    {"role": "system", "content": _SYSTEM_PROMPT},
-                    {"role": "user", "content": chunk},
-                ],
-                "temperature": 0.2,
-            },
-        )
-        r.raise_for_status()
-        return r.json()["choices"][0]["message"]["content"].strip()
+    return client.enhance(chunk, system_prompt=_SYSTEM_PROMPT)
 
 
 def enhance_text(text: str) -> str:
@@ -85,24 +42,27 @@ _CHAT_SYSTEM_PROMPT = (
 
 
 def chat(message: str) -> str:
-    model = model_id()
-    if not model:
-        raise RuntimeError("No local model available")
-    with _client() as client:
-        r = client.post(
-            "/chat/completions",
-            json={
-                "model": model,
-                "messages": [
-                    {"role": "system", "content": _CHAT_SYSTEM_PROMPT},
-                    {"role": "user", "content": message},
-                ],
-                "temperature": 0.3,
-                "max_tokens": 300,
-            },
-        )
-        r.raise_for_status()
-        return r.json()["choices"][0]["message"]["content"].strip()
+    return client.enhance(message, system_prompt=_CHAT_SYSTEM_PROMPT)
+
+
+_TALK_SYSTEM_PROMPT = (
+    "You are Qwen, a helpful assistant inside the Populate study app. Answer clearly and briefly "
+    "in plain text. If you do not know something, say so."
+)
+
+
+def converse(messages: list[dict]) -> str:
+    # Combine all user messages into a single prompt
+    user_parts = []
+    for m in messages:
+        role = m.get("role", "user")
+        content = m.get("content") or m.get("text") or str(m)
+        if role == "user":
+            user_parts.append(str(content))
+        elif role == "assistant" and user_parts:
+            user_parts.append(f"Assistant said: {content}")
+    combined = "\n\n".join(user_parts)
+    return client.enhance(combined, system_prompt=_TALK_SYSTEM_PROMPT)
 
 
 def _chunk_for_llm(text: str, max_chars: int) -> list[str]:

@@ -25,9 +25,17 @@ SUITES = [
     "test_b12.py",        # B12 Phone bottom-bar
     "test_p0_kokoro_tts.py", "test_paradee.py", "test_parts.py", "test_audio_jobs.py",  # P0 Kokoro TTS integration
     "test_m1_map.py",     # Mental Map M1
-    "test_llama_cleanup.py",  # L1 local LLM (llama.cpp + qwen)
+    "test_groq_cleanup.py",  # P0 Groq cleanup + API tests
     "test_map_chat.py",
     "test_b13_overlay.py",  # B13 map overlay in reader
+    "test_qm1_notes.py",  # QM1 Qwen note tree
+    "test_qm2_harness.py",  # QM2 memory harness (always-on)
+    "test_qm3_session_memory.py",  # QM3 session memory tree
+    "test_qm3b_conversation_recall.py",  # QM3b conversation recall
+    "test_qm3c_always_process.py",  # QM3c always-on 6-step process
+    "test_qm4_raw_memory.py",  # QM4.1 append-only raw turn storage
+    "test_c1_chat.py",    # C1 Qwen chat page
+    "test_c2_history.py",  # C2 chat history + menu
 ]
 
 failed = []

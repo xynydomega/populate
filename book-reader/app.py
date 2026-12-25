@@ -12,8 +12,10 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
+import chats
 import cleanup
 import db
+import harness
 import parsers
 import audio_jobs
 import tts
@@ -444,7 +446,7 @@ async def enhance_chapter(book_id: str, index: int):
     if index < 0 or index >= len(book["chapters"]):
         raise HTTPException(404, "Chapter not found")
     if not cleanup.available():
-        raise HTTPException(503, "Local AI (llama.cpp) is not running")
+        raise HTTPException(503, "Groq AI is not available (missing GROQ_API_KEY)")
     key = f"{book_id}:{index}"
     job = _ENHANCE_STATUS.get(key)
     if job is not None and job.get("state") == "running":
@@ -486,6 +488,7 @@ async def synthesize(req: TTSRequest):
 
 class ChatRequest(BaseModel):
     message: str
+    session_id: str | None = None
 
 
 @app.post("/api/map/chat")
@@ -494,12 +497,108 @@ async def map_chat(req: ChatRequest):
     if not message.strip():
         raise HTTPException(400, "Say something first")
     if not cleanup.available():
-        raise HTTPException(503, "Local AI (llama.cpp) is not running")
+        raise HTTPException(503, "Groq AI is not available (missing GROQ_API_KEY)")
     try:
-        reply = await run_in_threadpool(cleanup.chat, message)
+        result = await run_in_threadpool(
+            harness.answer,
+            message,
+            session_id=req.session_id or "map-session",
+            context=None,
+        )
     except Exception as e:
         raise HTTPException(502, f"AI chat failed: {e}")
-    return {"reply": reply}
+    return {
+        "reply": result.reply,
+        "notes_used": [n["name"] for n in result.notes_used],
+        "unknown": result.unknown,
+        "process_steps": [
+            {"step": s.step, "name": s.name, "status": s.status, "detail": s.detail}
+            for s in result.process_steps
+        ],
+    }
+
+
+class TalkRequest(BaseModel):
+    message: str = Field(max_length=4000)
+    chat_id: str | None = None
+
+
+@app.get("/chat")
+async def chat_page():
+    return FileResponse(STATIC_DIR / "chat.html")
+
+
+@app.get("/api/chat/latest")
+async def latest_chat():
+    return {"chat": chats.latest()}
+
+
+@app.post("/api/chat")
+async def talk(req: TalkRequest):
+    message = req.message.strip()
+    if not message:
+        raise HTTPException(400, "Say something first")
+    try:
+        chat = chats.load(req.chat_id) if req.chat_id else None
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    if not cleanup.available():
+        raise HTTPException(503, "Groq AI is not available (missing GROQ_API_KEY)")
+    try:
+        reply = await run_in_threadpool(
+            harness.answer,
+            message,
+            session_id=chat["id"] if chat else None,
+            context=chats.context(chat, message) if chat else None,
+        )
+    except Exception as e:
+        raise HTTPException(502, f"AI chat failed: {e}")
+    return {
+        "chat_id": chats.save_turn(chat["id"] if chat else None, message, reply.reply),
+        "reply": reply.reply,
+        "process_steps": [
+            {"step": s.step, "name": s.name, "status": s.status, "detail": s.detail}
+            for s in reply.process_steps
+        ],
+    }
+
+
+class RenameRequest(BaseModel):
+    title: str = Field(max_length=80)
+
+
+def _chat_or_error(action, chat_id, *args):
+    try:
+        result = action(chat_id, *args)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    if not result:
+        raise HTTPException(404, "Chat not found")
+    return result
+
+
+@app.get("/api/chats")
+async def all_chats():
+    return {"chats": chats.list_chats()}
+
+
+@app.get("/api/chat/{chat_id}")
+async def one_chat(chat_id: str):
+    return {"chat": _chat_or_error(chats.load, chat_id)}
+
+
+@app.patch("/api/chat/{chat_id}")
+async def rename_chat(chat_id: str, req: RenameRequest):
+    if not req.title.strip():
+        raise HTTPException(400, "Give the chat a name")
+    _chat_or_error(chats.rename, chat_id, req.title.strip())
+    return {"ok": True}
+
+
+@app.delete("/api/chat/{chat_id}")
+async def delete_chat(chat_id: str):
+    _chat_or_error(chats.delete, chat_id)
+    return {"ok": True}
 
 
 audio_jobs.register(app, _load_book)

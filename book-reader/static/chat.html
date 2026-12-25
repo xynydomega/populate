@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qwen Chat</title>
+<style>
+  :root { --bg:#12141a; --panel:#1b1e27; --text:#e8eaf0; --muted:#8b91a5; --border:#2a2f3d; --mine:#2f4a7a; }
+  body.light { --bg:#f8f9fa; --panel:#fff; --text:#12141a; --muted:#495057; --border:#dee2e6; --mine:#d6e4ff; }
+  * { box-sizing:border-box; }
+  html, body { height:100%; }
+  body { margin:0; display:flex; flex-direction:column; background:var(--bg); color:var(--text); font-family:system-ui,"Segoe UI",sans-serif; }
+  header, form { display:flex; gap:10px; align-items:center; padding:10px 16px; background:var(--panel); }
+  header h1 { font-size:18px; margin:0; flex:1; }
+  a, button { color:var(--text); background:none; border:1px solid var(--border); border-radius:8px; padding:9px 14px; font:inherit; font-size:14px; text-decoration:none; cursor:pointer; }
+  button:disabled { opacity:.5; }
+  #log { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:10px; }
+  .msg { max-width:min(75%,640px); padding:10px 14px; border-radius:12px; background:var(--panel); white-space:pre-wrap; overflow-wrap:anywhere; }
+  .user { align-self:flex-end; background:var(--mine); }
+  .note { align-self:center; color:var(--muted); font-size:13px; }
+  textarea { flex:1; resize:none; min-width:0; padding:10px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font:inherit; }
+  #menu { display:none; position:absolute; top:60px; left:16px; z-index:5; width:280px; max-height:75vh; overflow-y:auto; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:6px; }
+  #menu.open { display:block; }
+  #sidebar { position:fixed; top:60px; left:0; bottom:0; width:280px; overflow-y:auto; background:var(--panel); border-right:1px solid var(--border); border-radius:0; padding:6px 0 0 6px; transform:translateX(-100%); transition:transform .2s ease; z-index:5; box-shadow:2px 0 10px rgba(0,0,0,.35); }
+  #sidebar.open { transform:translateX(0); }
+  #menu a, #menu > button { display:block; width:100%; text-align:left; border:0; }
+  .label { padding:8px 14px 4px; font-size:11px; text-transform:uppercase; color:var(--muted); border-top:1px solid var(--border); }
+  .row { display:flex; }
+  .row button { border:0; }
+  .row .open-chat { flex:1; min-width:0; text-align:left; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  #chatSteps { margin:0 16px 8px; padding:8px 14px; background:var(--panel); border:1px solid var(--border);
+    border-radius:10px; font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:10px; }
+  #chatSteps .step { display:flex; align-items:center; gap:6px; padding:4px 8px; background:var(--bg);
+    border:1px solid var(--border); border-radius:6px; }
+  #chatSteps .step.done { border-color:var(--mine); color:var(--mine); }
+  #chatSteps .step.skipped { opacity:.6; }
+  #chatSteps .step-num { font-weight:700; font-size:11px; }
+</style>
+</head>
+<body>
+<header>
+  <button id="menuBtn" type="button" aria-label="Menu" aria-expanded="false">&#9776;</button>
+  <button id="historyBtn" type="button" aria-label="History" aria-expanded="false">History</button>
+  <h1>Qwen Chat</h1>
+  <button id="newBtn" type="button">New chat</button>
+</header>
+<nav id="menu" aria-label="Main menu">
+  <a href="/">Book Reader</a>
+  <a href="/map">Mental Map</a>
+  <button type="button">Topics</button>
+  <button type="button">Recent topics</button>
+  <button type="button">Activities</button>
+  <button type="button">Tracker</button>
+</nav>
+<aside id="sidebar" aria-label="Past chats">
+  <div class="label">Past chats</div>
+  <div id="history"></div>
+</aside>
+<div id="log" aria-live="polite"></div>
+<div id="chatSteps" hidden></div>
+<form id="form">
+  <textarea id="input" rows="2" maxlength="4000" placeholder="Ask Qwen..."></textarea>
+  <button id="sendBtn">Send</button>
+</form>
+<script>
+  try {
+    const s = JSON.parse(localStorage.getItem("readerSettings") || "{}");
+    if (s.theme === "light") document.body.classList.add("light");
+  } catch (e) {}
+
+  const $ = (id) => document.getElementById(id);
+  let chatId = null, busy = false;
+
+  function add(cls, text) {
+    const div = document.createElement("div");
+    div.className = "msg " + cls;
+    div.textContent = text;
+    $("log").appendChild(div);
+    $("log").scrollTop = $("log").scrollHeight;
+    return div;
+  }
+
+  function setBusy(value) {
+    busy = value;
+    $("sendBtn").disabled = $("newBtn").disabled = value;
+  }
+
+  async function restore() {
+    setBusy(true);
+    try {
+      const r = await fetch("/api/chat/latest");
+      if (!r.ok) throw new Error();
+      const chat = (await r.json()).chat;
+      if (chat) {
+        chatId = chat.id;
+        chat.messages.forEach((m) => add(m.role, m.content));
+      }
+    } catch (e) {
+      add("note", "Could not load your last conversation.");
+    }
+    setBusy(false);
+  }
+
+  $("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const message = $("input").value.trim();
+    if (!message || busy) return;
+    setBusy(true);
+    const mine = add("user", message);
+    const waiting = add("note", "Qwen is thinking...");
+    $("input").value = "";
+    try {
+      const r = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message, chat_id: chatId })
+      });
+      const data = await r.json();
+      if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Request failed");
+      chatId = data.chat_id;
+      waiting.remove();
+      add("assistant", data.reply);
+      // Render step indicator
+      const stepsEl = document.getElementById("chatSteps");
+      const steps = data.process_steps || [];
+      stepsEl.innerHTML = steps.map(function (s) {
+        const cls = s.status === "done" ? "done" : (s.status === "skipped" ? "skipped" : "active");
+        return '<div class="step ' + cls + '"><span class="step-num">' + s.step + '</span>' +
+          s.name + ': ' + s.detail + '</div>';
+      }).join("");
+      stepsEl.hidden = steps.length === 0;
+      loadList();
+    } catch (err) {
+      mine.remove();
+      waiting.textContent = err.message;
+      $("input").value = message;
+    }
+    setBusy(false);
+  });
+
+  $("input").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("form").requestSubmit(); }
+  });
+  $("newBtn").addEventListener("click", () => { chatId = null; $("log").textContent = ""; $("input").focus(); });
+  function toggleMenu(open) {
+    $("menu").classList.toggle("open", open);
+    $("menuBtn").setAttribute("aria-expanded", String(open));
+    if (open) loadList();
+  }
+
+  function toggleHistory(open) {
+    $("sidebar").classList.toggle("open", open);
+    $("historyBtn").setAttribute("aria-expanded", String(open));
+    if (open) loadList();
+  }
+
+  function button(cls, text, label, action) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = cls;
+    b.textContent = text;
+    b.setAttribute("aria-label", label);
+    b.addEventListener("click", (e) => { e.stopPropagation(); if (!busy) action(); });
+    return b;
+  }
+
+  async function call(url, options) {
+    try {
+      const r = await fetch(url, options);
+      if (!r.ok) throw new Error();
+      return await r.json();
+    } catch (e) {
+      add("note", "That did not work. Is the app running?");
+      return null;
+    }
+  }
+
+  async function openChat(id) {
+    const data = await call("/api/chat/" + id);
+    if (!data) return;
+    chatId = id;
+    $("log").textContent = "";
+    data.chat.messages.forEach((m) => add(m.role, m.content));
+    toggleMenu(false);
+    toggleHistory(false);
+  }
+
+  async function renameChat(chat) {
+    const title = (prompt("New name", chat.title) || "").trim();
+    if (!title) return;
+    await call("/api/chat/" + chat.id, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: title.slice(0, 80) }) });
+    loadList();
+  }
+
+  async function deleteChat(chat) {
+    if (!confirm("Delete \"" + chat.title + "\"?")) return;
+    if (!(await call("/api/chat/" + chat.id, { method: "DELETE" }))) return;
+    if (chat.id === chatId) { chatId = null; $("log").textContent = ""; }
+    loadList();
+  }
+
+  async function loadList() {
+    const data = await call("/api/chats");
+    if (!data) return;
+    $("history").textContent = "";
+    data.chats.forEach((chat) => {
+      const row = document.createElement("div");
+      row.className = "row";
+      row.append(
+        button("open-chat", chat.title, "Open " + chat.title, () => openChat(chat.id)),
+        button("", "\u270E", "Rename " + chat.title, () => renameChat(chat)),
+        button("", "\u2715", "Delete " + chat.title, () => deleteChat(chat))
+      );
+      $("history").appendChild(row);
+    });
+  }
+
+  $("menuBtn").addEventListener("click", (e) => { e.stopPropagation(); toggleMenu(!$("menu").classList.contains("open")); });
+  $("historyBtn").addEventListener("click", (e) => { e.stopPropagation(); toggleHistory(!$("sidebar").classList.contains("open")); });
+  $("menu").addEventListener("click", (e) => e.stopPropagation());
+  $("sidebar").addEventListener("click", (e) => e.stopPropagation());
+  document.addEventListener("click", () => { toggleMenu(false); toggleHistory(false); });
+  restore();
+</script>
+</body>
+</html>

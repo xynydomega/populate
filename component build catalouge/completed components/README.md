@@ -15,6 +15,8 @@
 | Book Reader | B0, B1, B1b–B1e, B2–B13 | ✅ FEATURE-COMPLETED (2026-12-23) · B13 added 12-24 |
 | Mental Map | M1–M4 (tests passed: `mental map\M1-OPEN.md`, `M2-ZOOM.md`, `M3-SHELL.md`, `M4-MANUAL.md`) | Manual passed 12-24; updates + pending questions later |
 | Local LLM | L1, L2 (tests passed: `local llm\L1.md`, `L2.md`) | ✅ FEATURE-COMPLETED (2026-12-24) |
+| Qwen Memory | QM1, QM2, QM3, QM3b (2026-12-25: `local llm\QM1.md`, `QM2.md`, `QM3.md`, `QM3b.md`) · QM4.1 built 2026-12-25 20:58 🧪 manual test pending (`local llm\QM4.1.md`) · QM4.1b built 2026-12-25 21:25 🧪 manual test pending (`local llm\QM4.1b.md`) | No |
+| Qwen Chat | C1, C2, C2b (2026-12-25: `local llm\C1.md`, `C2.md`, `C2b.md`) | No |
 
 ## Contents
 - `book reader\B0.md`
@@ -42,3 +44,12 @@
 - `mental map\M4-MANUAL.md`
 - `local llm\L1.md`
 - `local llm\L2.md`
+- `local llm\C1.md`
+- `local llm\C2.md`
+- `local llm\C2b.md`
+- `local llm\QM1.md`
+- `local llm\QM2.md`
+- `local llm\QM3.md`
+- `local llm\QM3b.md`
+- `local llm\QM4.1.md`
+- `local llm\QM4.1b.md`

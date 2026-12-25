@@ -4,10 +4,10 @@
 
 | | |
 |---|---|
-| **Last worked on** | 📍 12-24: manual test round recorded — chat ✅ · cleanup ✅ (slow) · M1–M4 ✅ · Paradee ✅ · **Kokoro voice-save bug found** · phone bar unchecked |
-| **Next** | Fix Kokoro voice-save bug (plan item 7 in `Kokoro TTS.md`) → then your pick: cleanup speed upgrade (Q2 quant) or map updates |
-| **Waiting on you** | Check the phone bar · decide on the Q2 speed upgrade for cleanup · (then) re-test Kokoro voice saving |
-| **Last test result on record** | 19/19 suites passed, 2026-12-24 · manual: 12-24 (see above) |
+| **Last worked on** | 12-25 21:25: QM4.1b built — canned first message removed, chat/session notes excluded from concept search (`harness.py`, `notes.py`, QM3b/QM4 tests) — 🧪 your manual test pending |
+| **Next** | 🧪 Manual-test QM4.1b: restart with `run`, new chat — “whats good man” first (expect normal reply, never “chat is empty”), then “hello” (expect normal, no “unverified”) · 🧪 Manual-test QM4.1: ask “What is statistics?” twice + 1 more, check `conversations\<session-id>\turns.jsonl` has 6 lines (1,1,2,2,3,3), restart server, ask once more · Manual-test Qwen Memory QM1‑QM3c in map chat (10 questions covering each phase); Kokoro voice-save bug still open |
+| **Waiting on you** | 🧪 Manual-test QM4.1b + QM4.1 (above) · Check the phone bar · decide on the Q2 speed upgrade for cleanup · (then) re-test Kokoro voice saving |
+| **Last test result on record** | 27/27 suites passed (2026-12-25 21:25): QM4.1b + QM4.1 + Groq cleanup + QM1-QM3+QM3b+QM3c + map chat + C1 + C2 + B13 |
 
 ✅ done  🧪 needs your test  ⏭ next  ⬜ later
 
@@ -34,11 +34,12 @@ POPULATE
 │   └── M1 ✅  M2 ✅  M3 ✅  M4 ✅   manual tests passed 12-24 · updates later
 │
 └── LOCAL LLM ✅
-    ├── L1 ✅      Qwen on llama.cpp — AI cleanup works (CPU-slow, tested 12-24)
+    ├── L1 ✅      Groq API (free) — AI cleanup + chat (tested 2026-12-25)
     ├── L1-fix ✅  progress UI "Cleaning N/M" (tested 12-24)
-    └── L2 ✅      map chat + voice + 25-word box (works 12-24 · updates later)
+    ├── L2 ✅      map chat + voice + 25-word box (works 12-24 · updates later)
+    └── QWEN MEMORY QM1-QM3c ✅  QM4.1 🧪 built 2026-12-25 20:58 · QM4.1b 🧪 built 2026-12-25 21:25 (manual test pending)
 
-📍 last work: manual test round recorded + Kokoro voice-save bug found (12-24)
+📍 last work: QM4.1b built 2026-12-25 21:25 🧪 manual test pending · before that: QM4.1b plan 2026-12-25 21:11, approved 2026-12-25 21:20
 ```
 
 
@@ -123,9 +124,11 @@ Plan: `component build catalouge\local llm\LOCAL-LLM.md`
 
 **Manual test round recorded 12-24:** map chat ✅ · cleanup ✅ (works, slow on CPU) · M1–M4 ✅ "perfect" · Paradee ✅ "excellent" · **Kokoro voice not remembered after reload ❌** · phone bar not checked · B13 overlay not explicitly checked.
 
-1. **Fix Kokoro voice-save bug** — plan item 7 in `component build catalouge\text-to-speech\Kokoro TTS.md` (save path: `PUT /api/settings` + reader voiceSelect persist flow). Needs your go.
-2. **Then your pick:** cleanup speed upgrade (Q2_K quant, ~35% faster, ~900 MB download) · map updates ("needs updating later") · AI Organise (menu placeholder) · server-side map save.
-3. **Still pending from you:** check the phone bar · re-test Kokoro voice saving after the fix · decide on Q2.
+1. **🧪 Manual-test QM4.1b normal replies** — built 2026-12-25 21:25, 27/27 suites passed. Restart with `run`, start a brand-new chat, type `whats good man` first (expect normal reply, never “chat is empty”), then `hello` (expect normal, no “unverified” tacked on), then ask the same question twice.
+2. **🧪 Manual-test QM4.1 append-only raw turn storage** — built 2026-12-25 20:58, 27/27 suites passed. Ask “What is statistics?” twice + 1 more question, open `book-reader\data\notes\conversations\<session-id>\turns.jsonl` (expect 6 lines, turns 1,1,2,2,3,3), restart server with `run`, ask once more (expect turn 4 appended).
+3. **Fix Kokoro voice-save bug** — plan item 7 in `component build catalouge\text-to-speech\Kokoro TTS.md` (save path: `PUT /api/settings` + reader voiceSelect persist flow). Needs your go.
+4. **Then your pick:** cleanup speed upgrade (Q2_K quant, ~35% faster, ~900 MB download) · map updates ("needs updating later") · AI Organise (menu placeholder) · server-side map save.
+5. **Still pending from you:** 🧪 manual-test QM4.1b · 🧪 manual-test QM4.1 · check the phone bar · re-test Kokoro voice saving after the fix · decide on Q2.
 
 **Still open from Mental Map:** pending topic/child questions in `MENTAL-MAP.md`.
 
@@ -135,6 +138,34 @@ Plan: `component build catalouge\local llm\LOCAL-LLM.md`
 
 **Deploy note:** `book-reader\models\paradee` is not in Git or Docker, so add it when deploying.
 
+
+## Qwen Memory (QM1 built 2026-12-25; QM2 built 2026-12-25 07:45; QM3 built 2026-12-25 07:50; QM3b built 2026-12-25 07:55; QM3c built 2026-12-25 08:35; QM4.1 built 2026-12-25 20:58 🧪 manual test pending; QM4.1b built 2026-12-25 21:25 🧪 manual test pending)
+
+```text
+QWEN MEMORY
+  QM1 note tree -> QM2 lookup -> QM3 six-step loop -> QM3b conversation recall -> QM3c always-on process + frontend -> QM4.1 append-only raw turns 🧪 built -> QM4.1b normal replies 🧪 built
+```
+
+| Phase | What it is | Unit test | Manual |
+|---|---|---|---|
+| QM1 | Indexed concept notes | test_qm1_notes.py (passed 2026-12-25) | none |
+| QM2 ✅ | Memory harness — Qwen answers from matched notes, or own knowledge if none match | test_qm2_harness.py passed 12-25 07:45 | Ask about a noted concept |
+| QM3 ✅ | Session memory tree, auto-created notes, formalized reply shown | test_qm3_session_memory.py passed 12-25 07:50 | Chat remembers session |
+| QM3b ✅ | Conversation recall — first-message reply, Qwen recalls past turns | test_qm3b_conversation_recall.py passed 12-25 07:55 | Ask about previous turns |
+| QM3c ✅ | Always-on 6-step process; frontend shows process_steps in chat | test_qm3c_always_process.py passed 12-25 08:35 | See step indicator under reply |
+| QM4.1 🧪 | Append-only raw turn storage (`turns.jsonl`, no overwrites) — built 2026-12-25 20:58 | test_qm4_raw_memory.py passed 2026-12-25 20:58 (27/27 suites) | Ask same question twice; both copies stay in `conversations\<session-id>\turns.jsonl` |
+| QM4.1b 🧪 | Normal replies: no canned first message; chat/session notes excluded from concept search — built 2026-12-25 21:25 | test_qm3b_conversation_recall.py + test_qm4_raw_memory.py passed 2026-12-25 21:25 (27/27 suites) | New chat: “whats good man” first → normal reply, never “chat is empty” |
+
+Plan: component build catalouge\local llm\QWEN-MEMORY.md
+
+## Qwen Chat (built 2026-12-25)
+
+| ID | What it is | Unit test | Manual |
+|---|---|---|---|
+| C1 (needs your test) | Chat page with saved conversations | test_c1_chat.py (passed) | Ask, then say explain that again |
+| C2 (needs your test) | Past chats and menu | test_c2_history.py (passed) | Open, rename, delete a chat |
+| C2b ✅ | History moves to a left side panel (toggle button) | test_c2_history.py passed 12-25 | Open side panel with 📜 on the chat page |
+| C3 | Chat uses memory notes | to write | later |
 
 ## 🗓 History (oldest first)
 
@@ -173,5 +204,12 @@ CC shows the recorded completion date. CBC shows the plan's **last edit**, becau
 | B13 Reader survives map | 12-24 | 12-24 |
 | Speed tuning (llama `-t 3`) + chat reply fix | 12-24 | 12-24 |
 | Kokoro voice-save bug | 12-24 reported | — |
+| Qwen Memory | 2026-12-25 | QM1: 2026-12-25 · QM2: 2026-12-25 07:45 · QM3: 2026-12-25 07:50 · QM3b: 2026-12-25 07:55 · QM3c: 2026-12-25 08:35 |
+| QM4.1 Raw turn storage | 2026-12-25 20:46 planned · Approved 2026-12-25 20:53 | built 2026-12-25 20:58 🧪 manual test pending |
+| QM4.1b Normal replies | 2026-12-25 21:11 planned · Approved 2026-12-25 21:20 | built 2026-12-25 21:25 🧪 manual test pending |
+| Groq Migration (P0) | 2026-12-25 | done 2026-12-25 10:00 (groq_client.py, call.py, test_groq_cleanup.py; model `openai/gpt-oss-20b`) |
+| Qwen Chat C1 | 2026-12-25 | 2026-12-25 |
+| Qwen Chat C2 | 2026-12-25 | 2026-12-25 |
+| Qwen Chat C2b | 2026-12-25 | 2026-12-25 |
 
 Rules for updating this file are in `AGENTS.md`.

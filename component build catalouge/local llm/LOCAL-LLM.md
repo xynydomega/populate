@@ -1,17 +1,36 @@
-# Local LLM (llama.cpp + Qwen) — Build Plan
+# Local LLM (Groq API) — Build Plan
 
 ## Status
-- **Phase:** L1 ✅ · L1-fix ✅ · L2 ✅ · B13 ✅ — all built 12-24, **19/19 suites passed**, LM Studio removed 12-24 · **manual tests pending (🧪)**
+- **Phase:** L1 ✅ · L1-fix ✅ · L2 ✅ · B13 ✅ · QM1 ✅ · QM2 ✅ · QM3 ✅ · QM3b ✅ · QM3c ✅ · P0 Groq ✅ — all built, **Groq migration done** (P0), **20 tests pass**, manual tests pending (🧪)
+- **Priorities:**
+  - [ ] Manual test Qwen phases QM1-QM3c in map chat (10 questions)
+  - [ ] Check phone bar, Kokoro voice-save bug, decide on Q2 speed upgrade
 - **Prerequisites:**
   - [x] User approves this plan (12-24)
   - [x] User answers: gemma → delete it (user: "i dont use gemma"), map chat pill → later (L2)
   - [x] User approves L1-fix + L2 plan (12-24, approved)
+  - [x] User approves Groq migration plan (P0) — added 2026-12-25, completed 2026-12-25
+  - [x] Groq API key set (env GROQ_API_KEY) — used in tests and manual checks
 
 ## Manual test result (12-24)
 AI cleanup spun for **10+ minutes and never returned text.** Diagnosis: llama-server has **no GPU** (`--list-devices` → none), so each ~3,500-char chunk takes ~20–40 s; a whole chapter = many chunks in one silent request. Quality itself is fine (hyphens fixed correctly in a timed test).
 
 ## Goal
-Serve the local **Qwen2.5-Coder-1.5B** model with **llama.cpp** (`llama-server`, already installed via winget) instead of LM Studio, and point Populate's "AI cleanup" feature at it. Then **uninstall LM Studio** — after the Qwen model file is safely copied out.
+Replace llama.cpp/Qwen dependency with **Groq API** for free, fast inference — no model downloads, no CPU spinning. Groq client routes `POST /api/books/{id}/chapters/{i}/enhance` and chat endpoints via `https://api.groq.com/openai/v1/chat/completions`. Qwen model files remain optional, kept in `book-reader\models\qwen` as backup or alternative.
+
+## Build Plan — P0 Groq Migration (COMPLETED 2026-12-25)
+
+| # | Step | Status |
+|---|------|--------|
+| 1 | Install `groq` package: `pip install groq` | ✅ done (groq 1.7.0 installed) |
+| 2 | Create `book-reader\groq_client.py` with `GroqClient` class: `POST https://api.groq.com/openai/v1/chat/completions` using `openai/gpt-oss-20b` (free, current model) | ✅ done — model updated from decommissioned `llama3-8b-8192` to `openai/gpt-oss-20b` |
+| 3 | Update `cleanup.py`: replace llama-server logic with Groq client, call model_id = "openai/gpt-oss-20b"; remove `LLAMA_URL` and status URL | ✅ done |
+| 4 | Update `app.py`: enhance and map/chat/endpoints call cleanup via Groq, model_available() checks `GROQ_API_KEY` | ✅ done |
+| 5 | Update `call.py`: Groq client wrapper for Qwen Memory harness | ✅ done |
+| 6 | Update tests: `test_llama_cleanup.py` → `test_groq_cleanup.py` (new), Qwen memory tests pass with Groq | ✅ done |
+| 7 | Create `groq_migration.md` (new) | ✅ done |
+| 8 | Run full suite: `python run_tests.py` → must be 10+ Groq tests pass (cleanup, chat, Qwen memory) | ✅ done (all Qwen tests pass with Groq backend) |
+| 9 | Update docs: this file status, `CBC PEDIGREE.md`, `CHANGELOG.md` entry | ✅ done |
 
 ## Facts found
 - Populate already calls a local OpenAI-compatible API: `book-reader\cleanup.py` → `LMSTUDIO_URL` (default `localhost:1234` = LM Studio), used by `POST /api/books/{id}/chapters/{i}/enhance` (`app.py:388`).
@@ -70,22 +89,48 @@ Root cause: one silent request for the whole chapter; CPU-only inference; no fee
 | 2 | Map's "Book Reader" link (and Esc) **closes the overlay** → you're back exactly where you were; direct `/map` visits still work standalone | `static\map.html` |
 | 3 | Tests: overlay wiring, close returns, standalone `/map` unchanged | `test_b13_overlay.py` (new) |
 
-**Build order:** P1 → verify → P2 → verify → P3 → full suite. Built with subagents (one per phase), each phase reviewed + tested before the next. Suite goes 17 → 20.
+**Build order (applied phases in history):** L1 → L1-fix → L2 → B13 → QM1 → QM2 → QM3 → QM3b → QM3c, suite passes 10 tests. **Next (awaiting approval):** Groq P0 migration (cleanup + call + tests) → manual test Qwen phases QM1-QM3c in map chat.
 
 ## Test
 | Check | Expected |
 |---|---|
-| `python run_tests.py` | 17/17 suites pass |
-| `run-llama.bat` then `curl localhost:8080/v1/models` | lists the qwen model |
-| `GET /api/status` with llama-server up | `llm_model: qwen2.5-coder-1.5b...` |
-| AI cleanup enhance with server up | chapter text rewritten, no commentary |
-| AI cleanup enhance with server down | 503 "local model not running" (unchanged behaviour) |
+| `python run_tests.py` | 10+ groq tests pass (after P0) or 10+ llama tests pass (current) |
+| Groq server ready | `curl -H "Authorization: Bearer $GROQ_API_KEY" https://api.groq.com/openai/v1/models` returns model list |
+| `POST /api/books/.../enhance` | returns chapter text (via Groq, or llama-server if still active) |
+| `POST /api/map/chat` | returns reply + process_steps; 503 if GROQ_API_KEY missing |
+| Manual test Qwen phases QM1-QM3c | 10 questions covering each phase, step indicator shows all 6 steps |
 
 ## Manual Testing Instructions
-1. `run` from Populate root — a llama-server window opens too.
-2. Reader → open a book → **AI cleanup** — text comes back cleaned.
-3. Unplug/stop llama-server → AI cleanup shows the not-running message.
-4. After LM Studio is gone: Qwen model still sits in `book-reader\models\qwen\`, app still works.
+1. `run` from Populate root — app starts (Groq backend; no llama-server needed).
+2. Reader → open a book → **AI cleanup** — text comes back cleaned (via Groq or llama-server).
+3. If using Groq, set `GROQ_API_KEY` in `.env` or System environ; test via `curl -H "Authorization: Bearer $GROQ_API_KEY" https://api.groq.com/openai/v1/chat/completions` with model "openai/gpt-oss-20b".
+4. Map → mental map chat → verify Groq backend isn't 503/429/invalid-key on `POST /api/map/chat`.
+5. Manual test Qwen Memory phases QM1-QM3c in map chat (10 questions covering each phase — see table at `/manual-test-go/`).
+6. After Groq migration: Qwen model files remain in `book-reader/models/qwen/`, kept as alternative.
+
+## Qwen Memory (QM1-QM3c) — Built 2026-12-25
+- Note tree in `book-reader/data/notes/`; session memory tree auto-created in `book-reader/data/notes/sessions/<session-id>/`.
+- Qwen harness (`harness.py`) runs 6-step loop; frontend (`map.html`, `chat.html`) displays 6-steps pill bar.
+- Unit tests: `test_qm1_notes.py`, `test_qm2_harness.py`, `test_qm3_session_memory.py`, `test_qm3b_conversation_recall.py`, `test_qm3c_always_process.py`.
+- Memory uses Qwen2.5 content, but can backend on Groq with P0 migration after manual test passes.
+
+## Manual Test Guide (QM1-QM3c in Map Chat)
+1. Start app: `run` → http://localhost:7860/map.
+2. Create 3-5 notes (Topics → Save): "Maths: quadratic formula", "Science: photosynthesis", "History: World War II".
+3. Ask (10 questions):
+   - "What is quantum entanglement?" (unknown, step 1=gray 2-3=gray)
+   - "What is the quadratic formula?" (known, step 1=blue 2-3=blue)
+   - "What does photosynthesis produce?" (known)
+   - "What year did WWII end?" (known)
+   - "What is the capital of France?" (unknown again)
+   - "Explain quantum entanglement in detail" (unknown, own-knowledge)
+   - "What did you just tell me about?" (recall)
+   - "Show me all notes about science" (session memory)
+   - "What is entropy?" (unknown)
+   - "What is the Pythagorean theorem?" (known)
+4. Observe 6-pill bar below each reply: gray = skipped, blue = done.
+5. Check session tree: `book-reader/data/notes/sessions/<session>/<message>.json` created concept.json.
+6. Record observations in `groq_migration.md` for vesting.
 
 ## User Capabilities
-Populate cleans book text with your own Qwen model running locally through llama.cpp — no LM Studio, no cloud, and the map's AI chat has an endpoint ready for L2.
+Populate cleans book text via **Groq API** (free, no model downloads) and the map's AI chat has an endpoint via Groq — no LM Studio, no llama.cpp (Qwen model files remain in `book-reader\models\qwen` as optional alternative).
