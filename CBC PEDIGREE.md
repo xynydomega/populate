@@ -4,10 +4,10 @@
 
 | | |
 |---|---|
-| **Last worked on** | 12-26: QM1-QM3c + AI15 + AI16 manual tests passed |
-| **Next** | Detour: plan BR20 reading format. AI17 paused after phase 2 |
-| **Waiting on you** | check the phone bar | decide on Q2 | your go for the Kokoro voice-save bug fix |
-| **Last test result on record** | 29/29 suites passed, 2026-12-26 (re-run) · manual tests QM1-QM3c + AI15 + AI16 passed 2026-12-26 |
+| **Last worked on** | 12-26 15:09: AI17 Stages B–D skipped (user decision) → AI18 next. Stage A complete, manual tests pending. BR20 phases 3–4 proposal written (paused). QM1-QM3c + AI15 + AI16 manual tests passed |
+| **Next** | Your manual tests later today/tomorrow (AI17 phases 2–5; BR20 re-upload check). Then: AI18 plan + build needs your go |
+| **Waiting on you** | check the phone bar | decide on Q2 | your go for the Kokoro voice-save bug fix | check BR20 screen (re-upload PHY101) | AI17 manual pairs |
+| **Last test result on record** | 31/31 suites passed, 2026-12-26 15:02 (.venv312) · manual tests QM1-QM3c + AI15 + AI16 passed 2026-12-26 |
 
 ✅ done  🧪 needs your test  ⏭ next  ⬜ later
 
@@ -27,7 +27,7 @@ POPULATE
 │   │              BR06 clean-pages ✅ · BR07 layout-model ✅
 │   ├── Tools      BR03 save-resume ✅ · BR08 search ✅ · BR09 settings ✅ · BR17 bookmarks ✅
 │   ├── Engine     BR11 api-cleanup ✅ · BR12 tests-deploy ✅ · BR13 batch-plan ✅ · BR14 database ✅
-│   └── Screen     BR18 phone-bar 🧪 · BR19 map-overlay ✅ · BR20 reading-format ⏭
+│   └── Screen     BR18 phone-bar 🧪 · BR19 map-overlay ✅ · BR20 reading-format 🧪
 │
 ├── AU  AUDIO                  docs\2-audio
 │   ├── AU01 kokoro-voices 🧪  (voice not remembered)
@@ -41,7 +41,7 @@ POPULATE
     ├── Chat       AI02 map-chat ✅ · AI04 chat-room ✅ · AI05 history 🧪 · AI06 C2b 🧪
     └── Memory     AI03 note-tree ✅ · AI07 harness ✅ · AI08 session ✅ · AI09 recall ✅
                    AI10 always-process ✅ · AI12 structure · AI13 raw-memory ✅ · AI14 raw-memory-b ✅ · AI16 chat-memory ✅ · AI15 raw-recall ✅
-                   AI17 sentence-pipeline ⏭
+                   AI17 sentence-pipeline ✅ (Stage A; B–D skipped)
 ```
 
 
@@ -84,6 +84,7 @@ Code is in `book-reader\`. Run all tests: `python run_tests.py` (from `.venv312`
 | BR17 | Bookmarks and highlights | `test_br17_bookmarks.py` | Add one, tap to jump |
 | BR18 | Bottom playback bar on phones | `test_br18_phone_bar.py` | Narrow window: bar works, last line visible |
 | BR19 ✅ | Map opens as overlay — reader keeps playing/processing underneath | `test_br19_map_overlay.py` (passed 12-24) | Go to map mid-playback, come back, still playing |
+| BR20 🧪 | Reading format (detour): PDF structure rebuilt as blocks (heading/paragraph/list); screen shows blocks, sentence tap/highlight/read-aloud kept. Phases 3–4 (formulas/tables/figures) proposed 2026-12-26 14:30, not approved | `test_br20_reading_format.py` (passed 2026-12-26 14:15; full suite 31/31) | Re-upload PHY101 (old copies never re-parse): bullets p.5, contents p.3 and numbered items p.7 vertical; headings separate — pages 51–71 too |
 
 **Restart the server** after parser changes. Older uploads may need re-uploading.
 
@@ -140,6 +141,9 @@ Plan: `docs\4-ai\AI01-local-model_plan.md`
 
 **Manual test round recorded 12-24:** map chat ✅ · cleanup ✅ (works, slow on CPU) · M1–M4 ✅ "perfect" · Paradee ✅ "excellent" · **Kokoro voice not remembered after reload ❌** · phone bar not checked · B13 overlay not explicitly checked. QM1-QM3c manual passed 2026-12-26 (10 questions in map chat) · QM4.2/AI15 manual passed 2026-12-26 · AI16 manual passed 2026-12-26.
 
+0. **🧪 Detour: BR20 phase 2 (screen blocks) + fix** — built 2026-12-26 13:51; fix built 2026-12-26 14:15 (`docs\1-book-reader\BR20-reading-format_plan.md`, record `BR20-reading-format_done.md`): `app.py` chapter API returns `blocks`; `static\index.html` renders blocks as styled containers, sentences stay tappable; `blocks.py` folds lone markers/contents so bullets, numbers and contents list vertically. Tests 31/31. Needs your manual check: re-upload PHY101, view pages 3, 5, 7 (and 51–71)
+0b. **Detour paused: BR20 phases 3–4 proposal** — written 2026-12-26 14:30 (formulas garbled, tables flattened, figures missing). Symbols first (10⁵, m₁), then picture cut-outs with "see formula" read-aloud. Not approved; build only on your go
+0c. **AI17 complete; Stages B–D skipped (2026-12-26 15:09). Next AI: AI18 componentialisation engine** (place extracted concepts into correct folders; `AI12-memory-structure_plan.md` §AI18). Needs its own plan file + your go before building
 1. **✅ QM4.2 / AI15 raw recall** - built 2026-12-25 22:08 in `docs-ai\AI15-raw-recall_plan.md` (harness.py, test_ai15_raw_recall.py, run_tests.py). Recall reads paired turns from the raw log in true order, legacy fallback for old sessions. Manual test passed 2026-12-26 (chat with logged turns; "What was my first question in this chat?" referred to the first logged question).
 2. **✅ QM4.1b manual passed 2026-12-25 21:45** — user restarted with `run` and chatted in a new session; replies normal, no canned “chat is empty” text in the new raw log.
 3. **✅ QM4.1 manual passed 2026-12-25 21:45** — identical question twice both preserved (turns 5–6); later turns appended in same file after restart sequence (turns 7–8; 16 lines, turns 1–8).
@@ -230,5 +234,11 @@ CC shows the recorded completion date. CBC shows the plan's **last edit**, becau
 | Qwen Chat C1 | 2026-12-25 | 2026-12-25 |
 | Qwen Chat C2 | 2026-12-25 | 2026-12-25 |
 | Qwen Chat C2b | 2026-12-25 | 2026-12-25 |
+| AI17 sentence pipeline phase 3 (Groq) | 2026-12-25 planned · Approved 2026-12-26 14:37 | built 2026-12-26 14:41 (31/31 suites) 🧪 |
+| AI17 sentence pipeline phase 4 (check + save) | 2026-12-25 planned · Approved 2026-12-26 14:46 | built 2026-12-26 14:50 🧪 |
+| AI17 sentence pipeline phase 5 (refine) | Approved 2026-12-26 14:58 | built 2026-12-26 15:02 🧪 (Stage A complete) |
+| AI17 Stages B–D skipped → AI18 | 2026-12-26 15:09 decision | AI17 feature complete (Stage A) 🧪 |
+| BR20 Reading format (detour) | 2026-12-25 planned · Approved 2026-12-26 13:45; fix approved 14:08 | phase 1 built 2026-12-25; phase 2 built 2026-12-26 13:51; fix built 14:15 🧪 |
+| BR20 formulas/tables proposal (phases 3–4) | 2026-12-26 14:30 proposed | not built (detour paused) |
 
 Rules for updating this file are in `AGENTS.md`.

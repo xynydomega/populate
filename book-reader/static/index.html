@@ -162,6 +162,8 @@
   .para { font-size: var(--read-size); line-height: 1.75; color: var(--para); margin: 0 0 14px; }
   .para.current { color: var(--text); }
   .para.current::before { content: "\25B6"; color: var(--accent2); font-size: 11px; margin-right: 8px; vertical-align: 2px; }
+  .blk-heading .para { font-weight: 600; font-size: calc(var(--read-size) * 1.25); color: var(--text); }
+  .blk-list .para { margin-left: 18px; }
   .empty {
     flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
     color: var(--muted); gap: 12px; padding: 40px; text-align: center;
@@ -608,41 +610,52 @@ function renderStage() {
     inner.appendChild(sub);
   }
   let lastPg = null;
-  currentChapter.sentences.forEach((s, i) => {
-    const pg = currentChapter.sentence_pages ? currentChapter.sentence_pages[i] : null;
-    if (pg != null && lastPg != null && pg !== lastPg) {
-      const br = document.createElement("div");
-      br.className = "pgbreak";
-      br.textContent = `p. ${pg}`;
-      inner.appendChild(br);
-    }
-    if (pg != null) lastPg = pg;
-    const p = document.createElement("p");
-    const hl = state.highlights.has(`${state.chapterIdx}-${i}`);
-    p.className = "para" + (i === state.sentIdx ? " current" : "")
-      + (state.searchHighlight != null && i === state.searchHighlight ? " match" : "")
-      + (hl ? " hl" : "");
-    p.textContent = s;
-    p.id = "sent-" + i;
-    p.onclick = () => {
-      if (state.hlMode) {
-        if (hl) {
-          const mark = state.highlights.get(`${state.chapterIdx}-${i}`);
-          if (mark) removeMark(mark.id);
-        } else {
-          addMark("highlight");
-        }
-      } else {
-        state.sentIdx = i;
-        state.resumeIdx = i;
-        renderStage();
-        updateProgress();
-        saveProgress();
-        if (state.playing) playCurrent();
+  const sents = currentChapter.sentences || [];
+  const blocks = (currentChapter.blocks || []).filter((b) => b && b.count > 0);
+  const groups = blocks.length ? blocks : [{ kind: "paragraph", start: 0, count: sents.length }];
+  for (const b of groups) {
+    const wrap = document.createElement("div");
+    wrap.className = "blk blk-" + (b.kind || "paragraph");
+    inner.appendChild(wrap);
+    const from = b.start || 0;
+    for (let k = 0; k < b.count; k++) {
+      const i = from + k;
+      if (i >= sents.length) break;
+      const pg = currentChapter.sentence_pages ? currentChapter.sentence_pages[i] : null;
+      if (pg != null && lastPg != null && pg !== lastPg) {
+        const br = document.createElement("div");
+        br.className = "pgbreak";
+        br.textContent = `p. ${pg}`;
+        wrap.appendChild(br);
       }
-    };
-    inner.appendChild(p);
-  });
+      if (pg != null) lastPg = pg;
+      const p = document.createElement("p");
+      const hl = state.highlights.has(`${state.chapterIdx}-${i}`);
+      p.className = "para" + (i === state.sentIdx ? " current" : "")
+        + (state.searchHighlight != null && i === state.searchHighlight ? " match" : "")
+        + (hl ? " hl" : "");
+      p.textContent = sents[i];
+      p.id = "sent-" + i;
+      p.onclick = () => {
+        if (state.hlMode) {
+          if (hl) {
+            const mark = state.highlights.get(`${state.chapterIdx}-${i}`);
+            if (mark) removeMark(mark.id);
+          } else {
+            addMark("highlight");
+          }
+        } else {
+          state.sentIdx = i;
+          state.resumeIdx = i;
+          renderStage();
+          updateProgress();
+          saveProgress();
+          if (state.playing) playCurrent();
+        }
+      };
+      wrap.appendChild(p);
+    }
+  }
 }
 
 function updateProgress() {
@@ -817,6 +830,7 @@ $("enhanceBtn").onclick = async () => {
         if (st.sentences && !sameSentences(st.sentences, currentChapter.sentences)) {
           currentChapter.sentences = st.sentences;
           currentChapter.sentence_pages = null;
+          currentChapter.blocks = [];
           state.cache.clear();
           if (state.sentIdx >= currentChapter.sentences.length) {
             state.sentIdx = Math.max(0, currentChapter.sentences.length - 1);
@@ -829,6 +843,7 @@ $("enhanceBtn").onclick = async () => {
       if (st.state === "error") throw new Error(st.error || "AI cleanup failed");
       currentChapter.sentences = st.sentences || (started && started.sentences) || currentChapter.sentences;
       currentChapter.sentence_pages = null;
+      currentChapter.blocks = [];
       stopPlayback();
       state.sentIdx = 0;
       state.cache.clear();

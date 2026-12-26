@@ -1,6 +1,8 @@
 import re
 from pathlib import Path
 
+import blocks
+
 CHAPTER_RE = re.compile(
     r"^[ \t]*(?:chapter|part|book|section|prologue|epilogue|introduction|preface|foreword|afterword|acknowledg\w*)"
     r"[ \t]*(?:[0-9]+|[ivxlcdm]{1,8}|[a-z]{1,12})?[ \t]*[:.\-—']*?[ \t]+\S.*$",
@@ -959,6 +961,11 @@ def parse_book(path: Path, progress=None) -> tuple[list[dict], dict]:
             item["text"] = text
             item["title"] = ch["title"].strip() or f"Section {len(merged) + 1}"
             merged.append(item)
+    if suffix == ".pdf" and not warning:  # BR20: headings, lists, paragraphs
+        try:
+            blocks.apply(path, merged)
+        except Exception:
+            pass  # keep the plain text if structure cannot be read
     meta = {"title": meta_title, "pages": page_count}
     if warning:
         meta["warning"] = warning

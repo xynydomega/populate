@@ -292,6 +292,7 @@ async def get_chapter(book_id: str, index: int):
         "title": ch["title"],
         "sentences": ch["sentences"],
         "text": ch["text"],
+        "blocks": ch.get("blocks") or [],
         "page_start": ch.get("page_start"),
         "page_end": ch.get("page_end"),
         "sentence_pages": ch.get("sentence_pages"),

@@ -4,6 +4,21 @@ Newest first. One line per change. Rules: `AGENTS.md` section 7.
 
 | Date | Agent | Plan | Files | Tests |
 |---|---|---|---|---|
+| 2026-12-26 15:09 | opencode | AI17 Stages B-D skipped → AI18 (user decision) | `AI17-sentence-pipeline_plan.md`, `AI17-sentence-pipeline_done.md`, `CBC PEDIGREE.md`, `CHANGELOG.md` | none (docs only) |
+| 2026-12-26 15:02 | opencode | AI17 phase 5 built (approved) | `relationship_store.py`, `groq_interpreter.py`, `test_ai17_sentence_pipeline.py`, docs | 31/31 suites passed (.venv312) |
+| 2026-12-26 14:58 | opencode | AI17 phase 5 plan (approved) | `AI17-sentence-pipeline_plan.md`, `CBC PEDIGREE.md`, `CHANGELOG.md` | none (docs only) |
+| 2026-12-26 14:50 | opencode | AI17 phase 4 built (approved) | `relationship_validator.py`, `relationship_store.py` (new), `test_ai17_sentence_pipeline.py`, docs | 31/31 suites passed (.venv312) |
+| 2026-12-26 14:46 | opencode | AI17 phase 4 plan (approved) | `AI17-sentence-pipeline_plan.md`, `CBC PEDIGREE.md`, `CHANGELOG.md` | none (docs only) |
+| 2026-12-26 14:44 | opencode | AI17 docs: manual tests pending noted | `AI17-sentence-pipeline_done.md`, `AI17-sentence-pipeline_plan.md`, `CHANGELOG.md` | none (docs only) |
+| 2026-12-26 14:41 | opencode | AI17 phase 3 built (approved) | `groq_interpreter.py` (new), `test_ai17_sentence_pipeline.py`, docs | 31/31 suites passed (.venv312) |
+| 2026-12-26 14:37 | opencode | AI17 phase 3 plan (approved) | `AI17-sentence-pipeline_plan.md`, `CBC PEDIGREE.md`, `CHANGELOG.md` | none (docs only) |
+| 2026-12-26 14:30 | opencode | BR20 phases 3-4 proposal (docs) | `BR20-reading-format_plan.md`, `CBC PEDIGREE.md`, `CHANGELOG.md` | none (docs only) |
+| 2026-12-26 14:15 | opencode | BR20 fix built (approved) | `blocks.py`, `test_br20_reading_format.py`, docs | 31/31 suites passed (.venv312); verified on real PHY101 (p.3/5/7) |
+| 2026-12-26 14:08 | opencode | BR20 fix plan (approved) | `BR20-reading-format_plan.md`, `CBC PEDIGREE.md`, `CHANGELOG.md` | none (docs only) |
+| 2026-12-26 13:51 | opencode | BR20 phase 2 built (approved) | `app.py`, `static\index.html`, `test_br20_reading_format.py`, docs | 31/31 suites passed (.venv312) |
+| 2026-12-26 13:45 | opencode | BR20 phase 2 plan (approved) | `BR20-reading-format_plan.md`, `CBC PEDIGREE.md`, `CHANGELOG.md` | none (docs only) |
+| 2026-12-25 | Claude | BR20 phase 1 (approved) | `blocks.py`, `test_br20_reading_format.py` (new), `parsers.py`, `run_tests.py` | 31/31 passed |
+| 2026-12-25 | Claude | BR20 plan written (awaiting approval) | `BR20-reading-format_plan.md` | none (docs only) |
 | 2026-12-25 | Claude | BR20 detour opened (user request) | `BR20-reading-format_plan.md` (new), `AI17` plan, `CBC PEDIGREE.md` | none (docs only) |
 | 2026-12-25 | Claude | AI17 phases 1-2 (approved) | `sentence_parser.py`, `semantic_helper.py`, `relationship_detector.py`, `test_ai17_sentence_pipeline.py`, `run_tests.py`, docs | ALL 30 SUITES PASSED |
 | 2026-12-25 | Claude | AI17 plan (docs approved, code not) | `AI17-sentence-pipeline_plan.md` (new), `AI12`, `CBC PEDIGREE.md` | none (docs only) |
