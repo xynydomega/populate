@@ -39,6 +39,7 @@ SUITES = [
     "test_ai05_chat_history.py",  # C2 chat history + menu
     "test_ai16_chat_memory.py",  # AI16 chat memory
     "test_ai17_sentence_pipeline.py",  # AI17 phases 1-2
+    "test_ai18_componentialisation.py",  # AI18 componentialisation engine
     "test_br20_reading_format.py",  # BR20 reading format
 ]
 

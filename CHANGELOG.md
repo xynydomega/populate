@@ -4,6 +4,11 @@ Newest first. One line per change. Rules: `AGENTS.md` section 7.
 
 | Date | Agent | Plan | Files | Tests |
 |---|---|---|---|---|
+| 2026-12-26 18:20 | Claude | AI18 phase 2 (approved) | `component_placer.py`, `test_ai18_componentialisation.py`, docs | 32/32 suites passed |
+| 2026-12-26 15:34 | opencode | AI18 phase 2 plan (approved); phase 1 manual pending noted | `AI18-componentialisation-engine_plan.md`, `AI18-componentialisation-engine_done.md`, `CBC PEDIGREE.md`, `CHANGELOG.md` | none (docs only) |
+| 2026-12-26 15:31 | opencode | AI18 phase 1 built (approved) | `component_placer.py`, `test_ai18_componentialisation.py` (new), `run_tests.py`, docs | 32/32 suites passed (.venv312) |
+| 2026-12-26 15:26 | opencode | AI18 phase 1 plan (approved) | `AI18-componentialisation-engine_plan.md`, `CBC PEDIGREE.md`, `CHANGELOG.md` | none (docs only) |
+| 2026-12-26 15:23 | opencode | AI18 plan written (awaiting approval) | `AI18-componentialisation-engine_plan.md` (new), `CBC PEDIGREE.md`, `CHANGELOG.md` | none (docs only) |
 | 2026-12-26 15:09 | opencode | AI17 Stages B-D skipped → AI18 (user decision) | `AI17-sentence-pipeline_plan.md`, `AI17-sentence-pipeline_done.md`, `CBC PEDIGREE.md`, `CHANGELOG.md` | none (docs only) |
 | 2026-12-26 15:02 | opencode | AI17 phase 5 built (approved) | `relationship_store.py`, `groq_interpreter.py`, `test_ai17_sentence_pipeline.py`, docs | 31/31 suites passed (.venv312) |
 | 2026-12-26 14:58 | opencode | AI17 phase 5 plan (approved) | `AI17-sentence-pipeline_plan.md`, `CBC PEDIGREE.md`, `CHANGELOG.md` | none (docs only) |

@@ -4,10 +4,10 @@
 
 | | |
 |---|---|
-| **Last worked on** | 12-26 15:09: AI17 Stages B–D skipped (user decision) → AI18 next. Stage A complete, manual tests pending. BR20 phases 3–4 proposal written (paused). QM1-QM3c + AI15 + AI16 manual tests passed |
-| **Next** | Your manual tests later today/tomorrow (AI17 phases 2–5; BR20 re-upload check). Then: AI18 plan + build needs your go |
-| **Waiting on you** | check the phone bar | decide on Q2 | your go for the Kokoro voice-save bug fix | check BR20 screen (re-upload PHY101) | AI17 manual pairs |
-| **Last test result on record** | 31/31 suites passed, 2026-12-26 15:02 (.venv312) · manual tests QM1-QM3c + AI15 + AI16 passed 2026-12-26 |
+| **Last worked on** | 12-26 18:20: AI18 phase 2 built (nested aspects). Manual tests pending |
+| **Next** | Approve AI18 phase 3 (refine duplicates, connect to AI17 run) |
+| **Waiting on you** | check the phone bar | decide on Q2 | Kokoro voice-save bug fixed ✅ | check BR20 screen (re-upload PHY101) | AI17 manual pairs |
+| **Last test result on record** | 32/32 suites passed, 2026-12-26 18:20 |
 
 ✅ done  🧪 needs your test  ⏭ next  ⬜ later
 
@@ -41,7 +41,7 @@ POPULATE
     ├── Chat       AI02 map-chat ✅ · AI04 chat-room ✅ · AI05 history 🧪 · AI06 C2b 🧪
     └── Memory     AI03 note-tree ✅ · AI07 harness ✅ · AI08 session ✅ · AI09 recall ✅
                    AI10 always-process ✅ · AI12 structure · AI13 raw-memory ✅ · AI14 raw-memory-b ✅ · AI16 chat-memory ✅ · AI15 raw-recall ✅
-                   AI17 sentence-pipeline ✅ (Stage A; B–D skipped)
+                   AI17 sentence-pipeline ✅ (Stage A; B–D skipped) · AI18 plac-engine ⏭ (phase 1 built)
 ```
 
 
@@ -137,9 +137,9 @@ Plan: `docs\4-ai\AI01-local-model_plan.md`
 | L2 build plan | `docs\4-ai\AI01-local-model_plan.md` (P1–P3) | — | — |
 
 
-## ⏭ Next build: Kokoro voice-save bug, then your pick
+## ⏭ Next build: your pick after Kokoro voice-save bug fix
 
-**Manual test round recorded 12-24:** map chat ✅ · cleanup ✅ (works, slow on CPU) · M1–M4 ✅ "perfect" · Paradee ✅ "excellent" · **Kokoro voice not remembered after reload ❌** · phone bar not checked · B13 overlay not explicitly checked. QM1-QM3c manual passed 2026-12-26 (10 questions in map chat) · QM4.2/AI15 manual passed 2026-12-26 · AI16 manual passed 2026-12-26.
+**Manual test round recorded 12-24:** map chat ✅ · cleanup ✅ (works, slow on CPU) · M1–M4 ✅ "perfect" · Paradee ✅ "excellent" · Kokoro voice remembered after reload ✅ · phone bar not checked · B13 overlay not explicitly checked. QM1-QM3c manual passed 2026-12-26 (10 questions in map chat) · QM4.2/AI15 manual passed 2026-12-26 · AI16 manual passed 2026-12-26.
 
 0. **🧪 Detour: BR20 phase 2 (screen blocks) + fix** — built 2026-12-26 13:51; fix built 2026-12-26 14:15 (`docs\1-book-reader\BR20-reading-format_plan.md`, record `BR20-reading-format_done.md`): `app.py` chapter API returns `blocks`; `static\index.html` renders blocks as styled containers, sentences stay tappable; `blocks.py` folds lone markers/contents so bullets, numbers and contents list vertically. Tests 31/31. Needs your manual check: re-upload PHY101, view pages 3, 5, 7 (and 51–71)
 0b. **Detour paused: BR20 phases 3–4 proposal** — written 2026-12-26 14:30 (formulas garbled, tables flattened, figures missing). Symbols first (10⁵, m₁), then picture cut-outs with "see formula" read-aloud. Not approved; build only on your go
@@ -238,6 +238,7 @@ CC shows the recorded completion date. CBC shows the plan's **last edit**, becau
 | AI17 sentence pipeline phase 4 (check + save) | 2026-12-25 planned · Approved 2026-12-26 14:46 | built 2026-12-26 14:50 🧪 |
 | AI17 sentence pipeline phase 5 (refine) | Approved 2026-12-26 14:58 | built 2026-12-26 15:02 🧪 (Stage A complete) |
 | AI17 Stages B–D skipped → AI18 | 2026-12-26 15:09 decision | AI17 feature complete (Stage A) 🧪 |
+| AI18 plac-engine phase 1 | 2026-12-26 15:23 planned · Approved 15:26 | built 2026-12-26 15:31 (32/32 suites) |
 | BR20 Reading format (detour) | 2026-12-25 planned · Approved 2026-12-26 13:45; fix approved 14:08 | phase 1 built 2026-12-25; phase 2 built 2026-12-26 13:51; fix built 14:15 🧪 |
 | BR20 formulas/tables proposal (phases 3–4) | 2026-12-26 14:30 proposed | not built (detour paused) |
 

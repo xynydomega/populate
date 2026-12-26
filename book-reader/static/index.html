@@ -392,7 +392,11 @@ async function refreshStatus() {
       o.value = v; o.textContent = v.replace(/-/g, " ");
       vs.appendChild(o);
     }
-    if (!s.voices.includes(state.voice)) state.voice = s.voices.includes("paradee-heart") ? "paradee-heart" : s.voices[0] || "";
+    if (!s.voices.includes(state.voice)) {
+      // Preserve user's saved voice choice even if not currently available
+      // (e.g., Kokoro temporarily unavailable); only fallback if voice is empty
+      if (!state.voice) state.voice = s.voices.includes("paradee-heart") ? "paradee-heart" : s.voices[0] || "";
+    }
     vs.value = state.voice;
   } catch (e) {
     toast("Status failed: " + e.message);
