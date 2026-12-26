@@ -108,7 +108,36 @@ def _save_session_note(message: str, reply: str, notes_used: List[dict], session
 
 
 def _session_history(root: Path, session_id: str) -> List[dict]:
-    """Return all saved turns for a session, oldest first, with timestamps."""
+    """Saved turns for a session, oldest first.
+
+    Primary source: paired user->assistant lines from the raw log
+    (conversations/<session-id>/turns.jsonl), in file order.
+    Fallback (pre-raw-log sessions): legacy session-note folders.
+    """
+    turns = []
+    pending = None
+    for record in _raw_turns(root, session_id):
+        role = record.get("role")
+        content = record.get("content")
+        if role == "user" and isinstance(content, str):
+            pending = record
+        elif (
+            role == "assistant"
+            and pending is not None
+            and isinstance(content, str)
+            and record.get("turn_number") == pending.get("turn_number")
+        ):
+            turns.append({
+                "turn_number": pending.get("turn_number"),
+                "name": pending["content"][:40].strip(),
+                "definition": content,
+                "source": pending["content"],
+                "date": str(pending.get("created_at", ""))[:10],
+            })
+            pending = None
+    if turns:
+        return turns
+
     session_dir = root / "sessions" / session_id
     if not session_dir.is_dir():
         return []

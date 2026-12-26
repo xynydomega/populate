@@ -33,8 +33,10 @@ All of these are kept up to date:
 | File | Purpose |
 |---|---|
 | `CBC PEDIGREE.md` | The whole project at a glance |
-| `component build catalouge\<feature>\<COMPONENT>.md` | Build plan |
-| `component build catalouge\completed components\<feature>\<COMPONENT>.md` | Completed record |
+| `docs\<feature folder>\<CODE><number>-<name>_plan.md` | Build plan |
+| `docs\<feature folder>\<CODE><number>-<name>_done.md` | Completed record |
+
+Folders: `1-book-reader` (BR), `2-audio` (AU), `3-mental-map` (MM), `4-ai` (AI). Use the next free number. Tests: `test_<code><number>_<name>.py`.
 
 Keep this order in `CBC PEDIGREE.md`:
 
@@ -60,8 +62,8 @@ Write TL;DR: short, spaced, one or two lines per entry.
 **After each built phase:**
 1. Update the build plan status.
 2. Write or update the completed record: summary, tests and results, files changed, what the user can do, known limits.
-3. Tick the feature build sheet and `completed components\README.md`, if present.
-4. Add `FEATURE-COMPLETED.md` when the whole feature is done.
+3. Tick the feature build sheet and `docs\completed-index.md`, if present.
+4. Add `<CODE>00-..._done.md` when the whole feature is done.
 5. Update `CBC PEDIGREE.md`: marks, Start here, 📍, History.
 
 Work is not finished until these files are updated.
@@ -72,7 +74,7 @@ Work is not finished until these files are updated.
 
 - **Plan first.** Present the steps; build only after the user approves.
 - Follow the approved steps in order, one phase at a time. Ask before deviating, or if the plan is missing.
-- No tests = not complete. Test files are `test_<phase>_<component>.py` and are added to `book-reader\run_tests.py`.
+- No tests = not complete. Test files are `test_<code><number>_<name>.py` and are added to `book-reader\run_tests.py`.
 - If the user asks for something not in the plan, add it to the plan first.
 
 ---
