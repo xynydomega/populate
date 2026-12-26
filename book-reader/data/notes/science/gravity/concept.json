@@ -1,0 +1,20 @@
+{
+  "name": "Gravity",
+  "definition": "Force pulling objects together.",
+  "attributes": [
+    {
+      "name": "force",
+      "behaviours": [
+        "attracts mass"
+      ]
+    }
+  ],
+  "purpose": "Understand falling.",
+  "relationships": [
+    "physics",
+    "mass"
+  ],
+  "source": "Science class.",
+  "date": "2026-12-25",
+  "verified": true
+}

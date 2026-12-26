@@ -1,6 +1,9 @@
 """Qwen Memory QM3c: always run all 6 steps on every reply, return process_steps."""
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
+
+import chats
 
 import harness
 import notes
@@ -45,11 +48,13 @@ def main():
         # Step 6 done (formalised)
         assert res.process_steps[5].status == "done"
 
-        # Session memory tree created
-        session_dir = root / "sessions" / session_id
-        assert session_dir.is_dir()
-        concept_files = list(session_dir.rglob("concept.json"))
-        assert len(concept_files) == 1
+        # Chat JSON is the only record; the harness writes no turn note
+        with patch.object(chats, "CHATS_DIR", root / "chats"):
+            chat_id = chats.chat_id_for(session_id)
+            chats.save_turn(chat_id, "What is the quadratic formula?", res.reply)
+            saved = [m["content"] for m in chats.load(chat_id)["messages"]]
+            assert saved == ["What is the quadratic formula?", "Qwen answer"]
+        assert not (root / "sessions").exists()
 
         # Now save a known note and query it - all 6 steps still run
         notes.save_note(["Maths", "Quadratic formula"], {

@@ -499,14 +499,17 @@ async def map_chat(req: ChatRequest):
     if not cleanup.available():
         raise HTTPException(503, "Groq AI is not available (missing GROQ_API_KEY)")
     try:
+        chat_id = chats.chat_id_for(req.session_id or "map-session")
+        chat = chats.load(chat_id)
         result = await run_in_threadpool(
             harness.answer,
             message,
             session_id=req.session_id or "map-session",
-            context=None,
+            context=chats.context(chat, message) if chat else None,
         )
     except Exception as e:
         raise HTTPException(502, f"AI chat failed: {e}")
+    chats.save_turn(chat_id, message, result.reply, title="Map chat", source="map")
     return {
         "reply": result.reply,
         "notes_used": [n["name"] for n in result.notes_used],

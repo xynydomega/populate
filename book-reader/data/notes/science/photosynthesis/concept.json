@@ -1,0 +1,21 @@
+{
+  "name": "Photosynthesis",
+  "definition": "Plants convert light to energy.",
+  "attributes": [
+    {
+      "name": "process",
+      "behaviours": [
+        "converts light",
+        "stores energy"
+      ]
+    }
+  ],
+  "purpose": "Understand plant energy.",
+  "relationships": [
+    "plants",
+    "light"
+  ],
+  "source": "Science class.",
+  "date": "2026-12-25",
+  "verified": true
+}

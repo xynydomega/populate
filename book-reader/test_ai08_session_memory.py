@@ -1,56 +1,24 @@
-"""Qwen Memory QM3: session memory tree auto-created, turns saved as notes, no "not in my notes"."""
+"""AI08: replies work without notes, and the harness writes no turn notes (AI16)."""
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
+import chats
 import harness
-import notes
 
 
 def fake_qwen(prompt: str) -> str:
-    # Extract the actual question from the prompt template
-    if "Current question:" in prompt:
-        question = prompt.split("Current question:")[1].strip()
-        return "Qwen answer: " + question[:30].rstrip()
-    return "Qwen answer: " + prompt[:30].rstrip()
+    return "Qwen answer: " + prompt.split("Current question:")[1].strip()[:30]
 
 
 def main():
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory() as tmp, patch.object(chats, "CHATS_DIR", Path(tmp) / "chats"):
         root = Path(tmp)
-        session_id = "session-abc"
-
-        # Unknown concept -> Qwen answers from own knowledge, no "not in my notes"
-        res = harness.answer(
-            "What is the meaning of life?",
-            qwen=fake_qwen,
-            root=root,
-            session_id=session_id,
-        )
-        assert not res.unknown
-        assert res.reply == "Qwen answer: What is the meaning of life?"
-        assert res.notes_used == []
-
-        # Session memory tree was created
-        session_dir = root / "sessions" / session_id
-        assert session_dir.is_dir()
-        # A concept note was saved for this turn
-        concept_files = list(session_dir.rglob("concept.json"))
-        assert len(concept_files) == 1
-        import json
-        saved = json.loads(concept_files[0].read_text(encoding="utf-8"))
-        assert saved["source"] == "What is the meaning of life?"
-        assert saved["definition"] == "Qwen answer: What is the meaning of life?"
-
-        # Second turn in same session - saved as another note
-        res2 = harness.answer(
-            "Tell me about gravity.",
-            qwen=fake_qwen,
-            root=root,
-            session_id=session_id,
-        )
-        assert not res2.unknown
-        concept_files = list(session_dir.rglob("concept.json"))
-        assert len(concept_files) == 2
+        for question in ("What is the meaning of life?", "Tell me about gravity."):
+            res = harness.answer(question, qwen=fake_qwen, root=root, session_id="session-abc")
+            assert not res.unknown and res.notes_used == []
+            assert res.reply == "Qwen answer: " + question[:30]
+        assert not (root / "sessions").exists()
 
     print("QM3 SESSION MEMORY TESTS PASSED")
 

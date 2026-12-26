@@ -1,0 +1,165 @@
+{
+  "id": "0d12d82d0d6d46cca1959b61d0ebaf5e",
+  "messages": [
+    {
+      "role": "user",
+      "content": "whats good man",
+      "at": "2026-12-25T21:30:01",
+      "created_at": "2026-12-25T21:30:01",
+      "session_id": "0d12d82d0d6d46cca1959b61d0ebaf5e",
+      "turn_number": 1
+    },
+    {
+      "role": "assistant",
+      "content": "Hey! Not much, just here to help. What can I do for you?",
+      "at": "2026-12-25T21:30:01",
+      "created_at": "2026-12-25T21:30:01",
+      "session_id": "0d12d82d0d6d46cca1959b61d0ebaf5e",
+      "turn_number": 1
+    },
+    {
+      "role": "user",
+      "content": "whats your name",
+      "at": "2026-12-25T21:30:13",
+      "created_at": "2026-12-25T21:30:13",
+      "session_id": "0d12d82d0d6d46cca1959b61d0ebaf5e",
+      "turn_number": 2
+    },
+    {
+      "role": "assistant",
+      "content": "I am Qwen.",
+      "at": "2026-12-25T21:30:13",
+      "created_at": "2026-12-25T21:30:13",
+      "session_id": "0d12d82d0d6d46cca1959b61d0ebaf5e",
+      "turn_number": 2
+    },
+    {
+      "role": "user",
+      "content": "you sure",
+      "at": "2026-12-25T21:35:32",
+      "created_at": "2026-12-25T21:35:32",
+      "session_id": "0d12d82d0d6d46cca1959b61d0ebaf5e",
+      "turn_number": 3
+    },
+    {
+      "role": "assistant",
+      "content": "I am Qwen.",
+      "at": "2026-12-25T21:35:32",
+      "created_at": "2026-12-25T21:35:32",
+      "session_id": "0d12d82d0d6d46cca1959b61d0ebaf5e",
+      "turn_number": 3
+    },
+    {
+      "role": "user",
+      "content": "i said are you sure",
+      "at": "2026-12-25T21:35:44",
+      "created_at": "2026-12-25T21:35:44",
+      "session_id": "0d12d82d0d6d46cca1959b61d0ebaf5e",
+      "turn_number": 4
+    },
+    {
+      "role": "assistant",
+      "content": "The user asked “you sure” and I answered “I am Qwen.”",
+      "at": "2026-12-25T21:35:44",
+      "created_at": "2026-12-25T21:35:44",
+      "session_id": "0d12d82d0d6d46cca1959b61d0ebaf5e",
+      "turn_number": 4
+    },
+    {
+      "role": "user",
+      "content": "dumbass",
+      "at": "2026-12-25T21:35:57",
+      "created_at": "2026-12-25T21:35:57",
+      "session_id": "0d12d82d0d6d46cca1959b61d0ebaf5e",
+      "turn_number": 5
+    },
+    {
+      "role": "assistant",
+      "content": "I’m here to help. If you have a question, just let me know.",
+      "at": "2026-12-25T21:35:57",
+      "created_at": "2026-12-25T21:35:57",
+      "session_id": "0d12d82d0d6d46cca1959b61d0ebaf5e",
+      "turn_number": 5
+    },
+    {
+      "role": "user",
+      "content": "what is statistics man",
+      "at": "2026-12-25T21:44:41",
+      "created_at": "2026-12-25T21:44:41",
+      "session_id": "0d12d82d0d6d46cca1959b61d0ebaf5e",
+      "turn_number": 6
+    },
+    {
+      "role": "assistant",
+      "content": "Statistics is the study of collecting, analyzing, interpreting, presenting, and organizing data.",
+      "at": "2026-12-25T21:44:41",
+      "created_at": "2026-12-25T21:44:41",
+      "session_id": "0d12d82d0d6d46cca1959b61d0ebaf5e",
+      "turn_number": 6
+    },
+    {
+      "role": "user",
+      "content": "what is statistics man",
+      "at": "2026-12-25T21:44:55",
+      "created_at": "2026-12-25T21:44:55",
+      "session_id": "0d12d82d0d6d46cca1959b61d0ebaf5e",
+      "turn_number": 7
+    },
+    {
+      "role": "assistant",
+      "content": "Statistics is the study of collecting, analyzing, interpreting, presenting, and organizing data.",
+      "at": "2026-12-25T21:44:55",
+      "created_at": "2026-12-25T21:44:55",
+      "session_id": "0d12d82d0d6d46cca1959b61d0ebaf5e",
+      "turn_number": 7
+    },
+    {
+      "role": "user",
+      "content": "are you sure",
+      "at": "2026-12-25T21:45:01",
+      "created_at": "2026-12-25T21:45:01",
+      "session_id": "0d12d82d0d6d46cca1959b61d0ebaf5e",
+      "turn_number": 8
+    },
+    {
+      "role": "assistant",
+      "content": "I am Qwen.",
+      "at": "2026-12-25T21:45:01",
+      "created_at": "2026-12-25T21:45:01",
+      "session_id": "0d12d82d0d6d46cca1959b61d0ebaf5e",
+      "turn_number": 8
+    },
+    {
+      "role": "user",
+      "content": "ok?",
+      "at": "2026-12-25T21:45:12",
+      "created_at": "2026-12-25T21:45:12",
+      "session_id": "0d12d82d0d6d46cca1959b61d0ebaf5e",
+      "turn_number": 9
+    },
+    {
+      "role": "assistant",
+      "content": "Sure.",
+      "at": "2026-12-25T21:45:12",
+      "created_at": "2026-12-25T21:45:12",
+      "session_id": "0d12d82d0d6d46cca1959b61d0ebaf5e",
+      "turn_number": 9
+    },
+    {
+      "role": "user",
+      "content": "what was my first qestion in this chat",
+      "at": "2026-12-25T22:25:00",
+      "created_at": "2026-12-25T22:25:00",
+      "session_id": "0d12d82d0d6d46cca1959b61d0ebaf5e",
+      "turn_number": 10
+    },
+    {
+      "role": "assistant",
+      "content": "Your first question was “i said are you sure.”",
+      "at": "2026-12-25T22:25:00",
+      "created_at": "2026-12-25T22:25:00",
+      "session_id": "0d12d82d0d6d46cca1959b61d0ebaf5e",
+      "turn_number": 10
+    }
+  ]
+}

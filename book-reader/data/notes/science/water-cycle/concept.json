@@ -1,0 +1,22 @@
+{
+  "name": "Water cycle",
+  "definition": "Water evaporates and falls as rain.",
+  "attributes": [
+    {
+      "name": "cycle",
+      "behaviours": [
+        "evaporates",
+        "condenses",
+        "precipitates"
+      ]
+    }
+  ],
+  "purpose": "Understand weather.",
+  "relationships": [
+    "weather",
+    "water"
+  ],
+  "source": "Science class.",
+  "date": "2026-12-25",
+  "verified": true
+}

@@ -12,6 +12,7 @@ are migrated into the DB on startup; original uploaded files
 """
 
 import json
+import re
 import sqlite3
 import time
 from pathlib import Path
@@ -245,3 +246,26 @@ def migrate_legacy(books_dir: Path) -> None:
         except (json.JSONDecodeError, OSError):
             pass
         pref_path.unlink(missing_ok=True)
+
+
+def search_text(wanted: set[str], limit: int = 5) -> list[dict]:
+    """Read-only: sentences in saved books containing the wanted words."""
+    def strings(value):
+        if isinstance(value, str):
+            yield value
+        elif isinstance(value, (list, dict)):
+            for item in (value.values() if isinstance(value, dict) else value):
+                yield from strings(item)
+
+    need = min(2, len(wanted))
+    found = {}
+    if not need or not DB_PATH.exists():
+        return []
+    for book in all_books():
+        for text in strings(book.get("chapters", [])):
+            for sentence in re.split(r"(?<=[.!?])\s+", text):
+                score = len(wanted & set(re.findall(r"\w+", sentence.casefold())))
+                if score >= need:
+                    found.setdefault(sentence.strip()[:300], (score, book.get("title", "")))
+    best = sorted(found.items(), key=lambda kv: -kv[1][0])[:limit]
+    return [{"book": title, "text": text} for text, (_, title) in best]

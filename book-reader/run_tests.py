@@ -37,6 +37,7 @@ SUITES = [
     "test_ai15_raw_recall.py",  # QM4.2/AI15 recall from raw turns
     "test_ai04_chat_room.py",    # C1 Qwen chat page
     "test_ai05_chat_history.py",  # C2 chat history + menu
+    "test_ai16_chat_memory.py",  # AI16 chat memory
 ]
 
 failed = []

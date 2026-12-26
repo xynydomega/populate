@@ -1,0 +1,85 @@
+{
+  "id": "fecf34a8c91d4bc5983e50e125602d9b",
+  "messages": [
+    {
+      "role": "user",
+      "content": "oi whats your name",
+      "at": "2026-12-25T07:00:56",
+      "created_at": "2026-12-25T07:00:56",
+      "session_id": "fecf34a8c91d4bc5983e50e125602d9b",
+      "turn_number": 1
+    },
+    {
+      "role": "assistant",
+      "content": "I'm Qwen, a large language model created by Alibaba Cloud.",
+      "at": "2026-12-25T07:00:56",
+      "created_at": "2026-12-25T07:00:56",
+      "session_id": "fecf34a8c91d4bc5983e50e125602d9b",
+      "turn_number": 1
+    },
+    {
+      "role": "user",
+      "content": "whats the antilog of 0.9",
+      "at": "2026-12-25T07:24:17",
+      "created_at": "2026-12-25T07:24:17",
+      "session_id": "fecf34a8c91d4bc5983e50e125602d9b",
+      "turn_number": 2
+    },
+    {
+      "role": "assistant",
+      "content": "The antilog of a number \\( y \\) is the number \\( x \\) such that \\( y = x^0 \\). Since any non-zero number raised to the power of 0 is 1, the antilog of 0.9 is 1.",
+      "at": "2026-12-25T07:24:17",
+      "created_at": "2026-12-25T07:24:17",
+      "session_id": "fecf34a8c91d4bc5983e50e125602d9b",
+      "turn_number": 2
+    },
+    {
+      "role": "user",
+      "content": "what was the last question i asked you",
+      "at": "2026-12-25T07:27:44",
+      "created_at": "2026-12-25T07:27:44",
+      "session_id": "fecf34a8c91d4bc5983e50e125602d9b",
+      "turn_number": 3
+    },
+    {
+      "role": "assistant",
+      "content": "I'm sorry, but I don't have access to your previous questions.",
+      "at": "2026-12-25T07:27:44",
+      "created_at": "2026-12-25T07:27:44",
+      "session_id": "fecf34a8c91d4bc5983e50e125602d9b",
+      "turn_number": 3
+    },
+    {
+      "role": "user",
+      "content": "9x9",
+      "at": "2026-12-25T07:39:20",
+      "created_at": "2026-12-25T07:39:20",
+      "session_id": "fecf34a8c91d4bc5983e50e125602d9b",
+      "turn_number": 4
+    },
+    {
+      "role": "assistant",
+      "content": "9x9 equals 81.",
+      "at": "2026-12-25T07:39:20",
+      "created_at": "2026-12-25T07:39:20",
+      "session_id": "fecf34a8c91d4bc5983e50e125602d9b",
+      "turn_number": 4
+    },
+    {
+      "role": "user",
+      "content": "why dont you remember stuff",
+      "at": "2026-12-25T07:39:48",
+      "created_at": "2026-12-25T07:39:48",
+      "session_id": "fecf34a8c91d4bc5983e50e125602d9b",
+      "turn_number": 5
+    },
+    {
+      "role": "assistant",
+      "content": "I'm sorry, but I'm not able to remember things as I am an artificial intelligence. I was created to provide information and answer questions to the best of my abilities based on the data I was trained on. If you have any specific questions, I'll do my best to help you.",
+      "at": "2026-12-25T07:39:48",
+      "created_at": "2026-12-25T07:39:48",
+      "session_id": "fecf34a8c91d4bc5983e50e125602d9b",
+      "turn_number": 5
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "id": "1f3c2e6ddd334aa103122896d1e3b4d8",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello",
+      "at": "2026-12-25",
+      "created_at": "2026-12-25",
+      "session_id": "1f3c2e6ddd334aa103122896d1e3b4d8",
+      "turn_number": 1
+    },
+    {
+      "role": "assistant",
+      "content": "Hello! How can I help you today?",
+      "at": "2026-12-25",
+      "created_at": "2026-12-25",
+      "session_id": "1f3c2e6ddd334aa103122896d1e3b4d8",
+      "turn_number": 1
+    },
+    {
+      "role": "user",
+      "content": "hi",
+      "at": "2026-12-26T06:26:24",
+      "created_at": "2026-12-26T06:26:24",
+      "session_id": "1f3c2e6ddd334aa103122896d1e3b4d8",
+      "turn_number": 2
+    },
+    {
+      "role": "assistant",
+      "content": "Hello from the map.",
+      "at": "2026-12-26T06:26:24",
+      "created_at": "2026-12-26T06:26:24",
+      "session_id": "1f3c2e6ddd334aa103122896d1e3b4d8",
+      "turn_number": 2
+    },
+    {
+      "role": "user",
+      "content": "hi",
+      "at": "2026-12-26T06:49:58",
+      "created_at": "2026-12-26T06:49:58",
+      "session_id": "1f3c2e6ddd334aa103122896d1e3b4d8",
+      "turn_number": 3
+    },
+    {
+      "role": "assistant",
+      "content": "Hello from the map.",
+      "at": "2026-12-26T06:49:58",
+      "created_at": "2026-12-26T06:49:58",
+      "session_id": "1f3c2e6ddd334aa103122896d1e3b4d8",
+      "turn_number": 3
+    },
+    {
+      "role": "user",
+      "content": "hi",
+      "at": "2026-12-26T06:52:44",
+      "created_at": "2026-12-26T06:52:44",
+      "session_id": "1f3c2e6ddd334aa103122896d1e3b4d8",
+      "turn_number": 4
+    },
+    {
+      "role": "assistant",
+      "content": "Hello from the map.",
+      "at": "2026-12-26T06:52:44",
+      "created_at": "2026-12-26T06:52:44",
+      "session_id": "1f3c2e6ddd334aa103122896d1e3b4d8",
+      "turn_number": 4
+    },
+    {
+      "role": "user",
+      "content": "hi",
+      "at": "2026-12-26T07:00:49",
+      "created_at": "2026-12-26T07:00:49",
+      "session_id": "1f3c2e6ddd334aa103122896d1e3b4d8",
+      "turn_number": 5
+    },
+    {
+      "role": "assistant",
+      "content": "Hello from the map.",
+      "at": "2026-12-26T07:00:49",
+      "created_at": "2026-12-26T07:00:49",
+      "session_id": "1f3c2e6ddd334aa103122896d1e3b4d8",
+      "turn_number": 5
+    }
+  ],
+  "title": "Map chat",
+  "source": "map"
+}
