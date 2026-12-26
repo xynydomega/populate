@@ -1,9 +1,9 @@
 # Local LLM (Groq API) — Build Plan
 
 ## Status
-- **Phase:** L1 ✅ · L1-fix ✅ · L2 ✅ · B13 ✅ · QM1 ✅ · QM2 ✅ · QM3 ✅ · QM3b ✅ · QM3c ✅ · P0 Groq ✅ — all built, **Groq migration done** (P0), **20 tests pass**, manual tests pending (🧪)
+- **Phase:** L1 ✅ · L1-fix ✅ · L2 ✅ · B13 ✅ · QM1 ✅ · QM2 ✅ · QM3 ✅ · QM3b ✅ · QM3c ✅ · P0 Groq ✅ — all built, **Groq migration done** (P0), **20 tests pass**, manual tests QM1-QM3c + AI15 passed (2026-12-26); phone bar / Kokoro / Q2 pending
 - **Priorities:**
-  - [ ] Manual test Qwen phases QM1-QM3c in map chat (10 questions)
+  - [x] Manual test Qwen phases QM1-QM3c in map chat (10 questions) — passed 2026-12-26
   - [ ] Check phone bar, Kokoro voice-save bug, decide on Q2 speed upgrade
 - **Prerequisites:**
   - [x] User approves this plan (12-24)

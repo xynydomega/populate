@@ -4,10 +4,10 @@
 
 | | |
 |---|---|
-| **Last worked on** | 12-25 22:08: QM4.2/AI15 built - recall reads paired raw turns in file order (legacy fallback), 28/28 suites; manual pending
-| **Next** | Manual-test Qwen Memory QM1-QM3c in map chat (10 questions covering each phase); Kokoro voice-save bug still open |
-| **Waiting on you** | Run the AI15/QM4.2 manual test (ask "What was my first question in this chat?" in a chat with logged turns) | check the phone bar | re-test Kokoro voice saving after the fix | decide on Q2 |
-| **Last test result on record** | 28/28 suites passed (2026-12-25 22:08) + QM4.1/QM4.1b manual passed (2026-12-25 21:45)
+| **Last worked on** | 12-26: QM1-QM3c + AI15 + AI16 manual tests passed |
+| **Next** | Detour: plan BR20 reading format. AI17 paused after phase 2 |
+| **Waiting on you** | check the phone bar | decide on Q2 | your go for the Kokoro voice-save bug fix |
+| **Last test result on record** | 29/29 suites passed, 2026-12-26 (re-run) · manual tests QM1-QM3c + AI15 + AI16 passed 2026-12-26 |
 
 ✅ done  🧪 needs your test  ⏭ next  ⬜ later
 
@@ -27,7 +27,7 @@ POPULATE
 │   │              BR06 clean-pages ✅ · BR07 layout-model ✅
 │   ├── Tools      BR03 save-resume ✅ · BR08 search ✅ · BR09 settings ✅ · BR17 bookmarks ✅
 │   ├── Engine     BR11 api-cleanup ✅ · BR12 tests-deploy ✅ · BR13 batch-plan ✅ · BR14 database ✅
-│   └── Screen     BR18 phone-bar 🧪 · BR19 map-overlay ✅
+│   └── Screen     BR18 phone-bar 🧪 · BR19 map-overlay ✅ · BR20 reading-format ⏭
 │
 ├── AU  AUDIO                  docs\2-audio
 │   ├── AU01 kokoro-voices 🧪  (voice not remembered)
@@ -39,8 +39,9 @@ POPULATE
 └── AI  CHAT + MEMORY          docs\4-ai
     ├── Model      AI01 local-model ✅ · AI11 groq ✅ (in use)
     ├── Chat       AI02 map-chat ✅ · AI04 chat-room ✅ · AI05 history 🧪 · AI06 C2b 🧪
-    └── Memory     AI03 note-tree 🧪 · AI07 harness 🧪 · AI08 session 🧪 · AI09 recall 🧪
-                   AI10 always-process 🧪 · AI12 structure · AI13 raw-memory 🧪 · AI14 raw-memory-b 🧪 · AI15 raw-recall ⏭ planned
+    └── Memory     AI03 note-tree ✅ · AI07 harness ✅ · AI08 session ✅ · AI09 recall ✅
+                   AI10 always-process ✅ · AI12 structure · AI13 raw-memory ✅ · AI14 raw-memory-b ✅ · AI16 chat-memory ✅ · AI15 raw-recall ✅
+                   AI17 sentence-pipeline ⏭
 ```
 
 
@@ -137,9 +138,9 @@ Plan: `docs\4-ai\AI01-local-model_plan.md`
 
 ## ⏭ Next build: Kokoro voice-save bug, then your pick
 
-**Manual test round recorded 12-24:** map chat ✅ · cleanup ✅ (works, slow on CPU) · M1–M4 ✅ "perfect" · Paradee ✅ "excellent" · **Kokoro voice not remembered after reload ❌** · phone bar not checked · B13 overlay not explicitly checked.
+**Manual test round recorded 12-24:** map chat ✅ · cleanup ✅ (works, slow on CPU) · M1–M4 ✅ "perfect" · Paradee ✅ "excellent" · **Kokoro voice not remembered after reload ❌** · phone bar not checked · B13 overlay not explicitly checked. QM1-QM3c manual passed 2026-12-26 (10 questions in map chat) · QM4.2/AI15 manual passed 2026-12-26 · AI16 manual passed 2026-12-26.
 
-1. **? QM4.2 / AI15 raw recall** - built 2026-12-25 22:08 in `docs-ai\AI15-raw-recall_plan.md` (harness.py, test_ai15_raw_recall.py, run_tests.py). Recall reads paired turns from the raw log in true order, legacy fallback for old sessions. Manual test pending.
+1. **✅ QM4.2 / AI15 raw recall** - built 2026-12-25 22:08 in `docs-ai\AI15-raw-recall_plan.md` (harness.py, test_ai15_raw_recall.py, run_tests.py). Recall reads paired turns from the raw log in true order, legacy fallback for old sessions. Manual test passed 2026-12-26 (chat with logged turns; "What was my first question in this chat?" referred to the first logged question).
 2. **✅ QM4.1b manual passed 2026-12-25 21:45** — user restarted with `run` and chatted in a new session; replies normal, no canned “chat is empty” text in the new raw log.
 3. **✅ QM4.1 manual passed 2026-12-25 21:45** — identical question twice both preserved (turns 5–6); later turns appended in same file after restart sequence (turns 7–8; 16 lines, turns 1–8).
 4. **Fix Kokoro voice-save bug** — plan item 7 in `docs\2-audio\AU01-kokoro-voices_plan.md` (save path: `PUT /api/settings` + reader voiceSelect persist flow). Needs your go.
@@ -155,23 +156,23 @@ Plan: `docs\4-ai\AI01-local-model_plan.md`
 **Deploy note:** `book-reader\models\paradee` is not in Git or Docker, so add it when deploying.
 
 
-## Qwen Memory (QM1 built 2026-12-25; QM2 built 2026-12-25 07:45; QM3 built 2026-12-25 07:50; QM3b built 2026-12-25 07:55; QM3c built 2026-12-25 08:35; QM4.1 built 2026-12-25 20:58 · QM4.1b built 2026-12-25 21:25 · both manual passed 2026-12-25 21:45; QM4.2/AI15 planned 2026-12-25 21:53, not approved)
+## Qwen Memory (QM1 built 2026-12-25; QM2 built 2026-12-25 07:45; QM3 built 2026-12-25 07:50; QM3b built 2026-12-25 07:55; QM3c built 2026-12-25 08:35; QM4.1 built 2026-12-25 20:58 · QM4.1b built 2026-12-25 21:25 · both manual passed 2026-12-25 21:45; QM4.2/AI15 built 2026-12-25 22:08 · manual passed 2026-12-26)
 
 ```text
 QWEN MEMORY
-  QM1 note tree -> QM2 lookup -> QM3 six-step loop -> QM3b conversation recall -> QM3c always-on process + frontend -> QM4.1 append-only raw turns ? -> QM4.1b normal replies ? -> QM4.2/AI15 raw recall ? (raw recall, 28/28 suites; manual pending) AI16 chat memory consolidation ? planned + fact/info classification ? planned (revised 4 2026-12-25 23:17)
+  QM1 note tree -> QM2 lookup -> QM3 six-step loop -> QM3b conversation recall -> QM3c always-on process + frontend -> QM4.1 append-only raw turns ? -> QM4.1b normal replies ? -> QM4.2/AI15 raw recall ✅ (raw recall, 28/28 suites; manual passed 2026-12-26) AI16 chat memory consolidation ? planned + fact/info classification ? planned (revised 4 2026-12-25 23:17)
 ```
 
 | Phase | What it is | Unit test | Manual |
 |---|---|---|---|
-| QM1 | Indexed concept notes | test_ai03_note_tree.py (passed 2026-12-25) | none |
-| QM2 ✅ | Memory harness — Qwen answers from matched notes, or own knowledge if none match | test_ai07_memory_harness.py passed 12-25 07:45 | Ask about a noted concept |
-| QM3 ✅ | Session memory tree, auto-created notes, formalized reply shown | test_ai08_session_memory.py passed 12-25 07:50 | Chat remembers session |
-| QM3b ✅ | Conversation recall — first-message reply, Qwen recalls past turns | test_ai09_chat_recall.py passed 12-25 07:55 | Ask about previous turns |
-| QM3c ✅ | Always-on 6-step process; frontend shows process_steps in chat | test_ai10_always_process.py passed 12-25 08:35 | See step indicator under reply |
+| QM1 | Indexed concept notes | test_ai03_note_tree.py (passed 2026-12-25) | Manual passed 2026-12-26 (10-question map chat manual) |
+| QM2 ✅ | Memory harness — Qwen answers from matched notes, or own knowledge if none match | test_ai07_memory_harness.py passed 12-25 07:45 | Ask about a noted concept (manual passed 2026-12-26) |
+| QM3 ✅ | Session memory tree, auto-created notes, formalized reply shown | test_ai08_session_memory.py passed 12-25 07:50 | Chat remembers session (manual passed 2026-12-26) |
+| QM3b ✅ | Conversation recall — first-message reply, Qwen recalls past turns | test_ai09_chat_recall.py passed 12-25 07:55 | Ask about previous turns (manual passed 2026-12-26) |
+| QM3c ✅ | Always-on 6-step process; frontend shows process_steps in chat | test_ai10_always_process.py passed 12-25 08:35 | See step indicator under reply (manual passed 2026-12-26) |
 | QM4.1 ✅ | Append-only raw turn storage (`turns.jsonl`, no overwrites) — built 2026-12-25 20:58 | test_ai13_raw_memory.py passed 2026-12-25 20:58 (27/27 suites) | Passed 2026-12-25 21:45: identical question twice both preserved (turns 5–6), later turns appended same file |
 | QM4.1b ✅ | Normal replies: no canned first message; chat/session notes excluded from concept search — built 2026-12-25 21:25 | test_ai09_chat_recall.py + test_ai13_raw_memory.py passed 2026-12-25 21:25 (27/27 suites) | Passed 2026-12-25 21:45: restarted + new chat replies normal, no canned text in new log |
-| QM4.2 / AI15 ? | Raw recall: history read pair-by-pair from `turns.jsonl` in chronological order (legacy fallback) - built 2026-12-25 22:08, run_tests.py passes (28 suites) | `test_ai15_raw_recall.py` (passed 2026-12-25 22:08) | In a chat with logged turns, ask "What was my first question?" refers to the first logged question - manual test pending |
+| QM4.2 / AI15 ✅ | Raw recall: history read pair-by-pair from `turns.jsonl` in chronological order (legacy fallback) - built 2026-12-25 22:08, run_tests.py passes (28 suites) | `test_ai15_raw_recall.py` (passed 2026-12-25 22:08) | In a chat with logged turns, ask "What was my first question?" refers to the first logged question (manual passed 2026-12-26) |
 
 Plans: docs\4-ai\AI03-memory_plan.md (umbrella) · docs\4-ai\AI15-raw-recall_plan.md (QM4.2)
 
@@ -221,10 +222,10 @@ CC shows the recorded completion date. CBC shows the plan's **last edit**, becau
 | BR19 Reader survives map | 12-24 | 12-24 |
 | Speed tuning (llama `-t 3`) + chat reply fix | 12-24 | 12-24 |
 | Kokoro voice-save bug | 12-24 reported | — |
-| Qwen Memory | 2026-12-25 | QM1: 2026-12-25 · QM2: 2026-12-25 07:45 · QM3: 2026-12-25 07:50 · QM3b: 2026-12-25 07:55 · QM3c: 2026-12-25 08:35 |
+| Qwen Memory | 2026-12-25 | QM1: 2026-12-25 · QM2: 2026-12-25 07:45 · QM3: 2026-12-25 07:50 · QM3b: 2026-12-25 07:55 · QM3c: 2026-12-25 08:35 · QM1-QM3c + AI15 manual passed 2026-12-26 |
 | QM4.1 Raw turn storage | 2026-12-25 20:46 planned · Approved 2026-12-25 20:53 | built 2026-12-25 20:58 · manual passed 2026-12-25 21:45 |
 | QM4.1b Normal replies | 2026-12-25 21:11 planned · Approved 2026-12-25 21:20 | built 2026-12-25 21:25 · manual passed 2026-12-25 21:45 |
-| QM4.2 / AI15 Raw recall ? built 2026-12-25 22:08 (test_ai15_raw_recall.py; manual pending) |
+| QM4.2 / AI15 Raw recall ✅ built 2026-12-25 22:08 (test_ai15_raw_recall.py; manual passed 2026-12-26) |
 | Groq Migration (P0) | 2026-12-25 | done 2026-12-25 10:00 (groq_client.py, call.py, test_ai11_groq.py; model `openai/gpt-oss-20b`) |
 | Qwen Chat C1 | 2026-12-25 | 2026-12-25 |
 | Qwen Chat C2 | 2026-12-25 | 2026-12-25 |

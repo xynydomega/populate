@@ -3,6 +3,8 @@
 ## Status
 - **2026-12-25:** revisions 1-4 per user; revision 4 approved.
 - **2026-12-25:** revision 5 (planning redone at user's request). **Needs approval again. Nothing built.**
+- **Approved 2026-12-25 (revision 6).**
+- **2026-12-25:** built and records migrated (2 logs, verified). NOT complete: `test_ai09_chat_recall.py` and `test_ai15_raw_recall.py` expect the old behaviour and are not on the file list; waiting for approval to update them.
 - **2026-12-25:** revision 6: only checkable things are searched by default. Needs approval.
 
 ## Goal
@@ -57,3 +59,12 @@ If another file needs changing, stop and ask. Session-note folders are unchanged
 
 ## User Capabilities
 Qwen follows the conversation and can look up anything said earlier.
+
+## Step 6, approved 2026-12-25 (user request)
+1. `harness.py`: stop writing turn notes.
+2. Update tests that expect the old storage: AI09, AI15, AI13, and AI08 if it fails.
+3. Run all suites, write the completion record.
+
+**2026-12-25:** step 6 done except one test: `test_ai10_always_process.py` still expects turn notes and is not on the approved list. Completion record waits for it.
+
+**2026-12-25:** AI10 update approved; 29/29 suites passed. Built; manual test passed 2026-12-26.

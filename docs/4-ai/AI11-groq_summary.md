@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|
 | **Applied (2026-12-25)** | L1 · L1-fix · L2 · B13 · QM1 · QM2 · QM3 · QM3b · QM3c | ✅ 10/10 tests pass | LOCAL-LLM.md | `cleanup.py`, `app.py`, `harness.py`, `notes.py`, `map.html`, `chat.html`, tests | [Ĝrain/Local-LLM](component build catalouge/local llm/LOCAL-LLM.md) |
 | **Next** | **P0 Groq Migration** | 📋 Plan written, ⏭ awaiting approval | groq_migration.md | `groq_client.py`, `cleanup.py`, `call.py`, `app.py`, tests | [groq_migration.md](component build catalouge/local llm/groq_migration.md) |
-| **Pending** | QM1-QM3c Manual Test | 🧪 needs user test | MANUAL-TEST-GO.md | — | — |
+| **Done** | QM1-QM3c Manual Test | ✅ passed 2026-12-26 (10 questions in map chat) | MANUAL-TEST-GO.md | — | — |
 
 ## Build Plan Files
 

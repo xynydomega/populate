@@ -18,3 +18,6 @@ Nothing visible yet. QM2 connects it to chat.
 
 ## Known limits
 A note must have a source sentence, but the code does not check it against the book, or that it is true.
+
+## Manual test
+Manual test passed 2026-12-26: in the map chat manual round (10 questions), questions about the noted concepts (gravity, water cycle, photosynthesis) were answered from the matched note.

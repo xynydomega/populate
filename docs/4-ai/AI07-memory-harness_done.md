@@ -29,3 +29,6 @@ Ask about noted concepts in the map chat; Qwen answers from the matched note. As
 
 ## Known limits
 Code can check that an answer matches a note, not that the note is true. You confirm notes. QM3 (separate harness phase) folded into QM2 per user request.
+
+## Manual test
+Manual test passed 2026-12-26: noted-concept questions answered from the matched note; unknown concepts answered from Qwen's own knowledge (no "not in my notes").

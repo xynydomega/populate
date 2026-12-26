@@ -27,3 +27,6 @@ Ask anything in the map chat or Qwen chat. Qwen answers from matched notes when 
 
 ## Known limits
 Code can check that an answer matches a note, not that the note is true. You confirm notes. Process steps are stored in the memory tree but not shown in the chat UI.
+
+## Manual test
+Manual test passed 2026-12-26: chat remembers session - earlier turns in the same chat were recalled.

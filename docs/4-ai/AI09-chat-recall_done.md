@@ -30,3 +30,6 @@ Ask anything in the map chat or Qwen chat. Qwen recalls previous turns in the sa
 
 ## Known limits
 Code can check that an answer matches a note, not that the note is true. You confirm notes. Conversation recall is per-session only (not across different chat_ids).
+
+## Manual test
+Manual test passed 2026-12-26: Qwen recalled past turns from conversation history.

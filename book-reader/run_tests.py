@@ -38,6 +38,7 @@ SUITES = [
     "test_ai04_chat_room.py",    # C1 Qwen chat page
     "test_ai05_chat_history.py",  # C2 chat history + menu
     "test_ai16_chat_memory.py",  # AI16 chat memory
+    "test_ai17_sentence_pipeline.py",  # AI17 phases 1-2
 ]
 
 failed = []

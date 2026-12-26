@@ -89,3 +89,4 @@ QM3c: Always-play 6-step Qwen reasoning loop with frontend step indicator. Each 
 
 - 2026-12-25 08:30: Original QM3c plan/draft (always-play 6-step harness with ProcessStep dataclass).
 - 2026-12-25 08:35: Final build complete; frontends updated; 10 tests pass; docs updated.
+- 2026-12-26: Manual test passed (QM1-QM3c map chat round: every map chat reply carried process_steps with all 6 steps; step indicator showed all 6 steps).

@@ -1,4 +1,4 @@
-> **Codes (renamed 2026-12-25):** old QM1 = AI03, QM3b = AI09, QM4 = AI13, QM5 = AI15, QM6 to QM10 = AI17 to AI21 (AI16 is chat memory).
+> **Codes (updated 2026-12-25):** old QM1 = AI03, QM3b = AI09, QM4 = AI13, QM5 = AI17 (see AI17-sentence-pipeline_plan.md), QM6 to QM10 = AI18 to AI22.
 
 # **Yes. We can enforce this.**
 
@@ -1721,18 +1721,18 @@ Tests:
 - Restart server and retrieve the same history.
 - Preserve existing API response format.
 
-## **AI15 — Identification engine**
+## **AI17 — Identification engine**
 
 Goal: Convert chat fragments into subject/concept structures.
 
 ```plaintext
-AI15.1 — Subject identification
-AI15.2 — Concept extraction
-AI15.3 — Aspect classification
-AI15.4 — Attribute extraction
-AI15.5 — Behaviour extraction
-AI15.6 — Purpose extraction
-AI15.7 — Relationship extraction
+AI17.1 — Subject identification
+AI17.2 — Concept extraction
+AI17.3 — Aspect classification
+AI17.4 — Attribute extraction
+AI17.5 — Behaviour extraction
+AI17.6 — Purpose extraction
+AI17.7 — Relationship extraction
 ```
 
 Tests:
@@ -1745,17 +1745,17 @@ Tests:
 - Hypothetical statement.
 - Uncertain or unspecified purpose.
 
-## **AI17 — Componentialisation engine**
+## **AI18 — Componentialisation engine**
 
 Goal: Place extracted concepts into the correct folders.
 
 ```plaintext
-AI17.1 — Path construction
-AI17.2 — Parent resolution
-AI17.3 — Existing concept matching
-AI17.4 — New aspect creation
-AI17.5 — Duplicate prevention
-AI17.6 — Safe persistence
+AI18.1 — Path construction
+AI18.2 — Parent resolution
+AI18.3 — Existing concept matching
+AI18.4 — New aspect creation
+AI18.5 — Duplicate prevention
+AI18.6 — Safe persistence
 ```
 
 Tests:
@@ -1767,17 +1767,17 @@ Tests:
 - Duplicate names under different subjects.
 - Invalid parent rejection.
 
-## **AI18 — Anchor engine**
+## **AI19 — Anchor engine**
 
 Goal: Trace each knowledge component to its conversation fragment.
 
 ```plaintext
-AI18.1 — Message fragment anchoring
-AI18.2 — Attribute anchoring
-AI18.3 — Behaviour anchoring
-AI18.4 — Purpose anchoring
-AI18.5 — Relationship anchoring
-AI18.6 — Reverse anchor lookup
+AI19.1 — Message fragment anchoring
+AI19.2 — Attribute anchoring
+AI19.3 — Behaviour anchoring
+AI19.4 — Purpose anchoring
+AI19.5 — Relationship anchoring
+AI19.6 — Reverse anchor lookup
 ```
 
 Tests:
@@ -1788,17 +1788,17 @@ Tests:
 - Invalid offsets rejected.
 - Existing anchors preserved after refinement.
 
-## **AI19 — Stack engine**
+## **AI20 — Stack engine**
 
 Goal: Build a coherent working memory from multiple contributions.
 
 ```plaintext
-AI19.1 — Existing knowledge retrieval
-AI19.2 — Concept merging
-AI19.3 — Anchor accumulation
-AI19.4 — Relationship aggregation
-AI19.5 — Contradiction detection
-AI19.6 — Revision tracking
+AI20.1 — Existing knowledge retrieval
+AI20.2 — Concept merging
+AI20.3 — Anchor accumulation
+AI20.4 — Relationship aggregation
+AI20.5 — Contradiction detection
+AI20.6 — Revision tracking
 ```
 
 Tests:
@@ -1809,16 +1809,16 @@ Tests:
 - Flag contradictions.
 - Retrieve relevant cross-session structures.
 
-## **AI20 — Reconstruction engine**
+## **AI21 — Reconstruction engine**
 
 Goal: Generate coherent responses from the working stack.
 
 ```plaintext
-AI20.1 — Question intent
-AI20.2 — Knowledge selection
-AI20.3 — Response ordering
-AI20.4 — Candidate generation
-AI20.5 — Conversation continuity
+AI21.1 — Question intent
+AI21.2 — Knowledge selection
+AI21.3 — Response ordering
+AI21.4 — Candidate generation
+AI21.5 — Conversation continuity
 ```
 
 Tests:
@@ -1830,17 +1830,17 @@ Tests:
 - Ordinary conversation.
 - No unsupported source claims.
 
-## **AI21 — Formalisation engine**
+## **AI22 — Formalisation engine**
 
 Goal: Accept, repair or reject the reconstructed output.
 
 ```plaintext
-AI21.1 — Structural validation
-AI21.2 — Anchor validation
-AI21.3 — Consistency validation
-AI21.4 — Memory commit
-AI21.5 — Bounded retry
-AI21.6 — Final response delivery
+AI22.1 — Structural validation
+AI22.2 — Anchor validation
+AI22.3 — Consistency validation
+AI22.4 — Memory commit
+AI22.5 — Bounded retry
+AI22.6 — Final response delivery
 ```
 
 Tests:
@@ -2211,12 +2211,12 @@ book-reader/
 │
 └── tests/
     ├── test_ai13_raw_memory.py
-    ├── test_ai15_identification.py
-    ├── test_ai17_componentialise.py
-    ├── test_ai18_anchors.py
-    ├── test_ai19_stack.py
-    ├── test_ai20_reconstruct.py
-    └── test_ai21_formalise.py
+    ├── test_ai17_identification.py
+    ├── test_ai18_componentialise.py
+    ├── test_ai19_anchors.py
+    ├── test_ai20_stack.py
+    ├── test_ai21_reconstruct.py
+    └── test_ai22_formalise.py
 ```
 
 # **19. Can we really force all of this?**

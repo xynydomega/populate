@@ -4,6 +4,15 @@ Newest first. One line per change. Rules: `AGENTS.md` section 7.
 
 | Date | Agent | Plan | Files | Tests |
 |---|---|---|---|---|
+| 2026-12-25 | Claude | BR20 detour opened (user request) | `BR20-reading-format_plan.md` (new), `AI17` plan, `CBC PEDIGREE.md` | none (docs only) |
+| 2026-12-25 | Claude | AI17 phases 1-2 (approved) | `sentence_parser.py`, `semantic_helper.py`, `relationship_detector.py`, `test_ai17_sentence_pipeline.py`, `run_tests.py`, docs | ALL 30 SUITES PASSED |
+| 2026-12-25 | Claude | AI17 plan (docs approved, code not) | `AI17-sentence-pipeline_plan.md` (new), `AI12`, `CBC PEDIGREE.md` | none (docs only) |
+| 2026-12-26 09:11 | Claude | AI16 manual test passed | `docs\4-ai\AI16-chat-memory_done.md`, `docs\4-ai\AI16-chat-memory_plan.md`, `CBC PEDIGREE.md` | Manual: old chat messages present; first-question recall in a long chat; greetings normal; map chat message remembered |
+| 2026-12-26 08:49 | Claude | QM1-QM3c + AI15 manual tests passed | `CBC PEDIGREE.md`, `docs\4-ai\AI01-local-model_plan.md`, `docs\4-ai\AI03-memory_plan.md`, `docs\4-ai\AI15-raw-recall_plan.md`, `docs\4-ai\AI15-raw-recall_done.md`, `docs\4-ai\AI03-note-tree_done.md`, `docs\4-ai\AI07-memory-harness_done.md`, `docs\4-ai\AI08-session-memory_done.md`, `docs\4-ai\AI09-chat-recall_done.md`, `docs\4-ai\AI10-always-process_done.md`, `docs\completed-index.md` | Manual: 10-question map chat round (7 noted-concept questions answered from notes, 3 unknown questions not matched; every reply carried all 6 process steps) + AI15 first-question recall check (passed) |
+| 2026-12-25 | Claude | AI16 step 6, AI10 test (approved) | `test_ai10_always_process.py`, `AI16-chat-memory_done.md` | 29/29 suites passed |
+| 2026-12-25 | Claude | AI16 step 6 | `harness.py`, tests AI08, AI09, AI13, AI15, AI16 | all pass except AI10 (awaiting approval) |
+| 2026-12-25 | Claude | User request: delete redundant turn notes | missing turns copied to chat JSON; `data\notes\sessions` and old log archive deleted | verified before delete |
+| 2026-12-25 | Claude | `AI16-chat-memory_plan.md` r6 | `chats.py`, `harness.py`, `db.py`, `app.py`, `migrate_ai16.py`, `test_ai16_chat_memory.py`, `test_ai13_raw_memory.py`, `run_tests.py`; data migrated | AI16 and AI13 pass; AI09, AI15 fail (old behaviour) |
 | 2026-12-25 | Claude | AI16 plan revision 6 (needs approval) | `AI16-chat-memory_plan.md` | none (docs only) |
 | 2026-12-25 | Claude | AI16 plan revision 5 (needs approval); AI12 codes moved to AI17-AI21 | `AI16-chat-memory_plan.md`, `AI12-memory-structure_plan.md` | none (docs only) |
 | 2026-12-25 | Claude | Rename codes in memory plan (user request) | `docs\4-ai\AI12-memory-structure_plan.md` | none (docs only) |
