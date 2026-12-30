@@ -1,0 +1,44 @@
+{
+  "name": "Heat and temperature are not the same",
+  "definition": "Heat and temperature are not the same",
+  "source": "PHY101 p.51",
+  "purpose": "",
+  "verified": false,
+  "date": "2026-12-29",
+  "attributes": [],
+  "relationships": [
+    "Heat and temperature are closely related"
+  ],
+  "ai17_components": [
+    {
+      "kind": "fact",
+      "text": "Heat and temperature are not the same",
+      "count": 1,
+      "sentence_ids": [
+        "110ac3f0ce60"
+      ],
+      "first_id": "110ac3f0ce60",
+      "occurrences": [
+        {
+          "id": "110ac3f0ce60",
+          "page": 51
+        }
+      ]
+    },
+    {
+      "kind": "relationship",
+      "text": "Heat and temperature are closely related",
+      "count": 1,
+      "sentence_ids": [
+        "110ac3f0ce60"
+      ],
+      "first_id": "110ac3f0ce60",
+      "occurrences": [
+        {
+          "id": "110ac3f0ce60",
+          "page": 51
+        }
+      ]
+    }
+  ]
+}

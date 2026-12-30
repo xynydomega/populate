@@ -1,0 +1,27 @@
+{
+  "name": "Larger units: kilojoule (KJ) and megajoule (MJ)",
+  "definition": "Larger units: kilojoule (KJ) and megajoule (MJ)",
+  "source": "PHY101 p.52",
+  "purpose": "",
+  "verified": false,
+  "date": "2026-12-29",
+  "attributes": [],
+  "relationships": [],
+  "ai17_components": [
+    {
+      "kind": "fact",
+      "text": "Larger units: kilojoule (KJ) and megajoule (MJ)",
+      "count": 1,
+      "sentence_ids": [
+        "6fb357adbce2"
+      ],
+      "first_id": "6fb357adbce2",
+      "occurrences": [
+        {
+          "id": "6fb357adbce2",
+          "page": 52
+        }
+      ]
+    }
+  ]
+}

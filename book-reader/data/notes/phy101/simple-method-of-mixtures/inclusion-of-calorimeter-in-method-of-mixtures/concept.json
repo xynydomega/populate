@@ -1,0 +1,27 @@
+{
+  "name": "Inclusion of Calorimeter in Method of Mixtures",
+  "definition": "Inclusion of Calorimeter in Method of Mixtures",
+  "source": "PHY101 p.51",
+  "purpose": "",
+  "verified": false,
+  "date": "2026-12-29",
+  "attributes": [],
+  "relationships": [],
+  "ai17_components": [
+    {
+      "kind": "aspect",
+      "text": "Inclusion of Calorimeter in Method of Mixtures",
+      "count": 1,
+      "sentence_ids": [
+        "bdc75fc9ebbc"
+      ],
+      "first_id": "bdc75fc9ebbc",
+      "occurrences": [
+        {
+          "id": "bdc75fc9ebbc",
+          "page": 51
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "name": "degree of coldness or hotness is measured objectively and quantitatively",
+  "definition": "degree of coldness or hotness is measured objectively and quantitatively",
+  "source": "PHY101 p.51",
+  "purpose": "",
+  "verified": false,
+  "date": "2026-12-29",
+  "attributes": [
+    {
+      "name": "degree of coldness or hotness is measured objectively and quantitatively",
+      "behaviours": []
+    }
+  ],
+  "relationships": [
+    "measured by thermometer"
+  ],
+  "ai17_components": [
+    {
+      "kind": "attribute",
+      "text": "degree of coldness or hotness is measured objectively and quantitatively",
+      "count": 1,
+      "sentence_ids": [
+        "a814395b4544"
+      ],
+      "first_id": "a814395b4544",
+      "occurrences": [
+        {
+          "id": "a814395b4544",
+          "page": 51
+        }
+      ]
+    },
+    {
+      "kind": "relationship",
+      "text": "measured by thermometer",
+      "count": 1,
+      "sentence_ids": [
+        "a814395b4544"
+      ],
+      "first_id": "a814395b4544",
+      "occurrences": [
+        {
+          "id": "a814395b4544",
+          "page": 51
+        }
+      ]
+    }
+  ]
+}

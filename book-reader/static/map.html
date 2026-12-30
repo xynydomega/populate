@@ -6,7 +6,7 @@
 <title>Mental Map</title>
 <style>
   :root { --bg:#12141a; --panel:#1b1e27; --text:#e8eaf0; --muted:#8b91a5; --border:#2a2f3d;
-          --topic:#4a7dff; --concept:#2db87a; --detail:#e8a838; }
+          --topic:#4a7dff; --concept:#2db87a; --detail:#e8a838; --aspect:#9b5cf6; }
   body.light { --bg:#f8f9fa; --panel:#fff; --text:#12141a; --muted:#495057; --border:#dee2e6;
                --topic:#3366e6; --concept:#1f9e65; --detail:#c98a1e; }
   * { box-sizing: border-box; }
@@ -64,9 +64,23 @@
     text-align:center; cursor:grab; user-select:none; color:#fff; font-weight:600; padding:8px;
     transform:translate(-50%,-50%); z-index:2; line-height:1.15; word-break:break-word; overflow:hidden; }
   .node:active { cursor:grabbing; }
-  .node.topic { width:120px; height:120px; font-size:15px; background:var(--topic); }
-  .node.concept { width:80px; height:80px; font-size:13px; background:var(--concept); }
-  .node.detail { width:50px; height:50px; font-size:11px; background:var(--detail); color:#1a1a1a; }
+.node.topic { width:120px; height:120px; font-size:15px; background:var(--topic); }
+.node.concept { width:80px; height:80px; font-size:13px; background:var(--concept); }
+.node.aspect { width:60px; height:60px; font-size:11px; background:var(--aspect); color:#fff; }
+.node.detail { width:50px; height:50px; font-size:11px; background:var(--detail); color:#1a1a1a; }
+  .node.hidden { display: none !important; }
+  .node.selected { outline:3px solid var(--topic); outline-offset:2px; }
+  #nodeActions { position:absolute; z-index:15; background:var(--panel); border:1px solid var(--border);
+    border-radius:10px; padding:10px 14px; display:none; width:200px; box-shadow:0 8px 24px rgba(0,0,0,0.35);
+    pointer-events:auto; }
+  #nodeActions.open { display:block; }
+  #nodeActions .node-label { font-size:13px; color:var(--text); margin-bottom:8px; font-weight:600;
+    border-bottom:1px solid var(--border); padding-bottom:6px; }
+  #nodeActions .actions { display:flex; flex-direction:column; gap:6px; }
+  #nodeActions .actions button { width:100%; padding:8px; border-radius:6px; border:1px solid var(--border);
+    background:var(--bg); color:var(--text); font-size:13px; cursor:pointer; }
+  #nodeActions .actions button:hover { background:var(--topic); border-color:var(--topic); color:#fff; }
+  #nodeActions .actions #askAi { background:var(--topic); border-color:var(--topic); color:#fff; font-weight:600; }
   #createPanel { position:absolute; z-index:15; background:var(--panel); border:1px solid var(--border);
     border-radius:10px; padding:12px; display:none; width:220px; box-shadow:0 8px 24px rgba(0,0,0,0.35); }
   #createPanel.open { display:block; }
@@ -90,6 +104,22 @@
     background:var(--bg); color:var(--text); font-size:13px; cursor:pointer; }
   #editPanel .actions #deleteNode { background:#c0392b; border-color:#c0392b; color:#fff; font-weight:600; }
   #editPanel .actions #saveNode { background:var(--topic); border-color:var(--topic); color:#fff; font-weight:600; }
+  #generatePanel { position:absolute; z-index:15; background:var(--panel); border:1px solid var(--border);
+    border-radius:10px; padding:12px; display:none; width:300px; box-shadow:0 8px 24px rgba(0,0,0,0.35); }
+  #generatePanel.open { display:block; }
+  #generatePanel input, #generatePanel textarea { width:100%; padding:8px 10px; border:1px solid var(--border);
+    border-radius:6px; background:var(--bg); color:var(--text); font-size:14px; outline:none; margin-bottom:8px; }
+  #generatePanel textarea { height:120px; resize:vertical; }
+  #generatePanel .actions { display:flex; gap:8px; margin-top:10px; }
+  #generatePanel .actions button { flex:1; padding:8px; border-radius:6px; border:1px solid var(--border);
+    background:var(--bg); color:var(--text); font-size:13px; cursor:pointer; }
+  #generatePanel .actions #generateMap { background:var(--topic); border-color:var(--topic); color:#fff; font-weight:600; }
+  #generateStatus { font-size:12px; color:var(--muted); margin-top:8px; min-height:16px; }
+  .node.ai-created { box-shadow:0 0 8px var(--topic); border:2px solid var(--topic); }
+  .node.ai-created.topic { box-shadow:0 0 12px var(--topic); }
+  .node.ai-created.concept { box-shadow:0 0 10px var(--concept); }
+  .node.ai-created.aspect { box-shadow:0 0 8px var(--aspect); }
+  .node.ai-created.detail { box-shadow:0 0 6px var(--detail); }
   #chatSteps { position:absolute; left:50%; bottom:126px; transform:translateX(-50%); width:min(520px, calc(100% - 32px));
     background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:8px 14px; z-index:6;
     font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:10px; }
@@ -117,6 +147,8 @@
   <hr>
   <a href="/chat" target="_blank" data-testid="menu-ai-chat">AI assistant chat</a>
   <button type="button" data-testid="menu-organise">Organise</button>
+  <hr>
+  <button type="button" id="genMapBtn" data-testid="menu-generate-map">Generate AI Map</button>
   <div class="menu-label">Track</div>
   <button type="button" data-testid="menu-activities">Activities</button>
   <button type="button" data-testid="menu-tracker">Tracker</button>
@@ -132,12 +164,30 @@
     <div class="type-row">
       <button type="button" data-type="topic" class="active" data-testid="type-topic">Topic</button>
       <button type="button" data-type="concept" data-testid="type-concept">Concept</button>
+      <button type="button" data-type="aspect" data-testid="type-aspect">Aspect</button>
       <button type="button" data-type="detail" data-testid="type-detail">Detail</button>
     </div>
     <div class="actions">
       <button type="button" id="cancelCreate">Cancel</button>
       <button type="button" id="confirmCreate" data-testid="confirm-create">Add</button>
     </div>
+  </div>
+  <div id="nodeActions" data-testid="node-actions">
+    <div class="node-label" id="nodeActionLabel"></div>
+    <div class="actions">
+      <button type="button" id="askAi" data-testid="ask-ai">Ask AI about this</button>
+      <button type="button" id="closeNodeActions">Close</button>
+    </div>
+  </div>
+  <div id="generatePanel" data-testid="generate-panel">
+    <div style="font-weight:600; margin-bottom:8px;">Generate AI Map</div>
+    <input type="text" id="genTopic" placeholder="Topic (e.g. Statistics)" data-testid="gen-topic">
+    <textarea id="genSource" placeholder="Paste source material here…" data-testid="gen-source"></textarea>
+    <div class="actions">
+      <button type="button" id="cancelGen">Cancel</button>
+      <button type="button" id="generateMap" data-testid="gen-go">Generate</button>
+    </div>
+    <div id="genStatus" data-testid="gen-status"></div>
   </div>
   <div id="editPanel" data-testid="edit-panel">
     <input type="text" id="editName" placeholder="Name…" data-testid="edit-name">
@@ -375,25 +425,76 @@
   const hint = document.getElementById("hint");
   const createPanel = document.getElementById("createPanel");
   const editPanel = document.getElementById("editPanel");
+  const nodeActions = document.getElementById("nodeActions");
+  const nodeActionLabel = document.getElementById("nodeActionLabel");
+  const askAiBtn = document.getElementById("askAi");
+  const closeNodeActionsBtn = document.getElementById("closeNodeActions");
   const nodeNameInput = document.getElementById("nodeName");
   const editNameInput = document.getElementById("editName");
+  const genMapBtn = document.getElementById("genMapBtn");
+  const generatePanel = document.getElementById("generatePanel");
+  const genTopicInput = document.getElementById("genTopic");
+  const genSourceInput = document.getElementById("genSource");
+  const genStatus = document.getElementById("genStatus");
+  const cancelGenBtn = document.getElementById("cancelGen");
+  const doGenBtn = document.getElementById("generateMap");
 
-  let scale = 1, tx = 0, ty = 0;
-  const MIN = 0.3, MAX = 4;
-  let dragging = false, startX = 0, startY = 0, originX = 0, originY = 0;
-  const pointers = new Map();
-  let pinchStartDist = 0, pinchStartScale = 1;
-  let clickX = 0, clickY = 0, moved = false;
-  let createType = "topic";
-  let createWorldX = 0, createWorldY = 0;
-  let editingId = null;
-  let nodeSeq = 0;
-  let nodes = [];
+let scale = 1, tx = 0, ty = 0;
+const MIN = 0.3, MAX = 4;
+let dragging = false, startX = 0, startY = 0, originX = 0, originY = 0;
+const pointers = new Map();
+let pinchStartDist = 0, pinchStartScale = 1;
+let clickX = 0, clickY = 0, moved = false;
+let createType = "topic";
+let createWorldX = 0, createWorldY = 0;
+let editingId = null;
+let nodeSeq = 0;
+let nodes = [];
+let selectedNodeId = null;
+
+const ZOOM_LEVELS = [
+  { name: "Z1", min: 0.3, max: 0.7, label: "Topics" },
+  { name: "Z2", min: 0.7, max: 1.4, label: "Topics + Concepts" },
+  { name: "Z3", min: 1.4, max: 2.2, label: "Topics + Concepts + Aspects" },
+  { name: "Z4", min: 2.2, max: 4, label: "All Detail" },
+];
+
+function getZoomLevel(scale) {
+  for (const lvl of ZOOM_LEVELS) {
+    if (scale >= lvl.min && scale < lvl.max) return lvl;
+  }
+  return ZOOM_LEVELS[ZOOM_LEVELS.length - 1];
+}
+
+function nodeLevel(type) {
+  switch (type) {
+    case "topic": return 1;
+    case "concept": return 2;
+    case "aspect": return 3;
+    case "detail": return 4;
+    default: return 2;
+  }
+}
+
+function updateNodeVisibility() {
+  const lvl = getZoomLevel(scale);
+  const maxLevel = ZOOM_LEVELS.indexOf(lvl) + 1;
+  world.querySelectorAll(".node").forEach(el => {
+    const nLevel = parseInt(el.getAttribute("data-level") || "2", 10);
+    if (nLevel <= maxLevel) {
+      el.classList.remove("hidden");
+    } else {
+      el.classList.add("hidden");
+    }
+  });
+  zoomLabel.textContent = Math.round(scale * 100) + "% · " + lvl.label;
+}
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function apply() {
     world.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + scale + ")";
-    zoomLabel.textContent = Math.round(scale * 100) + "%";
+    zoomLabel.textContent = Math.round(scale * 100) + "% · " + getZoomLevel(scale).label;
+    updateNodeVisibility();
   }
   function zoomAt(cx, cy, newScale) {
     const rect = area.getBoundingClientRect();
@@ -421,19 +522,97 @@
   function saveNodes() {
     localStorage.setItem("mentalMapNodes", JSON.stringify(nodes));
   }
+
+  async function loadStackNodes() {
+    try {
+      const r = await fetch("/api/map/stack");
+      if (!r.ok) return;
+      const data = await r.json();
+      const levels = data.levels || {};
+      let added = 0;
+      for (const lvl of [1, 2, 3, 4]) {
+        for (const n of (levels[lvl] || [])) {
+          // Avoid duplicating existing localStorage nodes
+          const exists = nodes.find(function (x) {
+            return x.label === n.label && x.type === n.type;
+          });
+          if (exists) continue;
+          nodeSeq += 1;
+          const node = {
+            id: nodeSeq,
+            label: n.label,
+            type: n.type,
+            level: n.level,
+            x: 100 + (nodeSeq % 20) * 150,
+            y: 100 + Math.floor(nodeSeq / 20) * 150,
+            fromStack: true,
+            stackId: n.id,
+            conceptPath: n.concept_path || [],
+            definition: n.definition || "",
+            purpose: n.purpose || "",
+            anchors: n.anchors || [],
+            behaviours: n.behaviours || [],
+            verified: n.verified || false,
+          };
+          nodes.push(node);
+          renderNode(node);
+          added += 1;
+        }
+      }
+      saveNodes();
+      hint.textContent = "Stack loaded: " + added + " nodes · Zoom in for detail · Click a node to ask AI";
+      hint.style.opacity = "1";
+      setTimeout(function () { hint.style.opacity = "0"; }, 4000);
+    } catch (e) {
+      // Silently fail — stack is optional
+    }
+  }
   function renderNode(n) {
     let el = document.getElementById("node-" + n.id);
     if (!el) {
       el = document.createElement("div");
       el.id = "node-" + n.id;
       el.className = "node " + n.type;
+      if (n.fromAI) el.classList.add("ai-created");
       el.setAttribute("data-testid", "node");
       el.setAttribute("data-node-id", String(n.id));
       world.appendChild(el);
     }
     el.textContent = n.label;
+    el.setAttribute("data-level", String(n.level));
     el.style.left = n.x + "px";
     el.style.top = n.y + "px";
+  }
+
+  function renderAIGeneratedNodes(data) {
+    const levels = data.levels || {};
+    let added = 0;
+    for (const lvl of [1, 2, 3, 4]) {
+      for (const n of (levels[lvl] || [])) {
+        nodeSeq += 1;
+        const node = {
+          id: nodeSeq,
+          label: n.label,
+          type: n.type,
+          level: n.level,
+          x: 100 + (nodeSeq % 15) * 130,
+          y: 100 + Math.floor(nodeSeq / 15) * 130,
+          fromAI: true,
+          conceptPath: n.concept_path || [],
+          definition: n.definition || "",
+          purpose: n.purpose || "",
+          anchors: n.anchors || [],
+          behaviours: n.behaviours || [],
+        };
+        nodes.push(node);
+        renderNode(node);
+        added += 1;
+      }
+    }
+    saveNodes();
+    hint.textContent = "AI generated map: " + added + " nodes · Zoom in for detail · Click a node to ask AI";
+    hint.style.opacity = "1";
+    setTimeout(function () { hint.style.opacity = "0"; }, 5000);
   }
 
   function spawnClouds() {
@@ -468,6 +647,66 @@
     createPanel.classList.remove("open");
     editPanel.classList.remove("open");
     editingId = null;
+  }
+
+  function selectNode(id) {
+    deselectNode();
+    selectedNodeId = id;
+    const n = nodes.find(function (x) { return x.id === id; });
+    if (!n) return;
+    const el = document.getElementById("node-" + id);
+    if (el) el.classList.add("selected");
+    nodeActionLabel.textContent = n.label;
+    nodeActions.style.left = (parseFloat(el.style.left) + parseFloat(el.style.width) / 2 - 100) + "px";
+    nodeActions.style.top = (parseFloat(el.style.top) - 60) + "px";
+    nodeActions.classList.add("open");
+  }
+
+  function deselectNode() {
+    selectedNodeId = null;
+    const el = selectedNodeId ? document.getElementById("node-" + selectedNodeId) : null;
+    if (el) el.classList.remove("selected");
+    nodeActions.classList.remove("open");
+  }
+
+  async function askAiAboutNode() {
+    const n = nodes.find(function (x) { return x.id === selectedNodeId; });
+    if (!n) return;
+    askAiBtn.disabled = true;
+    askAiBtn.textContent = "Asking…";
+    try {
+      const r = await fetch("/api/map/chat-node", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: "Tell me about " + n.label + " based on the knowledge stack.",
+          node_id: n.stackId || n.label,
+          context: {
+            concept_path: n.conceptPath || [],
+            definition: n.definition || "",
+            purpose: n.purpose || "",
+            anchors: n.anchors || [],
+          },
+        }),
+      });
+      if (!r.ok) {
+        let msg = r.statusText;
+        try { msg = (await r.json()).detail || msg; } catch (e) {}
+        chatReplyScroll.textContent = msg;
+        chatReply.hidden = false;
+        return;
+      }
+      const data = await r.json();
+      chatReplyScroll.textContent = data.reply || "(no reply)";
+      chatReply.hidden = false;
+      chatReplyScroll.scrollTop = 0;
+    } catch (err) {
+      chatReplyScroll.textContent = err.message || String(err);
+      chatReply.hidden = false;
+    } finally {
+      askAiBtn.disabled = false;
+      askAiBtn.textContent = "Ask AI about this";
+    }
   }
 
   function openCreate(sx, sy) {
@@ -520,7 +759,7 @@
     const label = nodeNameInput.value.trim();
     if (!label) { nodeNameInput.focus(); return; }
     nodeSeq += 1;
-    const n = { id: nodeSeq, label: label, type: createType, x: createWorldX, y: createWorldY };
+    const n = { id: nodeSeq, label: label, type: createType, level: nodeLevel(createType), x: createWorldX, y: createWorldY };
     nodes.push(n);
     renderNode(n);
     saveNodes();
@@ -530,6 +769,60 @@
   nodeNameInput.addEventListener("keydown", function (e) {
     if (e.key === "Enter") { e.preventDefault(); document.getElementById("confirmCreate").click(); }
     if (e.key === "Escape") { e.stopPropagation(); hidePanels(); }
+  });
+
+  askAiBtn.addEventListener("click", function () {
+    hidePanels();
+    askAiAboutNode();
+  });
+  closeNodeActionsBtn.addEventListener("click", deselectNode);
+
+  genMapBtn.addEventListener("click", function () {
+    hidePanels();
+    generatePanel.classList.toggle("open");
+  });
+  cancelGenBtn.addEventListener("click", function () {
+    generatePanel.classList.remove("open");
+    genStatus.textContent = "";
+  });
+  doGenBtn.addEventListener("click", async function () {
+    const topic = genTopicInput.value.trim();
+    const source = genSourceInput.value.trim();
+    if (!topic || !source) {
+      genStatus.textContent = "Please enter both topic and source material.";
+      genStatus.style.color = "var(--border)";
+      return;
+    }
+    doGenBtn.disabled = true;
+    doGenBtn.textContent = "Generating…";
+    genStatus.textContent = "Asking AI to build your map…";
+    try {
+      const r = await fetch("/api/map/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ topic: topic, source_text: source }),
+      });
+      if (!r.ok) {
+        let msg = r.statusText;
+        try { msg = (await r.json()).detail || msg; } catch (e) {}
+        genStatus.textContent = msg;
+        genStatus.style.color = "#c0392b";
+        return;
+      }
+      const data = await r.json();
+      renderAIGeneratedNodes(data);
+      generatePanel.classList.remove("open");
+      genTopicInput.value = "";
+      genSourceInput.value = "";
+      genStatus.textContent = "Map generated: " + data.total_nodes + " nodes · Zoom in for detail";
+      genStatus.style.color = "var(--topic)";
+    } catch (err) {
+      genStatus.textContent = err.message || String(err);
+      genStatus.style.color = "#c0392b";
+    } finally {
+      doGenBtn.disabled = false;
+      doGenBtn.textContent = "Generate";
+    }
   });
 
   document.getElementById("saveNode").addEventListener("click", function () {
@@ -562,6 +855,11 @@
         const id = parseInt(nodeEl.getAttribute("data-node-id"), 10);
         const n = nodes.find(function (x) { return x.id === id; });
         if (!n) return;
+        // Stack nodes: select for AI chat instead of dragging
+        if (n.fromStack) {
+          selectNode(id);
+          return;
+        }
         const now = Date.now();
         if (now - lastClickTime < 350 && lastClickId === id) {
           openEdit(n, e.clientX, e.clientY);
@@ -576,6 +874,7 @@
       return;
     }
     hidePanels();
+    deselectNode();
     area.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     clickX = e.clientX; clickY = e.clientY; moved = false;
@@ -659,6 +958,7 @@
 
   spawnClouds();
   loadNodes();
+  loadStackNodes();
   requestAnimationFrame(driftClouds);
   apply();
 })();

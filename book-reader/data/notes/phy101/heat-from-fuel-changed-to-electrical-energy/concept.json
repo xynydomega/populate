@@ -1,0 +1,29 @@
+{
+  "name": "Heat from fuel changed to electrical energy",
+  "definition": "Heat from fuel changed to electrical energy",
+  "source": "PHY101 p.52",
+  "purpose": "",
+  "verified": false,
+  "date": "2026-12-29",
+  "attributes": [],
+  "relationships": [
+    "Heat from fuel changed to electrical energy"
+  ],
+  "ai17_components": [
+    {
+      "kind": "relationship",
+      "text": "Heat from fuel changed to electrical energy",
+      "count": 1,
+      "sentence_ids": [
+        "4dd7d9704390"
+      ],
+      "first_id": "4dd7d9704390",
+      "occurrences": [
+        {
+          "id": "4dd7d9704390",
+          "page": 52
+        }
+      ]
+    }
+  ]
+}

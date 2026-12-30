@@ -23,8 +23,10 @@ SUITES = [
     "test_br16_scanned_pdfs.py",        # B10 OCR for scanned PDFs
     "test_br17_bookmarks.py",        # B11 Bookmarks + highlights
     "test_br18_phone_bar.py",        # B12 Phone bottom-bar
-    "test_au01_kokoro_voices.py", "test_au02_paradee.py", "test_au02_parts.py", "test_au02_audio_jobs.py",  # P0 Kokoro TTS integration
+    "test_au01_kokoro_voices.py", "test_au02_paradee.py", "test_au02_parts.py", "test_au02_audio_jobs.py", "test_au03_kokoro_saved_audio.py",  # P0 Kokoro TTS integration
     "test_mm01_map.py",     # Mental Map M1
+    "test_mm02_zoom_detail.py",  # Mental Map M5 zoom detail + AI stack integration
+    "test_mm03_ai_map_gen.py",   # Mental Map M6 AI generate map from source
     "test_ai11_groq.py",  # P0 Groq cleanup + API tests
     "test_ai02_map_chat.py",
     "test_br19_map_overlay.py",  # B13 map overlay in reader
@@ -38,9 +40,15 @@ SUITES = [
     "test_ai04_chat_room.py",    # C1 Qwen chat page
     "test_ai05_chat_history.py",  # C2 chat history + menu
     "test_ai16_chat_memory.py",  # AI16 chat memory
-    "test_ai17_sentence_pipeline.py",  # AI17 phases 1-2
+    "test_ai19_anchors.py",  # AI19 anchors (source traceability)
+    "test_ai20_stack.py",  # AI20 stack engine phase 1
+    "test_ai21_reconstruct.py",  # AI21 reconstruction engine phase 1
+    "test_ai22_formalise.py",  # AI22 formalisation engine phase 1
+    "test_ai17_sentence_pipeline.py",  # AI17 phases 1-5
     "test_ai18_componentialisation.py",  # AI18 componentialisation engine
     "test_br20_reading_format.py",  # BR20 reading format
+    "test_br21_paste_text.py",  # BR21 paste text
+    "test_br21_web_audio.py",  # BR21 Web Audio playback fix
 ]
 
 failed = []

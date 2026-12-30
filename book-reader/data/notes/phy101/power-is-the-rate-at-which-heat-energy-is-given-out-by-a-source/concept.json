@@ -1,0 +1,27 @@
+{
+  "name": "Power is the rate at which heat energy is given out by a source",
+  "definition": "Power is the rate at which heat energy is given out by a source",
+  "source": "PHY101 p.52",
+  "purpose": "",
+  "verified": false,
+  "date": "2026-12-29",
+  "attributes": [],
+  "relationships": [],
+  "ai17_components": [
+    {
+      "kind": "definition",
+      "text": "Power is the rate at which heat energy is given out by a source",
+      "count": 1,
+      "sentence_ids": [
+        "df95fc6d57bf"
+      ],
+      "first_id": "df95fc6d57bf",
+      "occurrences": [
+        {
+          "id": "df95fc6d57bf",
+          "page": 52
+        }
+      ]
+    }
+  ]
+}

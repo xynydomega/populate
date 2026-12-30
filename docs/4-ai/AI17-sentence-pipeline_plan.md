@@ -79,3 +79,38 @@ Formula and figure images (positions marked now); chat extraction.
 **2026-12-26 15:02: phase 5 built.** Duplicates now record every occurrence location (distinct sentence id + page, first-seen order) alongside the instance count — the statement is stored once with all its places, so a reader/LLM can say which occurrence it means. `run_unit(...)` reruns a unit end-to-end (parse → group → Groq → check → save) with adjustable `threshold`/`embed`/`prompt_fn`; Groq progress resumes and the store stays idempotent. Tests: occurrences asserted; end-to-end rerun (fakes) passes with zero new calls on rerun; suite **31/31**. Stage A complete pending manual tests (later today/tomorrow, user).
 
 **2026-12-26 15:09: AI17 feature complete (Stage A). Stages B-D skipped by user decision — next is AI18 (componentialisation engine).**
+
+---
+
+## Fix plan — componentialise API repair (written 2026-12-28 12:06 · **Approved 2026-12-28 15:07**)
+
+**Status:** approved 2026-12-28 15:07. **Built 2026-12-28 15:25.** Full suite **36/36**.
+
+**Problem.** The uncommitted rewrite of `groq_interpreter.py` ("check memory folders first, batches of 5") changed `componentialise` from `(groups, call_fn, progress)` to `(sentence_ids, items, call_fn, ...)`, but the test still uses the old API, so it crashes at phase 3. Verified 2026-12-28: phase 4 passes as-is; phase 5 fails (whole-batch citation keeps the bogus component → `accepted 8≠4`, `merged 2≠1`; notes-check marks everything done after one save → rerun returns no records → `unchanged 0≠1`).
+
+**Design (user chose Option A, 2026-12-28):** keep the memory-check + batch-of-5 direction, but batch from MiniLM groups — MiniLM groups related sentences, any group larger than 5 is split into chunks of ≤5, so Groq always sees sentences that belong together and the approved pipeline (`Python → MiniLM → Groq → check → notes`) still holds.
+
+### Build Plan
+
+| # | Step | Files |
+|---|---|---|
+| 1 | Rewrite `componentialise(groups, items, call_fn=None, progress_path, root, batch_size=5, prompt_fn=None)`: split groups into chunks of ≤5 (public helper `batch_groups(groups, batch_size)`); per batch — reuse from progress if its key is there, else skip Groq if **all** its ids are already in notes, else call. Prompt lists real `[id] text` lines again (plus an id-less `[PREVIOUS SENTENCE]` line); keep only components citing ids inside the batch; drop components left with none; attach `sources` (id/text/page). Record = `{"key", "sentence_ids", "components"}`; write progress **only after a successful call** (failed call → print warning, no write, batch retried next run). Fix the done-check: new `_done_ids(root)` = ids found in any note's `ai17_components` (`sentence_ids` + `occurrences`); delete broken `_is_componentised`/`_get_unfinished`. Restore book/chapter context line and `prompt_fn(batch_items)` override. | `book-reader\groq_interpreter.py` |
+| 2 | Rewire `run_unit`: `groups = detector.group_items(items, embed, threshold)` → `componentialise(groups, items, ...)`; summary returns `"groups"` = MiniLM group count and `"batches"` = Groq call count. | same file |
+| 3 | Update the test: phase 3 uses the new API (one call per batch via `batch_groups`, every item id covered, `sources` match items, bogus id + bad kind dropped, batches ≤5, rerun = no new calls + equal records); add memory-check tests (note covering all ids → 0 calls; partial note → only uncovered batches called); add failure-injection test (raising batch writes no progress, is retried); phase 5 asserts against `out["batches"]`. Phases 1-2 and 4 stay unchanged (verified passing). | `book-reader\test_ai17_sentence_pipeline.py` |
+| 4 | Delete the two broken untracked scratch probes at the repo root. | `test_groq_impl.py`, `test_run_unit.py` (delete) |
+| 5 | Docs: this plan's status, `AI17-sentence-pipeline_done.md`, `CBC PEDIGREE.md`, `CHANGELOG.md`, `run_tests.py` comment ("phases 1-2" → "phases 1-5"). | docs + `book-reader\run_tests.py` |
+
+### Test
+`python test_ai17_sentence_pipeline.py` then full `python run_tests.py` — all suites pass.
+
+### Manual Testing
+Run `run_unit` on PHY101 Unit 3 with the real Groq key (this also covers your pending phases 2-4 manual test): notes appear under `data\notes\Physics\`, rerun makes no new Groq calls, one transient failure is retried on the next run.
+
+### User Capabilities
+Rerun a unit any time: already-saved sentences are skipped, batches are small and related, failures don't lose progress.
+
+### Known limits
+- A batch that is *partly* in notes (progress file lost) is re-sent whole — simple, keeps progress keys stable.
+- Yesterday's prototype wrote `data\ai17_progress.jsonl` in the old shape; stale entries are ignored, but delete that file for a clean Unit 3 start.
+
+**2026-12-28 15:25: fix built (all 5 steps).** `groq_interpreter.py` rewritten: `batch_groups` splits MiniLM groups into ≤5 batches; prompt carries real `[id] text` lines + id-less `[PREVIOUS SENTENCE]`; per batch — progress replay → notes-complete skip → Groq call; only in-batch citations kept with `sources`; progress written only after a successful call (failure → warning, no write, retried next run); `_done_ids(root)` replaces the broken done-checks; `run_unit` returns `"groups"` and `"batches"` (Groq call count). Test: new phase-3 API asserts (one call per batch, full id coverage, sources match, ≤5, resume equality), memory-check tests (full cover → 0 calls, partial → only uncovered batches), failure injection (raising batch → no progress line, retried); phase 5 asserts `out["batches"]`. Scratch probes `test_groq_impl.py`/`test_run_unit.py` deleted; `run_tests.py` comment → "phases 1-5". Full suite **36/36** (AI17 FAIL cleared).

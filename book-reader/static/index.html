@@ -242,6 +242,7 @@
   <a id="mapLink" class="btn secondary" href="/map" style="text-decoration:none">Mental Map</a>
   <label class="btn" for="fileInput">Upload book</label>
   <input id="fileInput" type="file" accept=".epub,.pdf,.docx,.txt,.md,.html,.htm" hidden>
+  <button id="pasteBtn" class="btn secondary paste-open" type="button">Paste text</button>
   <button id="refreshBtn" class="btn secondary" title="Reload library and book info">Refresh</button>
   <button id="deleteBtn" class="btn secondary" hidden>Delete</button>
 </header>
@@ -289,6 +290,7 @@
       </div>
       <label>Voice <select id="voiceSelect" style="width:auto"></select></label>
       <label>Speed <input id="speedRange" type="range" min="0.6" max="1.8" step="0.05" value="1"> <span id="speedLabel">1.00x</span></label>
+      <button id="kokoroBtn" class="btn secondary" type="button" title="Show and play saved Kokoro audio parts">Kokoro Audio</button>
       <div class="progress-wrap">
         <div class="progress-bar"><div id="progressFill"></div></div>
         <div class="progress-label" id="progressLabel">-</div>
@@ -314,10 +316,22 @@
           <div class="empty" id="marksEmpty">No marks yet</div>
           <div class="results-list" id="marksList"></div>
         </div>
+        <div class="results-panel" id="kokoroPanel">
+          <div class="marks-head">
+            <strong>Saved Kokoro Audio</strong>
+            <div style="display:flex;gap:6px">
+              <button id="kokoroRefreshBtn" class="btn secondary" type="button">↻</button>
+              <button id="kokoroClose" class="btn secondary" type="button">✕</button>
+            </div>
+          </div>
+          <div class="empty" id="kokoroEmpty">No saved Kokoro audio yet. Play a part to save it.</div>
+          <div class="results-list" id="kokoroList"></div>
+        </div>
         <div class="stage" id="stage">
         <div class="empty" id="emptyState">
           <h2>Read your books aloud</h2>
-          <p>Upload an EPUB, PDF, DOCX, TXT, Markdown, or HTML file.<br>Voices run 100% locally with Piper.</p>
+          <p>Upload an EPUB, PDF, DOCX, TXT, Markdown, or HTML file &mdash; or paste text.<br>Voices run 100% locally with Piper.</p>
+          <p><button class="btn paste-open" type="button">Paste text</button></p>
         </div>
         <div class="stage-inner" id="stageInner" hidden></div>
       </div>
@@ -344,14 +358,26 @@
     </div>
   </div>
 </div>
+<div class="modal" id="pasteModal" hidden>
+  <div class="modal-box">
+    <h3>Paste text to read aloud</h3>
+    <p>Paste anything you copied. It becomes a book in your library.</p>
+    <label>Title<br><input id="pasteTitle" type="text" placeholder="Pasted text" style="width:100%;box-sizing:border-box"></label>
+    <br><br>
+    <label>Text<br><textarea id="pasteText" placeholder="Paste or type your text here…" style="width:100%;min-height:180px;box-sizing:border-box"></textarea></label>
+    <div class="modal-actions" style="margin-top:14px">
+      <button id="pasteAddBtn" class="btn" type="button">Add to library</button>
+      <button id="pasteCancelBtn" class="btn secondary" type="button">Cancel</button>
+    </div>
+  </div>
+</div>
 <div id="mapOverlay" hidden></div>
-<audio id="audio" hidden></audio>
 
 <script>
 const $ = (id) => document.getElementById(id);
 const state = {
   books: [], book: null, chapterIdx: 0, sentIdx: 0, resumeIdx: 0,
-  playing: false, busy: false, cache: new Map(), audioUrl: null,
+  playing: false, busy: false, cache: new Map(), audioCtx: null, srcNode: null,
   voice: "", speed: 1.0, llm: false, collapsed: new Set,
   theme: "dark",
   fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif",
@@ -651,6 +677,7 @@ function renderStage() {
         } else {
           state.sentIdx = i;
           state.resumeIdx = i;
+          stopSource();
           renderStage();
           updateProgress();
           saveProgress();
@@ -704,20 +731,32 @@ async function fetchSentence(i) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ text, voice: state.voice, speed: state.speed }),
   });
-  const blob = await r.blob();
-  const url = URL.createObjectURL(blob);
-  state.cache.set(key, url);
+  const buf = await r.arrayBuffer();
+  state.cache.set(key, buf);
   if (state.cache.size > 60) {
-    const first = state.cache.keys().next().value;
-    URL.revokeObjectURL(state.cache.get(first));
-    state.cache.delete(first);
+    state.cache.delete(state.cache.keys().next().value);
   }
-  return url;
+  return buf;
 }
 
 function prefetch(i) {
   if (i >= 0 && i < currentChapter.sentences.length) {
     fetchSentence(i).catch(() => {});
+  }
+}
+
+function getAudioCtx() {
+  if (!state.audioCtx) {
+    state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  return state.audioCtx;
+}
+
+function stopSource() {
+  if (state.srcNode) {
+    state.srcNode.onended = null;
+    try { state.srcNode.stop(); } catch {}
+    state.srcNode = null;
   }
 }
 
@@ -735,13 +774,19 @@ async function playCurrent() {
   }
   state.busy = true;
   try {
-    const url = await fetchSentence(state.sentIdx);
-    const audio = $("audio");
-    if (state.audioUrl && state.audioUrl !== url) { /* keep cached */ }
-    state.audioUrl = url;
-    audio.src = url;
-    audio.playbackRate = 1;
-    await audio.play();
+    const buf = await fetchSentence(state.sentIdx);
+    if (!state.playing) return; // Stop/pause during fetch — never start audio
+    const ctx = getAudioCtx();
+    if (ctx.state === "suspended") await ctx.resume();
+    const data = await ctx.decodeAudioData(buf.slice(0)); // copy: decode detaches
+    if (!state.playing) return;
+    stopSource();
+    const src = ctx.createBufferSource();
+    src.buffer = data;
+    src.connect(ctx.destination);
+    src.onended = onSentenceEnded;
+    state.srcNode = src;
+    src.start();
     prefetch(state.sentIdx + 1);
     prefetch(state.sentIdx + 2);
     updateProgress();
@@ -755,34 +800,45 @@ async function playCurrent() {
   }
 }
 
+function onSentenceEnded() {
+  state.srcNode = null;
+  if (!state.playing) return;
+  state.sentIdx++;
+  state.resumeIdx = state.sentIdx;
+  saveProgress();
+  playCurrent();
+}
+
 function stopPlayback() {
-  const audio = $("audio");
-  audio.pause();
-  audio.removeAttribute("src");
+  stopSource();
   state.playing = false;
   state.busy = false;
   $("playBtn").textContent = "Play";
   syncBottomBar();
 }
 
-$("audio").addEventListener("ended", () => {
-  if (!state.playing) return;
-  state.sentIdx++;
-  state.resumeIdx = state.sentIdx;
-  saveProgress();
-  playCurrent();
-});
-
 $("playBtn").onclick = async () => {
   if (!currentChapter) return;
   if (state.playing) {
     state.playing = false;
-    $("audio").pause();
+    if (state.audioCtx && state.audioCtx.state === "running") {
+      state.audioCtx.suspend().catch(() => {});
+    }
     $("playBtn").textContent = "Play";
   } else {
     state.playing = true;
     $("playBtn").textContent = "Pause";
-    await playCurrent();
+    const ctx = state.audioCtx;
+    if (state.srcNode && ctx && ctx.state === "suspended") {
+      // paused mid-sentence: resume from the exact spot (inside this click)
+      try { await ctx.resume(); } catch (e) {
+        state.playing = false;
+        $("playBtn").textContent = "Play";
+        toast("Playback failed: " + e.message);
+      }
+    } else {
+      await playCurrent();
+    }
   }
   syncBottomBar();
 };
@@ -957,7 +1013,7 @@ async function uploadFile(file) {
   } catch (err) {
     toast(err.message);
     if (!state.book) $("emptyState").innerHTML =
-      '<h2>Read your books aloud</h2><p>Upload an EPUB, PDF, DOCX, TXT, Markdown, or HTML file.<br>Voices run 100% locally with Piper.</p>';
+      '<h2>Read your books aloud</h2><p>Upload an EPUB, PDF, DOCX, TXT, Markdown, or HTML file &mdash; or paste text.<br>Voices run 100% locally with Piper.</p><p><button class="btn paste-open" type="button">Paste text</button></p>';
   }
 }
 
@@ -965,6 +1021,26 @@ $("fileInput").onchange = async (e) => {
   const file = e.target.files[0];
   e.target.value = "";
   await uploadFile(file);
+};
+
+// --- paste text (BR21): pasted text becomes a .txt upload ---
+function openPaste() {
+  $("pasteModal").hidden = false;
+  $("pasteText").focus();
+}
+document.addEventListener("click", (e) => {
+  if (e.target.closest && e.target.closest(".paste-open")) openPaste();
+});
+$("pasteCancelBtn").onclick = () => { $("pasteModal").hidden = true; };
+$("pasteAddBtn").onclick = () => {
+  const text = $("pasteText").value;
+  if (!text.trim()) { toast("Paste some text first."); return; }
+  const title = ($("pasteTitle").value.trim() || "Pasted text")
+    .replace(/\.txt$/i, "").replace(/[\\/:*?"<>|]/g, "_");
+  const file = new File([text], title + ".txt", { type: "text/plain" });
+  $("pasteModal").hidden = true;
+  $("pasteText").value = "";
+  uploadFile(file);
 };
 
 // --- drag-and-drop upload ---
@@ -1091,7 +1167,6 @@ window.addEventListener("beforeunload", () => {
       keepalive: true,
     }).catch(() => {});
   }
-  for (const url of state.cache.values()) URL.revokeObjectURL(url);
 });
 
 function applySettings() {
@@ -1262,6 +1337,74 @@ async function loadMarks() {
     toast("Marks failed: " + e.message);
   }
 }
+
+// --- saved Kokoro audio (AU03) ---
+async function loadKokoroSaved() {
+  if (!state.book) return;
+  $("resultsPanel").classList.remove("visible");
+  $("marksPanel").classList.remove("visible");
+  try {
+    const res = await (await api(`/api/books/${state.book.id}/audio/saved`)).json();
+    renderKokoroSaved(res.saved || []);
+  } catch (e) {
+    toast("Saved audio failed: " + e.message);
+  }
+}
+
+function renderKokoroSaved(items) {
+  const list = $("kokoroList");
+  const empty = $("kokoroEmpty");
+  list.innerHTML = "";
+  if (!items.length) {
+    empty.hidden = false;
+    return;
+  }
+  empty.hidden = true;
+  for (const it of items) {
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "results-row";
+    const title = document.createElement("div");
+    title.className = "results-title";
+    title.textContent = `Ch. ${it.chapter + 1} · Part ${it.part + 1}`;
+    const snip = document.createElement("div");
+    snip.className = "results-snip";
+    snip.textContent = `${it.voice} · ${(it.size_bytes / 1024).toFixed(1)} KB`;
+    const meta = document.createElement("div");
+    meta.className = "results-meta";
+    meta.textContent = "Tap to play saved MP3";
+    row.append(title, snip, meta);
+    row.onclick = () => playKokoro(it.url);
+    list.appendChild(row);
+  }
+  $("kokoroPanel").classList.add("visible");
+}
+
+async function playKokoro(url) {
+  if (state.busy) return;
+  state.busy = true;
+  try {
+    const r = await api(url);
+    const buf = await r.arrayBuffer();
+    const ctx = getAudioCtx();
+    if (ctx.state === "suspended") await ctx.resume();
+    const data = await ctx.decodeAudioData(buf.slice(0));
+    stopSource();
+    const src = ctx.createBufferSource();
+    src.buffer = data;
+    src.connect(ctx.destination);
+    src.onended = () => { state.srcNode = null; state.busy = false; };
+    state.srcNode = src;
+    src.start();
+  } catch (e) {
+    toast("Play failed: " + e.message);
+    state.busy = false;
+  }
+}
+
+$("kokoroBtn").onclick = async () => { await loadKokoroSaved(); };
+$("kokoroRefreshBtn").onclick = async () => { await loadKokoroSaved(); };
+$("kokoroClose").onclick = () => { $("kokoroPanel").classList.remove("visible"); };
 
 function renderMarks(marks) {
   const list = $("marksList");

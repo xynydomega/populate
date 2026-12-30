@@ -1,0 +1,27 @@
+{
+  "name": "Other larger units: kilowatt (KW) and megawatt (MW)",
+  "definition": "Other larger units: kilowatt (KW) and megawatt (MW)",
+  "source": "PHY101 p.52",
+  "purpose": "",
+  "verified": false,
+  "date": "2026-12-29",
+  "attributes": [],
+  "relationships": [],
+  "ai17_components": [
+    {
+      "kind": "fact",
+      "text": "Other larger units: kilowatt (KW) and megawatt (MW)",
+      "count": 1,
+      "sentence_ids": [
+        "83c58374e67c"
+      ],
+      "first_id": "83c58374e67c",
+      "occurrences": [
+        {
+          "id": "83c58374e67c",
+          "page": 52
+        }
+      ]
+    }
+  ]
+}

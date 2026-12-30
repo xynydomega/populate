@@ -1,0 +1,42 @@
+{
+  "name": "Simple Method of Mixtures",
+  "definition": "Simple Method of Mixtures",
+  "source": "PHY101 p.51",
+  "purpose": "",
+  "verified": false,
+  "date": "2026-12-29",
+  "attributes": [],
+  "relationships": [],
+  "ai17_components": [
+    {
+      "kind": "concept",
+      "text": "Simple Method of Mixtures",
+      "count": 1,
+      "sentence_ids": [
+        "87310a6c5c40"
+      ],
+      "first_id": "87310a6c5c40",
+      "occurrences": [
+        {
+          "id": "87310a6c5c40",
+          "page": 51
+        }
+      ]
+    },
+    {
+      "kind": "aspect",
+      "text": "Inclusion of Calorimeter in Method of Mixtures",
+      "count": 1,
+      "sentence_ids": [
+        "bdc75fc9ebbc"
+      ],
+      "first_id": "bdc75fc9ebbc",
+      "occurrences": [
+        {
+          "id": "bdc75fc9ebbc",
+          "page": 51
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "Power measured in watts (W)",
+  "definition": "Power measured in watts (W)",
+  "source": "PHY101 p.52",
+  "purpose": "",
+  "verified": false,
+  "date": "2026-12-29",
+  "attributes": [],
+  "relationships": [],
+  "ai17_components": [
+    {
+      "kind": "definition",
+      "text": "Power measured in watts (W)",
+      "count": 1,
+      "sentence_ids": [
+        "fdbd30a92db8"
+      ],
+      "first_id": "fdbd30a92db8",
+      "occurrences": [
+        {
+          "id": "fdbd30a92db8",
+          "page": 52
+        }
+      ]
+    }
+  ]
+}

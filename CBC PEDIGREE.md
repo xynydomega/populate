@@ -4,14 +4,21 @@
 
 | | |
 |---|---|
-| **Last worked on** | 12-26 18:20: AI18 phase 2 built (nested aspects). Manual tests pending |
-| **Next** | Approve AI18 phase 3 (refine duplicates, connect to AI17 run) |
-| **Waiting on you** | check the phone bar | decide on Q2 | Kokoro voice-save bug fixed ✅ | check BR20 screen (re-upload PHY101) | AI17 manual pairs |
-| **Last test result on record** | 32/32 suites passed, 2026-12-26 18:20 |
+| **Last worked on** | 📍 2026-12-28 19:45: AI20 stack-engine phase 3 (contradictions + revisions) built — full suite **37/37** passed; AI20 feature complete. |
+| **Next** | Your manual test of Play (whole book, pause/resume) · AI17 Unit 3 run with real Groq key (delete stale `ai17_progress.jsonl` first) · AI21 reconstruction on approval · PHY101 Unit 3 manual for AI18/19 |
+| **Waiting on you** | Try Play · run AI17 Unit 3 (real Groq) · approve AI21 · Unit 3 manual when ready |
+| **Last test result on record** | Full runner **37/37 PASSED** 2026-12-28 19:45 (AI20 Phase 3 complete) · `test_br21_web_audio.py` + browser E2E PASS 15:05 |
 
 ✅ done  🧪 needs your test  ⏭ next  ⬜ later
 
 **Run the app:** from `C:\Projects\Populate`, type `run` → starts server on :7860
+
+
+## Paused (agents skip these)
+
+- BR20 phases 3-6: symbols, pictures, explanations, other formats
+- AU02 offline audio phases 3-4: phone storage, voice switching
+- AU01 Kokoro extras: more voices, audio formats, SSML, streaming, fine-tuning
 
 
 ## Pedigree
@@ -28,20 +35,22 @@ POPULATE
 │   ├── Tools      BR03 save-resume ✅ · BR08 search ✅ · BR09 settings ✅ · BR17 bookmarks ✅
 │   ├── Engine     BR11 api-cleanup ✅ · BR12 tests-deploy ✅ · BR13 batch-plan ✅ · BR14 database ✅
 │   └── Screen     BR18 phone-bar 🧪 · BR19 map-overlay ✅ · BR20 reading-format 🧪
+│   └── Paste      BR21 paste-text 🧪 (paste → book → read aloud)
 │
 ├── AU  AUDIO                  docs\2-audio
 │   ├── AU01 kokoro-voices 🧪  (voice not remembered)
-│   └── AU02 offline-audio     Paradee ✅ · parts ✅ · save ✅ · phone storage ⬜ · switching ⬜
+│   ├── AU02 offline-audio     Paradee ✅ · parts ✅ · save ✅ · phone storage ⬜ · switching ⬜
+│   └── AU03 kokoro-saved-audio ✅  (built 2026-12-28 15:50; all tests pass)
 │
 ├── MM  MENTAL MAP             docs\3-mental-map
-│   └── MM01 open ✅ · MM02 zoom ✅ · MM03 menu-shell ✅ · MM04 manual-add ✅
+│   └── MM01 open ✅ · MM02 zoom ✅ · MM03 menu-shell ✅ · MM04 manual-add ✅ · MM05 ai-zoom ✅ (built 2026-12-29 15:55) · MM06 ai-map-gen ✅ (built 2026-12-29 17:05)
 │
 └── AI  CHAT + MEMORY          docs\4-ai
     ├── Model      AI01 local-model ✅ · AI11 groq ✅ (in use)
     ├── Chat       AI02 map-chat ✅ · AI04 chat-room ✅ · AI05 history 🧪 · AI06 C2b 🧪
     └── Memory     AI03 note-tree ✅ · AI07 harness ✅ · AI08 session ✅ · AI09 recall ✅
                    AI10 always-process ✅ · AI12 structure · AI13 raw-memory ✅ · AI14 raw-memory-b ✅ · AI16 chat-memory ✅ · AI15 raw-recall ✅
-                   AI17 sentence-pipeline ✅ (Stage A; B–D skipped) · AI18 plac-engine ⏭ (phase 1 built)
+                    AI17 sentence-pipeline ✅ (Stage A; B–D skipped) · AI18 plac-engine ✅ (phase 1 built 2026-12-26 15:31; aspects built \& connected 2026-12-29 12:15) · AI20 stack-engine ✅ (phase 1+2+3 built 2026-12-28 19:45) · AI21 reconstruction ✅ (phases 1-3 built 2026-12-29 07:00) · AI22 formalisation ✅ (phases 1-5 built 2026-12-29 08:45) — AI22 feature complete
 ```
 
 
@@ -85,6 +94,7 @@ Code is in `book-reader\`. Run all tests: `python run_tests.py` (from `.venv312`
 | BR18 | Bottom playback bar on phones | `test_br18_phone_bar.py` | Narrow window: bar works, last line visible |
 | BR19 ✅ | Map opens as overlay — reader keeps playing/processing underneath | `test_br19_map_overlay.py` (passed 12-24) | Go to map mid-playback, come back, still playing |
 | BR20 🧪 | Reading format (detour): PDF structure rebuilt as blocks (heading/paragraph/list); screen shows blocks, sentence tap/highlight/read-aloud kept. Phases 3–4 (formulas/tables/figures) proposed 2026-12-26 14:30, not approved | `test_br20_reading_format.py` (passed 2026-12-26 14:15; full suite 31/31) | Re-upload PHY101 (old copies never re-parse): bullets p.5, contents p.3 and numbered items p.7 vertical; headings separate — pages 51–71 too |
+| BR21 🧪 | Paste text: button in header/empty state opens a box (title + textarea); text becomes a `.txt` upload, reads aloud with the existing play bar. No server changes. Play fixed 12-28 → Web Audio (autoplay-proof) | `test_br21_paste_text.py` + `test_br21_web_audio.py` (passed 2026-12-28 15:05) | Paste a passage → Add to library → press play; tap a sentence to start there |
 
 **Restart the server** after parser changes. Older uploads may need re-uploading.
 
@@ -137,9 +147,17 @@ Plan: `docs\4-ai\AI01-local-model_plan.md`
 | L2 build plan | `docs\4-ai\AI01-local-model_plan.md` (P1–P3) | — | — |
 
 
-## ⏭ Next build: your pick after Kokoro voice-save bug fix
+## ⏭ Next: AI17 Groq sentence processing (check memory + batch of 5)
 
-**Manual test round recorded 12-24:** map chat ✅ · cleanup ✅ (works, slow on CPU) · M1–M4 ✅ "perfect" · Paradee ✅ "excellent" · Kokoro voice remembered after reload ✅ · phone bar not checked · B13 overlay not explicitly checked. QM1-QM3c manual passed 2026-12-26 (10 questions in map chat) · QM4.2/AI15 manual passed 2026-12-26 · AI16 manual passed 2026-12-26.
+**Kokoro voice-save bug fixed ✅** - preserved voice preference on reload via index.html change.
+
+**Manual test round recorded:** map chat ✅ · cleanup ✅ (works, slow on CPU) · M1–M4 ✅ "perfect" · Paradee ✅ "excellent" · Kokoro voice remembered after reload ✅ · phone bar not checked · B13 overlay not explicitly checked. QM1-QM3c manual passed 2026-12-26 (10 questions in map chat) · QM4.2/AI15 manual passed 2026-12-26 · AI16 manual passed 2026-12-26.
+
+**AI17 Groq sentence processing:** "Check memory folders first, send unfinished to Groq in batches of 5" is **built (2026-12-28 15:25, approved 15:07)** — Python keeps the checklist (`_done_ids` from notes + progress JSONL), Groq only gets what isn't done yet, batches ≤5 from MiniLM groups, progress written only after a successful call (failures retried next run). Full suite **36/36**. 🧪 pending: run Unit 3 with the real Groq key (delete stale `data\ai17_progress.jsonl` first).
+
+0. **🧪 Detour: BR20 phase 2 (screen blocks) + fix** — built 2026-12-26 13:51; fix built 2026-12-26 14:15 (`docs\1-book-reader\BR20-reading-format_plan.md`, record `BR20-reading-format_done.md`): `app.py` chapter API returns `blocks`; `static\index.html` renders blocks as styled containers, sentences stay tappable; `blocks.py` folds lone markers/contents so bullets, numbers and contents list vertically. Tests 31/31. Needs your manual check: re-upload PHY101, view pages 3, 5, 7 (and 51–71)
+0b. **Detour paused: BR20 phases 3–4 proposal** — written 2026-12-26 14:30 (formulas garbled, tables flattened, figures missing). Symbols first (10⁵, m₁), then picture cut-outs with "see formula" read-aloud. Not approved; build only on your go
+0c. **AI17 complete; Stages B–D skipped (2026-12-26 15:09). Next AI: AI18 componentialisation engine** (place extracted concepts into correct folders; `AI12-memory-structure_plan.md` §AI18). Needs its own plan file + your go before building
 
 0. **🧪 Detour: BR20 phase 2 (screen blocks) + fix** — built 2026-12-26 13:51; fix built 2026-12-26 14:15 (`docs\1-book-reader\BR20-reading-format_plan.md`, record `BR20-reading-format_done.md`): `app.py` chapter API returns `blocks`; `static\index.html` renders blocks as styled containers, sentences stay tappable; `blocks.py` folds lone markers/contents so bullets, numbers and contents list vertically. Tests 31/31. Needs your manual check: re-upload PHY101, view pages 3, 5, 7 (and 51–71)
 0b. **Detour paused: BR20 phases 3–4 proposal** — written 2026-12-26 14:30 (formulas garbled, tables flattened, figures missing). Symbols first (10⁵, m₁), then picture cut-outs with "see formula" read-aloud. Not approved; build only on your go
@@ -153,7 +171,7 @@ Plan: `docs\4-ai\AI01-local-model_plan.md`
 
 **Still open from Mental Map:** pending topic/child questions in `MENTAL-MAP.md`.
 
-**Paused:** Offline Audio P3 (phone storage, offline play; needs HTTPS) and P4 (voice switching).
+**Paused:** Offline Audio P3 (phone storage, offline play; needs HTTPS) and P4 (voice switching). Check the phone bar. Decide on Q2 (cleanup speed/map updates/AI Organise/server-side map save).
 
 **Still to decide:** where the server is hosted · check MP3 plays on your phones.
 
@@ -220,6 +238,8 @@ CC shows the recorded completion date. CBC shows the plan's **last edit**, becau
 | Mental Map M2 | 12-23 | 12-23 |
 | Mental Map M3 | 12-23 | 12-23 |
 | Mental Map M4 | 12-23 | 12-23 |
+| Mental Map M5 AI Zoom Detail | 2026-12-29 12:40 planned · Approved 2026-12-29 12:40 | built 2026-12-29 15:55 |
+| Mental Map M6 AI Map Generation | 2026-12-29 16:30 planned · Approved 2026-12-29 17:02 | built 2026-12-29 17:05 |
 | Local LLM L1 | 12-24 | 12-24 |
 | Local LLM L1-fix | 12-24 | — |
 | Local LLM L2 chat + voice | 12-24 | 12-24 |
@@ -239,7 +259,66 @@ CC shows the recorded completion date. CBC shows the plan's **last edit**, becau
 | AI17 sentence pipeline phase 5 (refine) | Approved 2026-12-26 14:58 | built 2026-12-26 15:02 🧪 (Stage A complete) |
 | AI17 Stages B–D skipped → AI18 | 2026-12-26 15:09 decision | AI17 feature complete (Stage A) 🧪 |
 | AI18 plac-engine phase 1 | 2026-12-26 15:23 planned · Approved 15:26 | built 2026-12-26 15:31 (32/32 suites) |
+| AI18 aspects connected to pipeline | 2026-12-29 12:15 planned · Approved 2026-12-29 12:10 | aspects built under phy101 concepts; stack_engine + reconstruction_engine + formalisation_engine updated (2026-12-29 12:15) |
 | BR20 Reading format (detour) | 2026-12-25 planned · Approved 2026-12-26 13:45; fix approved 14:08 | phase 1 built 2026-12-25; phase 2 built 2026-12-26 13:51; fix built 14:15 🧪 |
 | BR20 formulas/tables proposal (phases 3–4) | 2026-12-26 14:30 proposed | not built (detour paused) |
+| AI17 componentialise fix (memory-check + batch-of-5) | 2026-12-28 12:06 planned · Approved 2026-12-28 15:07 | built 2026-12-28 15:25 (36/36 suites, FAIL cleared) 🧪 |
+| AI20 stack-engine phase 3 (contradictions + revisions) | 2026-12-27 21:33 planned · Approved 2026-12-27 21:39 | phase 1 built 2026-12-27 21:45 · phase 2 built 2026-12-28 15:52 · phase 3 built 2026-12-28 19:45 · full suite **37/37** PASSED ✅ |
+| AI21 reconstruction engine plan | 2026-12-29 05:58 planned · Approved 2026-12-29 06:25 | phases 1-3 built 2026-12-29 06:45+06:55+07:00 |
+| AI22 formalisation engine plan | 2026-12-29 07:49 planned · Approved 2026-12-29 07:53 | phases 1-5 built 2026-12-29 07:55+08:10+08:15+08:26+08:45 — AI22 feature complete |
+| BR21 Paste text | 2026-12-28 12:19 planned · Approved 12:21 | built 2026-12-28 12:30 🧪 · Web Audio play fix built 15:05 🧪 |
+| AU03 Kokoro saved audio | 2026-12-28 15:05 planned · Approved 15:05 | built 2026-12-28 15:50 · 37/37 suites passed ✅ |
 
 Rules for updating this file are in `AGENTS.md`.
+
+<!-- POPULATE-CHECKPOINT-AI20 -->
+
+## Current Project Checkpoint
+
+**Synchronized:** 2026-12-28 20:31
+
+### Last verified implementation
+
+AI20 Phase 3 — stack-engine contradictions + revisions.
+
+Built: 2026-12-28 19:45.
+
+Latest full-suite result on source record:
+37/37 PASSED — 2026-12-28 19:45.
+
+### Immediate next implementation
+
+AI21 reconstruction — complete (phases 1-3 built 2026-12-29 07:00). Next: AI22 Formalisation Engine.
+
+### Manual verification queue
+
+- BR21 Play: whole book and pause/resume.
+- AI17 Unit 3 real Groq run.
+- AI18/AI19 PHY101 Unit 3 placement and anchors.
+
+### After AI20
+
+AI21 — reconstruction from the stack.
+AI22 — formalisation.
+
+### Paused — unchanged
+
+- BR20 phases 3–6.
+- AU02 phases 3–4.
+- AU01 Kokoro extras.
+
+### Documentation source
+
+Populate_Source.pdf:
+- AGENTS.md documentation rules.
+- CBC PEDIGREE.md.
+- CHANGELOG.md.
+- AI20 plan.
+- AI20 roadmap.
+- AI20 completed record.
+
+### Test honesty
+
+37/37 is the latest result recorded in the supplied
+source baseline. It is not a newly executed test result
+from this documentation synchronization.

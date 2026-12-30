@@ -1,0 +1,502 @@
+PHY101 ELEMENTARY MECHANICS, HEAT AND PROPERTIES OF MATTER | UNIT 3 HEAT MEASUREMENT
+items 353 | heading 49, list 6, sentence 298
+groups: baseline 37, with MiniLM 41 | MiniLM time 12.1s
+
+== RELATED SENTENCES FAR APART ==
+0.93
+  p62: The energy appears latent, that is, hidden since there is no change in temperature.
+  p62: The heat energy appears latent, that is, hidden, since there was no change in temperature.
+0.88
+  p63: Thus we define • Latent heat of fusion as the heat required to melt a whole mass of solid at melting point to liquid at the same temperature. • Latent heat of vapourization is the heat required to convert a whole mass of liquid at boiling point to vapour at the same temperature.
+  p66: specific latent heat of fusion of a solid is the quantity of heat in joules that is required to change the state of 1kg mass of the solid at the melting point to liquid at the same temperature. • The specific latent heat of vapourization of a liquid is the quantity of heat in joules required to change 1kg mass of the liquid at its boiling point to gas at the same temperature.
+0.88
+  p55: Here, very briefly, we will discuss the principle of conservation of heat energy.
+  p57: Once again, we shall still consider the principle of conservation of heat energy in our discussion.
+0.87
+  p62: Latent heat of fusion LF for ice = 3.3 x 10 5 Jkg -1 Specific latent heat of fusion is defined as the amount of heat required to change 1kg of mass of solid at its melting point to liquid at the same temperature”. • CD corresponds to the increase in temperature of substance in the liquid state.
+  p64: At this point we define the specific latent heat of fusion (LF) as the quantity of heat required to change 1kg mass of a solid at its melting point to liquid at the same temperature.
+0.87
+  p62: “The specific latent heat of vaporization Lv of a liquid is the quantity of heat required to change 1kg of a liquid at its boiling point to vapour at the same temperature”.
+  p65: At this point, we would define the specify latent heat of vapourization as the quantity of heat required to change 1kg mass of liquid at boiling point to vapour at the same temperature.
+0.84
+  p56: Let Q1 be the amount of heat Q1 = m1c1∆θ1 ∴ Q1 = m1c1∆θ(t1– t) Or = Q1 = -m1c1∆θ(t - t1) ……………………………………….
+  p58: Then, Heat lost by hot body: Q1 = m1c1∆θ1 Q1 = m1c1(t1 – t) ………………………………...….
+0.84
+  p64: At this point we define the specific latent heat of fusion (LF) as the quantity of heat required to change 1kg mass of a solid at its melting point to liquid at the same temperature.
+  p66: specific latent heat of fusion of a solid is the quantity of heat in joules that is required to change the state of 1kg mass of the solid at the melting point to liquid at the same temperature. • The specific latent heat of vapourization of a liquid is the quantity of heat in joules required to change 1kg mass of the liquid at its boiling point to gas at the same temperature.
+0.83
+  p62: Therefore, we can define the specific latent heat of vapourization of a liquid.
+  p65: At this point, we would define the specify latent heat of vapourization as the quantity of heat required to change 1kg mass of liquid at boiling point to vapour at the same temperature.
+0.83
+  p60: the temperature change has been used to measure the quantity of heat absorbed or given out by a substance.
+  p66: The change in temperature and change in state have been associated with the measurement of heat.
+0.83
+  p57: The heat gained is, Let Q2 be the amount of heat gained. ∴ Q2 = m2c2∆θ2 Q2 = m2c2∆θ(t - t2) ..…………………………..
+  p58: Heat gained by cold liquid (B) = Q2 Q2 = m2C2∆θ2 Q2 = m2C2 (t – t2) ……………………………...….
+0.82
+  p59: Rather, a property of the container, i.e. the calorimeter may be provided in the form of the thermal capacity (H) of the calorimeter.
+  p67: The question is centered on determining H, the heat (thermal) capacity of the container (Calorimeter).
+0.82
+  p57: The heat gained is, Let Q2 be the amount of heat gained. ∴ Q2 = m2c2∆θ2 Q2 = m2c2∆θ(t - t2) ..…………………………..
+  p58: Then, Heat lost by hot body: Q1 = m1c1∆θ1 Q1 = m1c1(t1 – t) ………………………………...….
+0.82
+  p55: The principle of conservation of heat energy is being observed very closely.
+  p57: Once again, we shall still consider the principle of conservation of heat energy in our discussion.
+0.82
+  p62: Latent heat of fusion LF for ice = 3.3 x 10 5 Jkg -1 Specific latent heat of fusion is defined as the amount of heat required to change 1kg of mass of solid at its melting point to liquid at the same temperature”. • CD corresponds to the increase in temperature of substance in the liquid state.
+  p64: Explain the statement “the specific latent heat of fusion of ice 3.3 x 10 -5 Jkg -1” Solution 3.3 This means that 3.3 x 10 5 joules of heat energy is required to change 1kg of solid ice at 0oC to 1kg of water at the same 0oC temperature.
+0.81
+  p53: By definition, the heat (thermal) capacity (H) of a body, is the quantity heat (Q) in joules required to change its temperature by one degree (Celsius or one Kelvin). ∴ H = QJ ∆θ oC Where, ∆θ = (t2 - t1) ∴ H = QJ …………………..……………………
+  p66: In this unit you have learnt that: • Heat is a form of energy and is measured in joules (J) • The heat capacity of a substance is the quantity of heat required to change the temperature of the body through 1oC. • The specific heat capacity of a substance is the quantity of heat in joules that is required to change the temperature of 1kg mass of the substance through 1oC. • The
+0.81
+  p63: Thus we define • Latent heat of fusion as the heat required to melt a whole mass of solid at melting point to liquid at the same temperature. • Latent heat of vapourization is the heat required to convert a whole mass of liquid at boiling point to vapour at the same temperature.
+  p64: At this point we define the specific latent heat of fusion (LF) as the quantity of heat required to change 1kg mass of a solid at its melting point to liquid at the same temperature.
+0.81
+  p65: How much heat is given out when 50g of steam at 100oC cool to water at 28oC?
+  p69: To cool from 100oC to 28oC, Heat given out by steam Q2 = mC∆θ Where, m = (50/1000)kg mass of water C = specific heat capacity of water 4200 Jkg-1oC-1 = change in temperature = (10 – 28)oC ∴ Q2 = (50/1000)kg x 4200 Jkg-1oC-1 x (100 – 28)oC = (50/1000) x 4200 x 72J = 15120J ∴ Total heat given out = Q = Q1+Q2 Q =
+0.80
+  p62: Latent heat of fusion LF for ice = 3.3 x 10 5 Jkg -1 Specific latent heat of fusion is defined as the amount of heat required to change 1kg of mass of solid at its melting point to liquid at the same temperature”. • CD corresponds to the increase in temperature of substance in the liquid state.
+  p66: specific latent heat of fusion of a solid is the quantity of heat in joules that is required to change the state of 1kg mass of the solid at the melting point to liquid at the same temperature. • The specific latent heat of vapourization of a liquid is the quantity of heat in joules required to change 1kg mass of the liquid at its boiling point to gas at the same temperature.
+0.80
+  p70: (Specific heat capacity of copper = 400Jkg -1oC -1).
+  p70: (Specific heat capacity of lead = 120Jkg - 1oC -1)
+0.80
+  p62: The amount of heat supplied to BC is Q2 = mLF, where, m is the mass of ice and LF is the specific heat of fusion.
+  p68: The ice melts at Quantity of heat used in melting = Q and Q1 = mLF Where, m = mass of ice and LF = specific latent heat of fusion = 1.5kg x 3.3 x 10 5Jkg -1 =
+
+== GROUPS (MiniLM) ==
+
+--- group 1 (p51-51)
+[s p51 047787496bde] CONTENTS
+
+--- group 2 (p51-51)
+[h p51 8008da6f44ed] 1.0 Introduction
+[h p51 f0a5fd9f6fbf] 2.0 Objectives
+[h p51 ac63d43757ef] 3.0 Main Content
+[h p51 6c35086568b5] 3.1 Concept of Heat
+[h p51 b7e08ccaaebd] 3.2 Heat Capacity
+[h p51 c252ae922924] 3.3 Specific Heat Capacity
+[h p51 87310a6c5c40] 3.3.1 Simple Method of Mixtures
+[h p51 bdc75fc9ebbc] 3.3.2 Inclusion of Calorimeter in Method of Mixtures
+[h p51 b479d3cff829] 3.4 Latent Heat
+[h p51 6dcae3185e8f] 3.5 Explanation of Latent Heat
+[h p51 fb8c94a355c2] 3.5.1 Specific Latent Heat of Fusion
+[h p51 38ec50dfba67] 3.5.2 Specific Latent Heat of Vapourization
+[h p51 43a3f788d803] 3.5.3 Latent Heat and Internal Energy
+[h p51 7fceb040e11c] 4.0 Conclusion
+[h p51 f870f225a3a8] 5.0 Summary
+[h p51 301f8366e04e] 6.0 Tutor-Marked Assignment
+[h p51 17730a173c7a] 7.0 References/Further Readings
+[h p51 52ab474f53b4] 1.0 INTRODUCTION
+
+--- group 3 (p51-51)
+[s p51 110ac3f0ce60] Heat and temperature are not the same but they are closely related.
+[s p51 b2985f236400] Heat, as you must have learnt is a form of energy while temperature is the degree of coldness or hotness of a body, may the body be solid, liquid or gas.
+[s p51 a814395b4544] This degree of coldness or hotness is measured objectively and quantitatively by suing the thermometer.
+[s p51 2ec6f9c4258d] The question arises is: “how would you measure heat energy?” The study of heat measurement is known as Calorimetry in physics.
+[s p51 a08f9e333da8] The nature of substance plays an important role in the study of thermal phenomena.
+[s p51 c3e1256db6ef] For example, a large iron tank and an aluminum kettle have a different heat capacity.
+[s p51 a012d51a1ff8] It depends on their respective masses and on the metal need.
+[s p51 6aa41db39c0a] In this unit you will be introduced to the measurement of heat.
+[s p51 22c59c3e61e6] The nature of substance plays an important role in the study of thermal phenomena.
+[s p51 3de477b4695d] For example, a large iron tank and an aluminum kettle have a different heat capacity.
+[s p51 bd1ceaf94b7f] It depends on their respective masses and on the metal used.
+[s p51 fae664172d86] Some of the major concepts crucial to the measurement of heat are: heat capacity, specific heat capacity, specific latent heat of fusion and vapourization which you will also study here.
+[s p51 720e6af100fe] You will also learn about how temperature measurement is related to the measurement of heat energy.
+
+--- group 4 (p52-52)
+[h p52 9e9dcfd0e873] 2.0 OBJECTIVES
+[s p52 55d05b4d6542] At the end of this unit, you should be able to: • explain the concept of heat • define the heat (thermal) capacity of a substance • define specific heat capacity of a substance • define (a) the specific latent heat of fusion (b) specific latent heat of vapourization • solve problems involving the concepts mentioned above.
+
+--- group 5 (p52-52)
+[h p52 845b56b1cfb4] 3.0 MAIN CONTENT
+[h p52 1d7acabec045] 3.1 Concept of Heat
+[s p52 10fd2885a914] Prescot Joule first showed that heat is a form of energy in an experiment in which mechanical work (energy) was transformed into heat.
+[s p52 b912c0a72f11] Other scientists also showed that heat from fuel, such as gasoline in an engine, may be transformed to mechanical energy when the engine is used to drive carts, trains and aeroplanes.
+[s p52 4dd7d9704390] In an electric power station, heat from fuel is changed to electrical energy.
+[s p52 a1b3771af376] The unit of energy is Joule (J) which is also the unit of measuring mechanical energy and electrical energy.
+[s p52 6fb357adbce2] We also have larger units such as kilojoule (KJ) and megajoule (MJ).
+[s p52 c269970c2ac8] Power, you will remember, is the rate of doing work.
+[s p52 df95fc6d57bf] It is also defined as the rate at which heat energy is given out by a source.
+[s p52 d7c5e6a8ed39] For example, the heat energy delivered per second by a gas burner is its power.
+[s p52 fdbd30a92db8] This power is measured in watts (W).
+[s p52 2335d618dac0] One watt is therefore defined as one joule per second (J/s or Js-1).
+[s p52 83c58374e67c] Other larger units are kilowatt (KW) and megawatt (MW).
+[s p52 6b68ef7ea321] Sources of heat energy are the sun, fuels such as coal, gas, oil and electricity.
+[s p52 6a753566613e] Can you think of other sources of heat energy?
+
+--- group 6 (p52-53)
+[h p52 79d67623278e] 3.2 Heat Capacity
+[s p52 3ce5e3fdadff] You would have observed that a source of heat will transfer its heat energy to another body.
+[s p52 2ad59104f7b1] The source is usually at a high temperature while the other body being heated is at a lower temperature.
+[s p52 ece8080bf7d4] When the source and the other body are in contact, the rise in temperature takes place in colder body.
+[s p53 76a3f8aacb30] Let t1 oC be the initial temperature of the body and t2 oC be the final temperature when Q joules of heat has been supplied.
+[s p53 81084da1b34f] Then the change in temperature, ∆θ = (t2 - t1)oC The amount of heat in joules that is capable of changing its temperature through 1oC is Q.J ∆θ This amount of heat to change the temperature of the body is described as the heat capacity of the body.
+[s p53 1df23b0fe56f] It is usually represented by the symbol H.
+[s p53 9edee09f17e8] By definition, the heat (thermal) capacity (H) of a body, is the quantity heat (Q) in joules required to change its temperature by one degree (Celsius or one Kelvin). ∴ H = QJ ∆θ oC Where, ∆θ = (t2 - t1) ∴ H = QJ …………………..……………………
+[s p53 4733b0198a06] (3.1) (t2 - t1)oC Thus the unit of heat (thermal capacity is expressed in joules per Celsius or joules per Kelvin (JK-1 or J oC-1).
+[s p53 819ad3d45a40] The values of H for different bodies are not the same.
+[s p53 254135d4f825] They vary from one body to another.
+[s p53 7c3f0a866978] EXAMPLE 3.1
+
+--- group 7 (p53-54)
+[s p53 74d1310ba7be] A metal container of heat capacity 200J oC-1 is heated from 15oC to 45 oC.
+[s p53 3305ca9c9e1e] What is the total quantity of heat required to do so?
+[s p53 54b95290b6c0] SOLUTION 3.1
+[s p53 70885fd34fc5] Using Eq.
+[s p53 d7dc87bd0ad4] (3.1) H = Q ∆θ
+[s p54 a485385143a6] ∴ Q = H∆θ = H (t2 - t1) Substituting the values, we get = 200 J/ oC x (45 – 15)oC = 200 x 30J Q = 6000J Q = 6KJ
+
+--- group 8 (p54-55)
+[h p54 9245eb640ff1] 3.3 Specific Heat Capacity
+[s p54 4ceaa525b80d] If there are different masses of a substance m1, m2 and m3, it will be observed that to raise their temperatures through 1oC each, they will require different quantities of heat energy Q1, Q2 and Q3.
+[s p54 27e3ddebcd5a] Experiments have shown that the quantities of heat (Q) required to change their temperature through 1oC is proportional to the corresponding masses (m). ∴ Q α m ……………………………………………
+[s p54 3231f77433d5] (3.2) However, if we fix the mass of the substance to 1kg an we transfer various quantities of heat Q to it, there will be various corresponding changes in temperature∆θ.
+[s p54 dc29f0fce172] Again, it will be found that the quantities of heat Q to change the temperature of 1kg mass of the body will be proportional to the corresponding changes in temperature∆θ.
+[s p54 cbd2d9ae0fd1] Hence we can write Q α ∆θ ………………………………..…………………….
+[s p54 d81da59fd99d] (3.3) Combining these two factors, we get Q α m∆θ Or Q = Cm∆θ …………………………………………
+[s p54 ce620143803f] (3.4) Where C is a constant of proportionality known as the specific heat capacity of the substance ∴ C = Q m∆θ The specific heat capacity of a substance is therefore defined as the amount of heat Q (in joules) required to raise the temperature of 1kg mass of substance through unit degree (1oC or 1oK).
+[s p55 f6a7b814eea2] The unit of C is J/kg oC or Jkg -10C-1 or Jkg -1K-1.
+[s p55 39cbaf6b998f] It can also be measured in cal. g -1 k -1 The value of C differs from one substance to another.
+[s p55 70287a79817b] The values of specific heat capacity for some common substances are given in Table 3.1 below.
+[s p55 abcc3356e1d6] Table 3.1: Specific Heat Capacity for Some Substances Substance Specific heat capacity in Jkg -1oC-1 Iron 460 Copper 400 Lead 120 Aluminum 800 Water 4200
+[s p55 17760d394dba] EXAMPLE 3.2
+[s p55 c52021d9068f] How much heat is needed to bring 10g of water from 50oC to boiling point?
+[s p55 c740198d8ec1] (Specific heat capacity of water = 4200 Jkg -1oC-1)?
+[s p55 3a65a016add4] SOLUTION 3.2
+[s p55 6ded48331ca5] Using Eq.
+[s p55 1aa81ab45e72] 3.4 Q = mC∆θ = mC (t2 - t1) Substituting the values, in the Eq.
+
+--- group 9 (p55-56)
+[h p55 8b3c5551e548] 3.4 we get, = 10g/1000kg x 4200J/kg oC x (100 – 50) oC Q = 2100J = 2.1KJ
+[h p55 20333fc7ec8f] 3.3.1 Simple Method of Mixtures
+[s p55 aa825811d5b4] In this section we shall consider exchange of heat between two bodies in such a way that one body is at a high temperature and the other is at a low temperature.
+[s p55 7e68c1f62001] In the simple method of mixtures, we are simply looking at hot and cold substances being mixed without considering the container in which they are being mixed.
+[s p55 f0d29f54243d] The principle of conservation of heat energy is being observed very closely.
+[s p55 b05e607a0f0a] Here, very briefly, we will discuss the principle of conservation of heat energy.
+[s p56 41396b0a243d] This principle states that “the heat lost by a hot body is equal to the heat gained by the cold body in any system provided there is no heat exchange between the substances involved and their surrounding” But you may now ask: Is this always true?
+[s p56 c13f84ad2710] Unfortunately, this heat exchange cannot be completely true.
+[s p56 209c75060a1c] However, the heat lost to the surrounding or gained from it can be reduced to a negligible amount by surrounding the container (calorimeter) with a bad conductor of heat (insulator).
+[s p56 61de3b34d891] This process is called lagging.
+[s p56 417d0965a0d7] In a laboratory, use the calorimeter as the container with which you observe exchange of heat between two substances, keeping them usually at different temperatures.
+[s p56 63c6fdcf0e5f] The cold body is usually in form of water or any liquid and the hot body could be a solid body or liquid at a higher temperature.
+
+--- group 10 (p56-57)
+[s p56 7fcc5fc3dc69] Did you understand?
+[s p56 767a66fc8ee9] Let me illustrate this principle with this example, Fig. 3.1 If body A is the hot body at temperature t1 and B is the cold body at temperature t2, A and B are then mixed up to give a final temperature of mixture t.
+[s p56 c7285d0bbb50] Let us see then what has happened?
+[l p56 ad2369c8cd01] (1) The hot body has lost some heat to the cold body B.
+[s p56 c235482db991] The heat lost can be find out.
+[s p56 dd2fac14552c] Let Q1 be the amount of heat Q1 = m1c1∆θ1 ∴ Q1 = m1c1∆θ(t1– t) Or = Q1 = -m1c1∆θ(t - t1) ……………………………………….
+[s p56 fb5df807e576] (3.5)
+[l p57 2113630f2de0] (2) The cold body B has gained some heat.
+[s p57 ea85bff0ffb6] The heat gained is, Let Q2 be the amount of heat gained. ∴ Q2 = m2c2∆θ2 Q2 = m2c2∆θ(t - t2) ..…………………………..
+[s p57 e437c0aa5767] (3.6) (3) How do you relate Q1 and Q2?
+[s p57 eb9aec1cb70d] We relate them together by suing the principle of conservation of heat energy, which says that “In any heat exchange provided heat is not lost to or gained from the surrounding.” Heat lost = Heat gained ∴ Q1 = Q2 ∴ m1c1∆θ1 = m2c2∆θ2 ∴ m1c1(t1 - t) = m2c2 (t - t2) …….……….
+[s p57 bfe846ecae25] (3.7) Out of all the seven quantities m1, c1, t2, t, m2, c2 and t1 all will be known except one.
+[s p57 21633aaf2d3c] Now try to look for this only unknown quantity.
+[s p57 9c711b11770b] Let us solve an SAQ to understand this more clearly.
+
+--- group 11 (p57-57)
+[s p57 527107b3c742] SELF ASSESSMENT EXERCISE 1
+[s p57 ee7fe54161a6] A piece of iron of mass 0.20kg is heated to 64oC and then dropped gently into 0.15kg of water at 16oC.
+[s p57 afc5179d9472] If the temperature of the mixture is 22oC, what is the specific heat capacity of iron?
+
+--- group 12 (p57-59)
+[h p57 e5f4ea2be75d] 3.3.2 Inclusion of Calorimeter in Method of Mixtures
+[s p57 0ff35bc8b882] In section 3.3.1, we talked about simple method of mixtures in which the idea of the container taking part in the heat exchange was excluded.
+[s p57 e85e9b38f4dd] In this section, we are going to consider the calorimeter as one of the major players in the heat exchange (see Fig. 3.2).
+[s p57 c3b16fb1ef9a] Once again, we shall still consider the principle of conservation of heat energy in our discussion.
+[s p57 5133271c0536] Here we have the hot body A at a higher temperature than the liquid contained in the calorimeter.
+[s p57 901627ab783c] Thus, the liquid and the calorimeter are considered as the cold body gaining heat from the hot body.
+[s p58 3f7572ef6f40] Fig. 3.2 Consider the hot body (A) with mass m1, Specific heat capacity C1 its initial temperature t1 and Final temperature of mixture is = t.
+[s p58 4f906ac09e6b] Then, Heat lost by hot body: Q1 = m1c1∆θ1 Q1 = m1c1(t1 – t) ………………………………...….
+[s p58 5ee63bf73846] (3.8) Again consider the cold liquid (B) with mass m2, specific heat capacity C2 with initial temperature t2.
+[s p58 04b2bcc90c78] The final temperature of the mixture is t.
+[s p58 8c9a9c0e0029] Heat gained by cold liquid (B) = Q2 Q2 = m2C2∆θ2 Q2 = m2C2 (t – t2) ……………………………...….
+[s p58 7c06dbfd80e2] (3.9) Consider the cold calorimeter (C) with mass m3, specific heat capacity C3, Specific heat capacity = C3 Initial temperature t3 and Final temperature of mixture t.
+[s p58 17a01f67c243] Heat gained by cold calorimeter C is Q3.
+[s p58 d234bccc6fc4] Q3 = m3C3∆θ3 Q3 = m3C3 (t – t3) ……………………………...….
+[s p58 94b2d30dc798] (3.10)
+[s p59 51eb89a95391] It can be noted here that the liquid (B) and calorimeter (C) are both gaining heat.
+[s p59 8628159c31cc] Therefore their changes in temperature will be the same. ∴ ∆θ2 = ∆θ3 …………………………………
+[s p59 c9da73f39bb3] (3.11) ∴ (t – t2) = (t – t3) ∴ Q3 = m3C3 (t – t3) ………………………
+[s p59 1b6ec5546474] (3.12) In most cases, m3 and C3 may not be provided for you in the heat exchange.
+[s p59 a1ed18689f05] Rather, a property of the container, i.e. the calorimeter may be provided in the form of the thermal capacity (H) of the calorimeter.
+[s p59 c4ae10d707d7] Hence, the quantity of heat gained by the calorimeter is expressed as Q3 = H∆θ3 = m3C3∆θ3 ………………
+[s p59 9b8ff51ed186] (3.13) ∴ Q3 = H(t – t2) …………………..…………………
+[s p59 48af8e892826] (3.14) By applying the principle of conversation of heat energy, the relation between the quantities Q1, Q2 and Q3 is Heat lost = Heat gained Q1 = Q2 + Q3 …………………………….
+[s p59 15b37179d52c] (3.15) ∴ m1C1 (t1 – t) = m2C2 (t – t2) + m3C3 (t – t2) Or m1C1 (t – t1) = m2C2 (t – t2) + H (t – t2)………..……….
+[s p59 81f564bac613] (3.16)
+
+--- group 13 (p59-59)
+[s p59 88c1f2a81396] SELF ASSESSMENT EXERCISE 2
+[s p59 c3e059f4f1d6] A calorimeter contains 0.30kg of water at 12oC.
+[s p59 2879a81d6ab0] When poured in, the temperature of the mixture is found to be 52oC.
+[s p59 fdb3343b4564] What is the heat capacity of the calorimeter?
+
+--- group 14 (p59-61)
+[h p59 9fc90cd5dc09] 3.4 Latent Heat
+[s p59 cc2dcb04d9b1] When matter is heated, you will recall, there are three observable effects.
+[s p59 25b3fd66921e] Heat causes matter to: • Expand • Change its temperature • Change its state Let us look closely at the last two effects, changes in temperature and state.
+[s p59 5554d6f1e45d] The first effect, expansion, will be considered later.
+[s p59 4e092a2e0488] The effect of
+[s p60 a5ccdfc7158e] the temperature change has been used to measure the quantity of heat absorbed or given out by a substance.
+[s p60 37afcc14588c] The expression used in = mC∆θ (where ∆θ is the change in temperature).
+[s p60 0c015a0dacff] But what about the change in state?
+[s p60 d9c486f7a810] We shall now look critically at the effect of heat on a solid ice-block as it is heated from say -10oC to the boiling point 100oC.
+[s p60 1df5c43fd1a0] Fig 3.3 shows the graph of temperature versus time which allows us to understand the concept of Latent heat which is under discussion.
+[s p60 d5a5022f7cac] Fig. 3.3 • AB shows increase in temperature as the time increases • BC shows no increase in temperature with respect to time At this point the solid ice is observed to change its state from ice (solid) to water (liquid).
+[s p60 9f13b6cea841] This takes place as 0oC – the melting/freezing point of water.
+[s p60 75eac9a627ca] The process is called melting.
+[s p60 0f6021fbbb0d] The reverse process of melting is freezing. • CD shows an increase in temperature with respect to time • DE again shows no increase in temperature as the water is being heated.
+[s p60 7aeb0314ca8a] This happens at another fixed temperature of 100oC which is the boiling point of water.
+[s p60 53affaa3b4b8] The liquid water changes its state from water to steam (gas).
+[s p60 a9bda9c3d405] The process is called vapourization.
+[s p60 451fae8cd590] The reverse process of vapourization is condensation.
+[l p61 b2614bf849f6] • EF shows that there is an increase in temperature of steam with respect to time.
+[s p61 54811c545038] In this region water behaves as a gas whose behaviour will be studied later.
+[s p61 cb967f485b22] It is significant to note that BC and DE show regions at which water changes its state from solid to liquid and from liquid to gas respectively.
+[s p61 2d33d4e91f63] The reverse could also take place by extracting heat from the system then we have condensation, the reverse of vapourization and then freezing, the reverse of melting.
+[s p61 1473ea17e6ab] But, how do we measure the heat content when water or any substance changes its state?
+[s p61 8eca3a795c9e] To answer this question will therefore be involved with energy-temperature relationship of the processes of melting and vapourization or condensation and freezing.
+[s p61 43189072a81a] Fig. 3.4 Refer to figure 3.4 • AB indicates the absorption of heat by the solid material to change its temperature from -10oC to 0oC.
+
+--- group 15 (p61-63)
+[s p61 ceca2310bd7a] The amount of heat supplied is OB = Q1.
+[s p61 9db349b4ff76] Where Q1 = m1C1∆θ1.
+[s p61 747a2e898bc6] Here m1, represents mass of ice, and m1 = mass of ice, C1 is the specific heat capacity of solid ice is the change in temperature from -10oC to 0oC
+[s p62 36853cee2329] ∆θ1 = (0 – (-10))oC = 10oC ∴ Q1 = m1C1 x 10J • BC corresponds to the absorption of heat energy without any change in temperature.
+[s p62 afe943fba6f9] The energy appears latent, that is, hidden since there is no change in temperature.
+[s p62 a574d6416dde] The amount of heat supplied to BC is Q2 = mLF, where, m is the mass of ice and LF is the specific heat of fusion.
+[s p62 7a613c9856d3] Latent heat of fusion LF for ice = 3.3 x 10 5 Jkg -1 Specific latent heat of fusion is defined as the amount of heat required to change 1kg of mass of solid at its melting point to liquid at the same temperature”. • CD corresponds to the increase in temperature of substance in the liquid state.
+[s p62 0ca7896aaa37] CP = Q3 = mC2∆θ is the quantity of heat supplied to change its temperature from its melting point to 100oC, the boiling point.
+[s p62 fb764d82aa3b] Here m is the mass of the liquid converted from solid ice, C2 is the specific heat capacity of water, and ∆θ2 is the change in temperature from 0oC to 100oC. • DE shows that there is an increase in heat energy while the temperature does not change.
+[s p62 46d2ee15c6ae] De therefore corresponds to the change in state from liquid to vapour.
+[s p62 e377168d80cd] The heat energy appears latent, that is, hidden, since there was no change in temperature.
+[s p62 e6b860a9eee4] The quantity of heat supplied is CP.
+[s p62 67bee58a48e9] CP = Q4 = mLV Where, m is the mass of water and Lv is the specific latent heat of vapourization at its boiling point.
+[s p62 f4550b59884e] Therefore, we can define the specific latent heat of vapourization of a liquid.
+[s p62 a34e9c2e9d8d] “The specific latent heat of vaporization Lv of a liquid is the quantity of heat required to change 1kg of a liquid at its boiling point to vapour at the same temperature”.
+[s p62 bd44d7e3daa8] The value of Lv for water is 2.4 x 106Jkg -1J at 100oC and external pressure of 760mmHg. • EF corresponds to the increase in temperature of the vapour.
+[s p62 3eca23874a9a] The heat absorbed by the vapour will depend on the condition under
+[s p63 021261a5b8ca] which it is treated i.e. whether it is treated at constant pressure or at constant volume.
+[s p63 b8994864b5e9] These ideas will be discussed under the concept of molar heat capacity of gases at a later stage of your physics course.
+[s p63 777002cf636e] You therefore need to understand the effects of heat on matter under consideration and to know the process it is undergoing when you are solving problems involving changes in temperatures and or changes in state.
+
+--- group 16 (p63-63)
+[s p63 a196be890dbe] For example, the total heat energy required to change the mass m of ice at -10oC to vapour at 100oC is Q where Q = Q1 + Q2 + Q3 + Q4 Q = m1C1∆θ1 + mLF + m2C2∆θ2 + mLvs …..…….
+[s p63 fff750a3d11c] (3.17)
+[s p63 d42ffa1e40a9] SELF ASSESSMENT EXERCISE 3
+[s p63 7ae4fda1f9fb] 1.
+[s p63 ceb6ad208694] How much heat is needed to melt 1.5kg of ice and then to raise the temperature of the resulting water 50oC?
+[s p63 90dbfee758c8] 2.
+[s p63 37242a2fc783] The water at 0oC is changed to 50oC Q2 = m1C1∆θ1 = 1.5kg x 4200Jkg-1 oC-1 x (50-0)oC = 1.5kg x 4200Jkg-1 oC-1 x 50oC =
+
+--- group 17 (p63-63)
+[h p63 0fd63c826fbb] 3.15 x 105J
+[s p63 96073b68d9d4] 3.
+[s p63 9a653234d71f] Total amount of heat required is Q = Q1 + Q2 = 1.5kg x 3.3 x 105Jkg-1 + 1.5kg x 4200Jkg-1 oC-1 x 50oC =
+
+--- group 18 (p63-63)
+[h p63 bc217d04701c] 4.95 x 105J + 3.15 x105J
+[s p63 bb1544f8ad34] =
+
+--- group 19 (p63-63)
+[h p63 79f2dcc726fb] 8.1 x 105J
+[s p63 622c3547f48a] It can be concluded that there are two kinds of latent heat – the one at the melting point and the other at the boiling point.
+[s p63 76fd33cb0316] Thus we define • Latent heat of fusion as the heat required to melt a whole mass of solid at melting point to liquid at the same temperature. • Latent heat of vapourization is the heat required to convert a whole mass of liquid at boiling point to vapour at the same temperature.
+[s p63 a6a40ea5d5b8] It is expressed in joules per kilogram (Jkg-1).
+
+--- group 20 (p64-64)
+[h p64 af78948af1b6] 3.5 Explanation of Latent Heat
+[s p64 766e7f55e63c] In this section, we would like to explain the meaning of latent heat of fusion and vapourization on the basis of kinetic molecular theory of matter.
+
+--- group 21 (p64-64)
+[h p64 62d09d396b54] 3.5.1 Specific Latent Heat of Fusion
+[s p64 ca0e5bbd5476] A solid consists of atoms or molecules held in affixed structure by forces of attraction between them.
+[s p64 13d1906d0569] These atoms or molecules vibrate about their mean position.
+[s p64 c976af31313c] When heat is therefore supplied to the solid, the kinetic energy of vibration increases thus increasing the temperature of the solid.
+[s p64 205f84148353] The heat supplied is measure by mC∆θ .
+[s p64 b27719fe323b] At the melting point, the heat given to the solid is used to overcome the forces of attraction between the atoms or molecules, which keep the solid in its rigid form, and then the solid melts.
+[s p64 c677d9f1d814] At this point we define the specific latent heat of fusion (LF) as the quantity of heat required to change 1kg mass of a solid at its melting point to liquid at the same temperature.
+[s p64 6666077ed9d1] EXAMPLE 3.3
+[s p64 cfb103a2aec4] Explain the statement “the specific latent heat of fusion of ice 3.3 x 10 -5 Jkg -1” Solution 3.3 This means that 3.3 x 10 5 joules of heat energy is required to change 1kg of solid ice at 0oC to 1kg of water at the same 0oC temperature.
+
+--- group 22 (p64-65)
+[h p64 3e03e075cf5e] 3.5.2 Specific Latent Heat of Vapourization
+[s p64 147670484eca] Unlike solids, a liquid has no definite form; it usually takes the shape of its container.
+[s p64 50a96a4d7943] It molecules move in random manner inside although the molecules are close enough to attract each other.
+[s p64 96762e5827c8] Some of the molecules, which have the greatest kinetic energy, are able to escape through the surface.
+[s p64 365e67ae0172] They then exist as vapour outside the liquid.
+[s p64 bfabfa326de3] This process is called evaporation and it takes place at all temperatures.
+[s p64 d57945ddeee0] However, boiling occurs at a definite temperature, the boiling point which depends on the external pressure.
+[s p64 e1b2ff599369] Water for example boils at 100oC and at a pressure 760mmHg.
+[s p64 a4e8fca67f39] It does so at a lower temperature when the external pressure is lower e.g. boiling point of water at the top of a mountain is less that 100oC.
+[s p64 516ddb03d482] Boiling occurs throughout the whole volume of the liquid whereas evaporation is a surface phenomenon.
+[s p65 a38d19ec0cf2] At this point, we would define the specify latent heat of vapourization as the quantity of heat required to change 1kg mass of liquid at boiling point to vapour at the same temperature.
+[s p65 2b416d19b78f] SELF ASSESSMENT EXERCISE 4
+[s p65 f010dd82e795] How much heat is given out when 50g of steam at 100oC cool to water at 28oC?
+[s p65 e26ab8991513] (Specific latent heat of vapourization of water = 2.3 x 106 J/kg).
+
+--- group 23 (p65-66)
+[h p65 a3eeb2a4ecbc] 3.5.3 Latent Heat and Internal Energy
+[s p65 986bac9ef031] When a liquid reaches its boiling point, the energy needed to change it to vapour is: (i) the energy or work needed to separate the liquid molecules from their mutual attraction until they are relatively far apart in the gaseous state. (ii) the energy or work needed to push back the external pressure so that the molecules can escape from the liquid.
+[s p65 f4e8dc7f3caa] The latent heat of vapourization is used in point (i) which is needed to change the internal energy of the liquid whereas point (ii) is the external work done against the external pressure.
+[s p65 9b7684319cee] The work done in this case is defined as W = p∆V ………………………………………………….
+[s p65 8d0a86a5cc8d] (3.18) Where, p is the external pressure and ∆V is the change in volume 1g of water changes to about 1672cm3 of steam ∴ ∆V = (1672 – 1)cm3 = 1671 x 10-6cm3 Assuming the external pressure P = 1.013 x 105 N m-2 ∴ The work done (W) = p∆V is therefore = 1.0 p∆V 13 x 3 6 2 5 m 10 x 1671 x m N 0 1 − = 169.3J The latent heat of vapourization per gram of water = 2260J Thus the
+[s p65 92e59cfb522a] internal energy part of the latent heat of vaporization
+[s p66 72b624980235] = (2260 – 169.3)J = 2090.7J This is much greater than the external work done.
+[s p66 ff40c4d7cb28] The latent heat of fusion is about 340J.
+[s p66 43d6e0ea955d] So the energy needed to overcome the bonds between molecules in the solid state is much less than the energy to form the gaseous molecules from the liquid state.
+[s p66 7567deab7cf1] SELF ASSESSMENT EXERCISE 5
+[s p66 6c464c62a406] 1g of steam condenses to water 100 oC.
+[s p66 fca2633136cb] Estimate the change in potential energy per molecule, given that the latent heat of vapourization is 2240J and that Avogadro’s constant is 6 x 1023 per mole.
+[s p66 4172734a13ab] (Assume no heat is gained from or lost to the surrounding).
+
+--- group 24 (p66-66)
+[h p66 bf01d991b29e] 4.0 CONCLUSION
+[s p66 602ed6eaf621] The three basic effects of heat have been identified under this unit.
+[s p66 a4e8b49d8c2f] The effects are expansion, change in temperature and change in state.
+[s p66 047b30e4722f] The change in temperature and change in state have been associated with the measurement of heat.
+[s p66 9fdb405ca831] With the change in temperature, the quantity of heat is expressed as Q = mC∆θ, whereas for the change in state the heat required is given as Q = mLF or Q = mLV .
+
+--- group 25 (p66-67)
+[h p66 a031252fc93e] 5.0 SUMMARY
+[s p66 cc9630f4f9e1] In this unit you have learnt that: • Heat is a form of energy and is measured in joules (J) • The heat capacity of a substance is the quantity of heat required to change the temperature of the body through 1oC. • The specific heat capacity of a substance is the quantity of heat in joules that is required to change the temperature of 1kg mass of the substance through 1oC. • The
+[s p66 3e5998703990] specific latent heat of fusion of a solid is the quantity of heat in joules that is required to change the state of 1kg mass of the solid at the melting point to liquid at the same temperature. • The specific latent heat of vapourization of a liquid is the quantity of heat in joules required to change 1kg mass of the liquid at its boiling point to gas at the same temperature.
+[s p67 7bb08afd3204] ANSWER SELF ASSESSMENT EXERCISE 1
+[s p67 6f4e0934dbae] HOT – IRON COLD – WATER Heat lost by iron, Q1 = m1c1∆θ1 = m1c1(t1 - t) = 0.20kg x c1 x (64 – 22)oC Heat gained by water, Q2 = m2c2∆θ2 = m2c2(t – t2) = 0.150kg x 4200 Jkg-1oC-1 x (22 – 16)oC Using the principle of conversation of heat energy, ∴ Heat lost by iron = Heat gained by water ∴ Q1 = Q2 0.2kg x c1 x (64 -22) oC = 0.150kg x 4200 Jkg-1oC-1 x (22 – 16)oC ∴ c1 = C 42 x
+[s p67 ece844741fcb] 0.02kg 6J x 4200 x
+
+--- group 26 (p67-67)
+[h p67 168b35d33513] 0.15 o
+[s p67 86a0ea5a39b7] c1 = 450Jkg-1oC-1
+[s p67 0b06e96ab33d] ANSWER SELF ASSESSMENT EXERCISE 2
+[s p67 eee2e7622fe8] The question is centered on determining H, the heat (thermal) capacity of the container (Calorimeter).
+[s p67 9363b227f830] 1.
+[s p67 34f6dccb0026] Heat lost by hot water = Q1 and Q1 = m1C1∆θ1 Where m1 = 0.4kg, C1= specific heat capacity of water = 4200 Jkg-1oC-1 and ∆θ1 = (t1 - t) = (84 -52) oC Q1 = 0.4kg x 4200 Jkg-1oC-1 x (84 – 52)oC =
+
+--- group 27 (p67-68)
+[h p67 797141104a68] 0.4 x 4200 x 32J
+[s p68 4ca565dfff07] 2.
+[s p68 37ad134f86ff] Heat gained by cold water in the calorimeter = Q2 and Q2 = m2C2∆θ2 Where m2 = 0.3kg, C1= specific heat capacity of water = 4200 Jkg-1oC-1 and ∆θ2 = (t – t2) = (52 -12) oC = 40 oC Q2 = 0.3kg x 4200 Jkg-1oC-1 x 40oC =
+
+--- group 28 (p68-68)
+[h p68 f9beb14dd360] 0.3 x 4200 x 40J
+[s p68 d51f7b13f40c] 3.
+[s p68 2dc33c8407be] Heat gained by cold water calorimeter = Q3 and Q3 = H∆θ3 (where H = thermal heat capacity of the calorimeter) = H∆θ2 = (t – t2) = H(52 -12)oC = H x 40oC By applying the conversation of heat energy Heat lost = Heat gained ∴ Q1 = Q2 + Q3 ∴ m1C1 (t1 – t) = m2C2 (t – t2) + m3C3 (t – t2) ∴
+
+--- group 29 (p68-68)
+[h p68 077ca37b141b] 0.4 x 4200 x 32J
+[s p68 54360fa3ea9f] =
+
+--- group 30 (p68-68)
+[h p68 2fe8a8427cc3] 0.3 x 4200 x 40J + H40oC
+[s p68 cdbdc1779a75] ∴ 53760J = 50400J + H x 40oC ∴ 53760J - 50400J = H x 40oCH ∴ H = 3360J 40oC = 84J/ oC-1 The heat capacity of the calorimeter is 84J/oC
+[s p68 287fef4d2c29] ANSWER SELF ASSESSMENT EXERCISE 3
+[s p68 2a60a7482dff] SOLID
+[s p68 411a192ce027] → C 0o
+[s p68 e0fb489b254d] WATER
+[l p68 049a4d152f4c] • → • C 50o
+[s p68 f5ec31a97ae4] STEAM
+[s p68 9ea7fed9aaaf] 1.
+[s p68 f50d6fac31de] The ice melts at Quantity of heat used in melting = Q and Q1 = mLF Where, m = mass of ice and LF = specific latent heat of fusion = 1.5kg x 3.3 x 10 5Jkg -1 =
+
+--- group 31 (p68-69)
+[h p68 efa6eefc0db0] 4.95 x 10 5
+[s p69 227c124b7d37] ANSWER SELF ASSESSMENT EXERCISE 4
+[s p69 7a512235fd62] The steam condensed at 100oC.
+[s p69 dcec4a9524fb] Therefore, heat given out is Q1 = mLF Where m = mass of steam = (50/1000) kg Lv = specific latent heat of vapourization of water =
+
+--- group 32 (p69-69)
+[h p69 6e1a3c14b924] 2.3 x 10 6J/kg
+[s p69 5ede819d4a85] ∴ Q1 = (50/1000)kg x 2.3 x10 6J/kg = (50/1000) x 2.3 x10 6J Q1 =
+
+--- group 33 (p69-69)
+[h p69 be78618742e3] 0.155 x 10 6J
+[s p69 fae48e09d9a6] To cool from 100oC to 28oC, Heat given out by steam Q2 = mC∆θ Where, m = (50/1000)kg mass of water C = specific heat capacity of water 4200 Jkg-1oC-1 = change in temperature = (10 – 28)oC ∴ Q2 = (50/1000)kg x 4200 Jkg-1oC-1 x (100 – 28)oC = (50/1000) x 4200 x 72J = 15120J ∴ Total heat given out = Q = Q1+Q2 Q =
+
+--- group 34 (p69-69)
+[h p69 5adb5707ec60] 0.115 x 10 6J + 15120J
+[s p69 fae85c3a8fde] =
+
+--- group 35 (p69-70)
+[h p69 e1a8b1056295] 1.15 x 10 5J + 0.1512 x 10 5J
+[s p69 199b49b39d68] Q =
+[s p69 1a2d929b2df0] 1.30 x 10 5J.
+[s p69 539a9fc97c73] ANSWER SELF ASSESSMENT EXERCISE 5
+[s p69 768969e1ee76] 1 mole of water (H2O) = 18g If 18g of H2O contains 6 x 1023 molecules ∴1g of water contains 18 10 x 6 23 molecules Hence the change in Potential energy (∆PE) per molecule = 2240J ÷ 18 molecules 10 x 6 23 = 2240J x molecule 10 x 6 18
+[s p70 2d51831aaa01] = 23 10 x 6 18 x 2240 − molecule J =
+
+--- group 36 (p70-70)
+[h p70 2b0288acabb3] 6.72 x 10-20 molecule
+[s p70 0740b66058d4] J
+
+--- group 37 (p70-70)
+[h p70 60248f820ce4] 6.0 TUTOR-MARKED ASSIGNMENT
+[s p70 d7f0fce41c5a] 1.
+[s p70 bd0044d8bed7] An iron casting of mass 30kg at 400oC is being cooled and it gives out heat on an average of 920J/s.
+[s p70 8284c3389b88] Calculate its temperature after 1 hour?
+[s p70 aae13ec25f5c] (Specific heat capacity of iron = 460Jkg -1oC -1).
+[s p70 12949a9af8f9] 2.
+[s p70 51a2ef9052b3] A piece of iron of mass 0.27kg is immersed in boiling water and then dropped into 0.10kg alcohol at 27oC.
+[s p70 8fab3cb26690] If the final mixture is 50oC, what is the specific heat capacity of alcohol?
+[s p70 c82d47c8ff3e] (Specific heat capacity of iron = 460Jkg -1oC -1).
+[s p70 ee563d9179c7] 3.
+[s p70 4e84bf650bbb] A copper calorimeter of mass 150g contains 100g of water at 16oC.
+[s p70 ee68e6287502] 250g of a metal at 100oC are dropped into the water and the temperature of the mixture is 37oC.
+[s p70 0d9be84f9429] What is the specific heat capacity of the metal?
+[s p70 effdb28c1dbb] (Specific heat capacity of copper = 400Jkg -1oC -1).
+
+--- group 38 (p70-70)
+[s p70 653037a208c7] 4.
+[s p70 2e10297e965e] What mass of ice is needed to cool 60g of water from 43oC to 20oC?
+[s p70 49c1841964dd] 5.
+[s p70 5acf8d58154b] Specific Latent Heat of Fusion of Lead is 2.1 x 104J/kg and its melting point is 328oC.
+[s p70 ebefa0ceef9a] How many joules will be needed to melt 7.0kg of lead at 13oC?
+[s p70 f9c850029dd9] (Specific heat capacity of lead = 120Jkg - 1oC -1)
+
+--- group 39 (p70-70)
+[h p70 2c1ccfa2eb78] 7.0 REFERENCES/FURTHER READING
+[s p70 78c141d79b03] Awe, O. and Okunola, O.
+[s p70 f9099f634d7e] O.
+[s p70 c01660788e3f] (1986).
+[s p70 3879fcc461fe] Comprehensive Certificate Physics, Ibadan: University Press, Limited.
+[s p70 a14464f8958d] Ference, M.
+[s p70 e1fd276aedb3] (Jnr.).
+[s p70 4b1729bcfe46] Lemon, H.B. and Stephenson, R.
+[s p70 47a9a2415c1b] J.
+[s p70 01b2543c8a8a] (1970).
+[s p70 c37a26ff8518] Analytical Experimental Physics, Chicago: The University of Chicago Press.
+[s p70 019d4b9f99a8] Feyman, R.
+[s p70 782ee52901be] P., Leighton, R.
+[l p70 29ce4eb7e3f9] B. and Sands, M.
+[s p70 43902ca3e70e] (1971).
+[s p70 ac94ad86c4df] The Feyman Lectures on Physics, California: Addison – Wesley Publishing Company.
+[s p70 2fd3ffcfc0cc] Flowers, B.
+[l p70 eae332a22f2e] H. and Mendoza, E.
+
+--- group 40 (p70-71)
+[s p70 5bd985af5221] (1970).
+[s p70 d0003af57874] Properties of Matter, London: John Wiley and Sons Limited.
+[s p71 7d828eaff2c5] Noaks, M.
+[s p71 d91515ae41b7] A.
+[s p71 7546e87fea81] (1963).
+[s p71 e434dec71898] New Intermediate Physics, Canada: Macmillan and company Limited.
+[s p71 03005e1b0542] Soars, F.
+[s p71 d59b2cdc1ee4] W., Zemansky, M.W. and Young, H.
+[s p71 4b78563c616e] D.
+[s p71 a8e7fb9e7900] (1980).
+[s p71 5182e12a5a1b] College Physics, London: Addison – Wesley Publishing Company.
+[s p71 7d839ca75e27] Tyler, F.(1966).
+[s p71 57a93d57bcb2] Heat and Thermodynamics, London: Edward Arnold Publisher Limited.
+[s p71 4aa370824d6d] Wilkinson, J.
+[s p71 c54987ec095e] (1983).
+[s p71 ce6efc3a2044] Essentials of Physics, Australia: McMillan Education Publisher.
+[s p71 6477a1cab300] Zemansky, M.
+[s p71 0c8ad656b028] W.
+[s p71 9a512b41cdb2] (1968).
+
+--- group 41 (p71-71)
+[s p71 ed64cca55fa8] Heat and Thermodynamics, New York: McGraw Hill.

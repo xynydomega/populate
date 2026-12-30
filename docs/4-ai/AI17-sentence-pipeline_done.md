@@ -36,3 +36,11 @@ ALL 30 SUITES PASSED
 Manual tests for phases 2–5 pending (see above).
 
 **2026-12-26 15:09: user decision — AI17 Stages B-D skipped; next is AI18.** Stage A (phases 1-5) is the complete AI17 feature.
+
+## Fix — componentialise API repair (2026-12-28 15:25, approved 15:07)
+- `groq_interpreter.py` rewritten: public `batch_groups(groups, 5)` splits MiniLM groups into batches of ≤5; `componentialise(groups, items, call_fn, progress_path, root, batch_size, prompt_fn)` — per batch: replay from progress if key matches, skip Groq when every id is already saved in notes (`_done_ids` collects `sentence_ids` + `occurrences[].id` from all notes), else call with real `[id] text` lines (+ id-less `[PREVIOUS SENTENCE]`); only in-batch citations kept, each with `sources` (id/text/page); progress JSONL written only after a successful call (failed call → printed warning, no write, batch retried next run). Broken `_is_componentised`/`_get_unfinished` deleted.
+- `run_unit` rewired: `group_items(items, embed, threshold)` → `componentialise(...)`; summary has `"groups"` (MiniLM groups) and `"batches"` (Groq calls, counted via wrapper).
+- Test: phase 3 on the new API (one call per batch, every id covered, sources match items, bogus id + bad kind dropped, batches ≤5, rerun = no new calls + equal records); memory-check (notes covering all ids → 0 calls; partial note → only uncovered batches called); failure injection (raising batch writes no progress, retried next run); phase 5 asserts `out["batches"]` (`accepted == batches`, `count == batches`, rerun `batches == 0`).
+- Deleted scratch probes `test_groq_impl.py` and `test_run_unit.py` (repo root); `run_tests.py` comment → "phases 1-5".
+- Tests: `test_ai17_sentence_pipeline.py` PASS; full suite **36/36** — the pre-existing AI17 FAIL is cleared.
+- 🧪 Manual test still pending: run `run_unit` on PHY101 Unit 3 with the real Groq key (covers the phases 2–4 manual test); delete stale `data\ai17_progress.jsonl` first for a clean start.

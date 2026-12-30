@@ -1,0 +1,27 @@
+{
+  "name": "Objectives",
+  "definition": "Objectives",
+  "source": "PHY101 p.51",
+  "purpose": "Objectives",
+  "verified": false,
+  "date": "2026-12-29",
+  "attributes": [],
+  "relationships": [],
+  "ai17_components": [
+    {
+      "kind": "purpose",
+      "text": "Objectives",
+      "count": 1,
+      "sentence_ids": [
+        "f0a5fd9f6fbf"
+      ],
+      "first_id": "f0a5fd9f6fbf",
+      "occurrences": [
+        {
+          "id": "f0a5fd9f6fbf",
+          "page": 51
+        }
+      ]
+    }
+  ]
+}

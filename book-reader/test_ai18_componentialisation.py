@@ -6,6 +6,7 @@ import numpy as np
 
 import notes
 import component_placer
+import relationship_store
 
 
 def make_item(id_, text, heading, page=51):
@@ -75,6 +76,35 @@ def main():
         assert ("physics", "heat-capacity", "specific-heat", "molar-specific-heat") in paths, paths
         again = component_placer.place([record], items, root=root, subject="Physics")
         assert again["created"] == 0 and again["updated"] == 0 and again["unchanged"] == 4, f"phase2 rerun: {again}"
+
+        # ---- phase 3: refine, keep subjects apart, leave verified notes, go through AI17's save ----
+        more = make_record([{"kind": "attribute", "text": "kelvin", "sentence_ids": ["c1"]}])
+        more_items = [make_item("c1", "kelvin", "Latent Heat")]
+        path = ["physics", "heat-capacity", "latent-heat"]
+        before = notes.load_note(path, root)["ai17_components"]
+        assert component_placer.place([more], more_items, root=root, subject="Physics")["updated"] == 1
+        after = notes.load_note(path, root)
+        assert len(after["ai17_components"]) == len(before) + 1  # added, not replaced
+        assert component_placer.place([more], more_items, root=root, subject="Physics")["updated"] == 0
+
+        other = component_placer.place([more], more_items, root=root, subject="Chemistry")
+        assert other["created"] == 1 and notes.load_note(["Chemistry", "Latent Heat"], root)
+
+        after["verified"] = True
+        notes.save_note(path, after, root)
+        extra = make_record([{"kind": "attribute", "text": "joule", "sentence_ids": ["c2"]}])
+        extra_items = [make_item("c2", "joule", "Latent Heat")]
+        assert component_placer.place([extra], extra_items, root=root, subject="Physics")["unchanged"] == 1
+        assert notes.load_note(path, root) == after
+
+        try:
+            notes.save_note(["Physics", "Nobody", "Child"], dict(after, name="Child"), root)
+            raise AssertionError("invalid parent accepted")
+        except ValueError:
+            pass
+
+        out = relationship_store.save_components([record], items, root=root, subject="Physics")
+        assert out["saved"] == 0 and out["skipped"] == 0, out
 
         print("AI18 COMPONENTIALISATION TESTS PASSED")
 

@@ -17,6 +17,7 @@
 | Local LLM | L1, L2 (tests passed: `local llm\L1.md`, `L2.md`) | ✅ FEATURE-COMPLETED (2026-12-24) |
 | Qwen Memory | QM1, QM2, QM3, QM3b (2026-12-25: `local llm\QM1.md`, `QM2.md`, `QM3.md`, `QM3b.md`) · QM4.1 built 2026-12-25 20:58 · manual passed 2026-12-25 21:45 (`local llm\QM4.1.md`) · QM4.1b built 2026-12-25 21:25 · manual passed 2026-12-25 21:45 (`local llm\QM4.1b.md`) QM4.2 built 2026-12-25 22:08 (`docs-ai\AI15-raw-recall_done.md`) · QM1-QM3c + AI15 manual passed 2026-12-26 | No |
 | Qwen Chat | C1, C2, C2b (2026-12-25: `local llm\C1.md`, `C2.md`, `C2b.md`) | No |
+| Audio | AU01 kokoro-voices, AU02 offline-audio, AU03 kokoro-saved-audio | No |
 
 ## Contents
 - `book reader\B0.md`
@@ -53,3 +54,4 @@
 - `local llm\QM3b.md`
 - `local llm\QM4.1.md`
 - `local llm\QM4.1b.md`
+- `audio\AU03.md`

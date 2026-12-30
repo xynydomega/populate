@@ -1,0 +1,84 @@
+{
+  "name": "Heat is a form of energy",
+  "definition": "Heat is a form of energy Temperature is the degree of coldness or hotness of a body",
+  "source": "PHY101 p.51",
+  "purpose": "",
+  "verified": false,
+  "date": "2026-12-29",
+  "attributes": [
+    {
+      "name": "body may be solid, liquid or gas",
+      "behaviours": []
+    }
+  ],
+  "relationships": [
+    "Mechanical work transformed into heat"
+  ],
+  "ai17_components": [
+    {
+      "kind": "definition",
+      "text": "Heat is a form of energy",
+      "count": 2,
+      "sentence_ids": [
+        "b2985f236400",
+        "10fd2885a914"
+      ],
+      "first_id": "b2985f236400",
+      "occurrences": [
+        {
+          "id": "b2985f236400",
+          "page": 51
+        },
+        {
+          "id": "10fd2885a914",
+          "page": 52
+        }
+      ]
+    },
+    {
+      "kind": "definition",
+      "text": "Temperature is the degree of coldness or hotness of a body",
+      "count": 1,
+      "sentence_ids": [
+        "b2985f236400"
+      ],
+      "first_id": "b2985f236400",
+      "occurrences": [
+        {
+          "id": "b2985f236400",
+          "page": 51
+        }
+      ]
+    },
+    {
+      "kind": "attribute",
+      "text": "body may be solid, liquid or gas",
+      "count": 1,
+      "sentence_ids": [
+        "b2985f236400"
+      ],
+      "first_id": "b2985f236400",
+      "occurrences": [
+        {
+          "id": "b2985f236400",
+          "page": 51
+        }
+      ]
+    },
+    {
+      "kind": "relationship",
+      "text": "Mechanical work transformed into heat",
+      "count": 1,
+      "sentence_ids": [
+        "10fd2885a914"
+      ],
+      "first_id": "10fd2885a914",
+      "occurrences": [
+        {
+          "id": "10fd2885a914",
+          "page": 52
+        }
+      ]
+    }
+  ]
+}

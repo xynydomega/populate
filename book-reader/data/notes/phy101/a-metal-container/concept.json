@@ -1,0 +1,57 @@
+{
+  "name": "A metal container",
+  "definition": "A metal container",
+  "source": "PHY101 p.53",
+  "purpose": "",
+  "verified": false,
+  "date": "2026-12-29",
+  "attributes": [],
+  "relationships": [],
+  "ai17_components": [
+    {
+      "kind": "subject",
+      "text": "A metal container",
+      "count": 1,
+      "sentence_ids": [
+        "74d1310ba7be"
+      ],
+      "first_id": "74d1310ba7be",
+      "occurrences": [
+        {
+          "id": "74d1310ba7be",
+          "page": 53
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "text": "heat capacity 200 J/°C",
+      "count": 1,
+      "sentence_ids": [
+        "74d1310ba7be"
+      ],
+      "first_id": "74d1310ba7be",
+      "occurrences": [
+        {
+          "id": "74d1310ba7be",
+          "page": 53
+        }
+      ]
+    },
+    {
+      "kind": "aspect",
+      "text": "heated from 15°C to 45°C",
+      "count": 1,
+      "sentence_ids": [
+        "74d1310ba7be"
+      ],
+      "first_id": "74d1310ba7be",
+      "occurrences": [
+        {
+          "id": "74d1310ba7be",
+          "page": 53
+        }
+      ]
+    }
+  ]
+}

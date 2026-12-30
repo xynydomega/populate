@@ -1,0 +1,79 @@
+{
+  "name": "Specific Latent Heat of Vapourization",
+  "definition": "Specific Latent Heat of Vapourization",
+  "source": "PHY101 p.51",
+  "purpose": "Tutor-Marked Assignment",
+  "verified": false,
+  "date": "2026-12-29",
+  "attributes": [
+    {
+      "name": "References/Further Readings",
+      "behaviours": []
+    }
+  ],
+  "relationships": [
+    "Latent Heat and Internal Energy"
+  ],
+  "ai17_components": [
+    {
+      "kind": "concept",
+      "text": "Specific Latent Heat of Vapourization",
+      "count": 1,
+      "sentence_ids": [
+        "38ec50dfba67"
+      ],
+      "first_id": "38ec50dfba67",
+      "occurrences": [
+        {
+          "id": "38ec50dfba67",
+          "page": 51
+        }
+      ]
+    },
+    {
+      "kind": "relationship",
+      "text": "Latent Heat and Internal Energy",
+      "count": 1,
+      "sentence_ids": [
+        "43a3f788d803"
+      ],
+      "first_id": "43a3f788d803",
+      "occurrences": [
+        {
+          "id": "43a3f788d803",
+          "page": 51
+        }
+      ]
+    },
+    {
+      "kind": "purpose",
+      "text": "Tutor-Marked Assignment",
+      "count": 1,
+      "sentence_ids": [
+        "301f8366e04e"
+      ],
+      "first_id": "301f8366e04e",
+      "occurrences": [
+        {
+          "id": "301f8366e04e",
+          "page": 51
+        }
+      ]
+    },
+    {
+      "kind": "attribute",
+      "text": "References/Further Readings",
+      "count": 1,
+      "sentence_ids": [
+        "17730a173c7a"
+      ],
+      "first_id": "17730a173c7a",
+      "occurrences": [
+        {
+          "id": "17730a173c7a",
+          "page": 51
+        }
+      ]
+    }
+  ]
+}

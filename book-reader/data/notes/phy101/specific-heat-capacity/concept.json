@@ -1,0 +1,27 @@
+{
+  "name": "Specific Heat Capacity",
+  "definition": "Specific Heat Capacity",
+  "source": "PHY101 p.51",
+  "purpose": "",
+  "verified": false,
+  "date": "2026-12-29",
+  "attributes": [],
+  "relationships": [],
+  "ai17_components": [
+    {
+      "kind": "concept",
+      "text": "Specific Heat Capacity",
+      "count": 1,
+      "sentence_ids": [
+        "c252ae922924"
+      ],
+      "first_id": "c252ae922924",
+      "occurrences": [
+        {
+          "id": "c252ae922924",
+          "page": 51
+        }
+      ]
+    }
+  ]
+}

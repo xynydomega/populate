@@ -1,0 +1,44 @@
+{
+  "name": "heat capacity, specific heat capacity, specific latent heat of fusion and vapourization",
+  "definition": "heat capacity, specific heat capacity, specific latent heat of fusion and vapourization",
+  "source": "PHY101 p.51",
+  "purpose": "",
+  "verified": false,
+  "date": "2026-12-29",
+  "attributes": [],
+  "relationships": [
+    "temperature measurement related to measurement of heat energy"
+  ],
+  "ai17_components": [
+    {
+      "kind": "concept",
+      "text": "heat capacity, specific heat capacity, specific latent heat of fusion and vapourization",
+      "count": 1,
+      "sentence_ids": [
+        "fae664172d86"
+      ],
+      "first_id": "fae664172d86",
+      "occurrences": [
+        {
+          "id": "fae664172d86",
+          "page": 51
+        }
+      ]
+    },
+    {
+      "kind": "relationship",
+      "text": "temperature measurement related to measurement of heat energy",
+      "count": 1,
+      "sentence_ids": [
+        "720e6af100fe"
+      ],
+      "first_id": "720e6af100fe",
+      "occurrences": [
+        {
+          "id": "720e6af100fe",
+          "page": 51
+        }
+      ]
+    }
+  ]
+}

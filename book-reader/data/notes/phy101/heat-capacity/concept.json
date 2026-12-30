@@ -1,0 +1,160 @@
+{
+  "name": "Heat Capacity",
+  "definition": "t1 = initial temperature, t2 = final temperature when Q joules of heat is supplied Heat capacity (H) is the amount of heat required to change a body’s temperature by 1 °C (or 1 K)",
+  "source": "PHY101 p.51",
+  "purpose": "",
+  "verified": false,
+  "date": "2026-12-29",
+  "attributes": [
+    {
+      "name": "Heat capacity is usually represented by the symbol H",
+      "behaviours": []
+    }
+  ],
+  "relationships": [
+    "Heat energy transfer from a hot source to a colder body causes the colder body’s temperature to rise",
+    "The heat source is at a higher temperature while the body being heated is at a lower temperature"
+  ],
+  "ai17_components": [
+    {
+      "kind": "concept",
+      "text": "Heat Capacity",
+      "count": 2,
+      "sentence_ids": [
+        "b7e08ccaaebd",
+        "79d67623278e"
+      ],
+      "first_id": "b7e08ccaaebd",
+      "occurrences": [
+        {
+          "id": "b7e08ccaaebd",
+          "page": 51
+        },
+        {
+          "id": "79d67623278e",
+          "page": 52
+        }
+      ]
+    },
+    {
+      "kind": "behaviour",
+      "text": "Heat energy transfer from a hot source to a colder body causes the colder body’s temperature to rise",
+      "count": 1,
+      "sentence_ids": [
+        "3ce5e3fdadff",
+        "ece8080bf7d4"
+      ],
+      "first_id": "3ce5e3fdadff",
+      "occurrences": [
+        {
+          "id": "3ce5e3fdadff",
+          "page": 52
+        },
+        {
+          "id": "ece8080bf7d4",
+          "page": 52
+        }
+      ]
+    },
+    {
+      "kind": "relationship",
+      "text": "The heat source is at a higher temperature while the body being heated is at a lower temperature",
+      "count": 1,
+      "sentence_ids": [
+        "2ad59104f7b1"
+      ],
+      "first_id": "2ad59104f7b1",
+      "occurrences": [
+        {
+          "id": "2ad59104f7b1",
+          "page": 52
+        }
+      ]
+    },
+    {
+      "kind": "definition",
+      "text": "t1 = initial temperature, t2 = final temperature when Q joules of heat is supplied",
+      "count": 1,
+      "sentence_ids": [
+        "76a3f8aacb30"
+      ],
+      "first_id": "76a3f8aacb30",
+      "occurrences": [
+        {
+          "id": "76a3f8aacb30",
+          "page": 53
+        }
+      ]
+    },
+    {
+      "kind": "definition",
+      "text": "Heat capacity (H) is the amount of heat required to change a body’s temperature by 1 °C (or 1 K)",
+      "count": 1,
+      "sentence_ids": [
+        "81084da1b34f",
+        "9edee09f17e8"
+      ],
+      "first_id": "81084da1b34f",
+      "occurrences": [
+        {
+          "id": "81084da1b34f",
+          "page": 53
+        },
+        {
+          "id": "9edee09f17e8",
+          "page": 53
+        }
+      ]
+    },
+    {
+      "kind": "attribute",
+      "text": "Heat capacity is usually represented by the symbol H",
+      "count": 1,
+      "sentence_ids": [
+        "1df23b0fe56f"
+      ],
+      "first_id": "1df23b0fe56f",
+      "occurrences": [
+        {
+          "id": "1df23b0fe56f",
+          "page": 53
+        }
+      ]
+    },
+    {
+      "kind": "fact",
+      "text": "The unit of heat capacity is joules per degree Celsius or joules per Kelvin (J °C⁻¹ or J K⁻¹)",
+      "count": 1,
+      "sentence_ids": [
+        "4733b0198a06"
+      ],
+      "first_id": "4733b0198a06",
+      "occurrences": [
+        {
+          "id": "4733b0198a06",
+          "page": 53
+        }
+      ]
+    },
+    {
+      "kind": "fact",
+      "text": "Values of heat capacity differ between different bodies",
+      "count": 1,
+      "sentence_ids": [
+        "819ad3d45a40",
+        "254135d4f825"
+      ],
+      "first_id": "819ad3d45a40",
+      "occurrences": [
+        {
+          "id": "819ad3d45a40",
+          "page": 53
+        },
+        {
+          "id": "254135d4f825",
+          "page": 53
+        }
+      ]
+    }
+  ]
+}

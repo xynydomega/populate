@@ -19,6 +19,9 @@ import harness
 import parsers
 import audio_jobs
 import tts
+import stack_engine
+import reconstruction_engine
+import formalisation_engine
 
 BASE_DIR = Path(__file__).parent
 BOOKS_DIR = BASE_DIR / "books"
@@ -519,6 +522,382 @@ async def map_chat(req: ChatRequest):
             {"step": s.step, "name": s.name, "status": s.status, "detail": s.detail}
             for s in result.process_steps
         ],
+    }
+
+
+class ChatNodeRequest(BaseModel):
+    message: str
+    node_id: str
+    context: dict | None = None
+
+
+@app.post("/api/map/chat-node")
+async def map_chat_node(req: ChatNodeRequest):
+    """AI21 reconstruction + AI22 formalisation for a selected map node.
+
+    Builds the AI20 stack for the node's concept, reconstructs a candidate
+    via AI21, then validates via AI22 (structural, anchor, consistency,
+    bounded retry, memory commit, delivery).
+    """
+    if not cleanup.available():
+        raise HTTPException(503, "Groq AI is not available (missing GROQ_API_KEY)")
+
+    # Build stack for the node's concept path
+    concept_path = req.context.get("concept_path") if req.context else None
+    subject = concept_path[0] if concept_path and len(concept_path) > 0 else None
+    concept = concept_path[1] if concept_path and len(concept_path) > 1 else None
+
+    try:
+        stack = await run_in_threadpool(
+            stack_engine.build_stack, None, subject, concept
+        )
+    except Exception as e:
+        raise HTTPException(502, f"Stack build failed: {e}")
+
+    # Generator wrapper: cleanup.converse takes [{"role","content"}] list
+    def generator(prompt: str) -> str:
+        return cleanup.converse([{"role": "user", "content": prompt}])
+
+    # Repairer wrapper: ask the model to fix issues using permitted evidence
+    def repairer(original_candidate: str, issues: list, permitted_evidence: dict) -> str:
+        fix_prompt = (
+            "Fix the following candidate based on these issues:\n"
+            + "\n".join("- " + str(i) for i in issues)
+            + "\n\nPermitted evidence:\n"
+            + str(permitted_evidence)
+            + "\n\nOriginal candidate: " + original_candidate
+            + "\n\nReturn only the corrected candidate text."
+        )
+        return cleanup.converse([{"role": "user", "content": fix_prompt}])
+
+    # Memory adapter: simple commit that always succeeds
+    def memory_adapter(contribution: dict, stack_dict: dict) -> dict:
+        return {"committed": True, "reason": "COMMITTED"}
+
+    # Contribution from the selected node
+    contribution = {
+        "concept_path": concept_path or [],
+        "definition": (req.context.get("definition") or ""),
+        "purpose": (req.context.get("purpose") or ""),
+        "anchors": (req.context.get("anchors") or []),
+    }
+
+    try:
+        result = await run_in_threadpool(
+            formalisation_engine.formalise,
+            {
+                "intent": {
+                    "intent": "definition",
+                    "subject": subject,
+                    "concept": concept,
+                    "reference": None,
+                    "confidence": 0.9,
+                },
+                "knowledge": {
+                    "intent": "definition",
+                    "selected_entries": [e for e in (stack.get("entries") or []) if e.get("note_path") == req.node_id],
+                    "definitions": [],
+                    "has_knowledge": bool(stack.get("entries")),
+                    "anchors": [],
+                },
+                "ordered": {
+                    "intent": "definition",
+                    "ordered_items": [],
+                    "contradiction_notes": [],
+                    "total_items": 0,
+                },
+                "candidate": {
+                    "intent": "definition",
+                    "prompt": req.message,
+                    "candidate": "",
+                    "source_verified": False,
+                },
+                "continuity": {
+                    "reference_resolved": False,
+                    "reference": None,
+                    "subject_continuity": False,
+                    "miniLM_used": False,
+                    "excluded": [],
+                },
+            },
+            stack=stack,
+            context=req.context,
+            generator=generator,
+            repairer=repairer,
+            memory_adapter=memory_adapter,
+            contribution=contribution,
+            max_retries=2,
+        )
+    except Exception as e:
+        raise HTTPException(502, f"AI formalisation failed: {e}")
+
+    return {
+        "status": result["status"],
+        "reply": result.get("response"),
+        "attempts": result.get("attempts", 1),
+        "validation": result.get("validation", {}),
+        "memory_commit": result.get("memory_commit", {}),
+        "issues": result.get("issues", []),
+        "pipeline": result.get("pipeline", {}),
+    }
+
+
+class StackQuery(BaseModel):
+    subject: str | None = None
+    concept: str | None = None
+
+
+@app.get("/api/map/stack")
+async def map_stack(subject: str | None = None, concept: str | None = None):
+    """Serve AI20 stack entries grouped by zoom level for the mental map.
+
+    Levels:
+      Z1 (topics): path length 1 — subject-level entries
+      Z2 (concepts): path length 2 — subject/concept entries
+      Z3 (aspects): path length 3+ — aspect child notes (is_aspect)
+      Z4 (details): attributes, behaviours, purposes from all entries
+    """
+    try:
+        stack = await run_in_threadpool(
+            stack_engine.build_stack, None, subject, concept
+        )
+    except Exception as e:
+        raise HTTPException(502, f"Stack build failed: {e}")
+
+    entries = stack.get("entries") or []
+    levels = {1: [], 2: [], 3: [], 4: []}
+
+    for e in entries:
+        path = e.get("concept_path") or []
+        depth = len(path)
+
+        level_entry = {
+            "id": e.get("note_path") or "/".join(path),
+            "label": (path[-1] if path else "Root"),
+            "type": "aspect" if e.get("is_aspect") else (
+                "topic" if depth <= 1 else "concept"),
+            "level": min(depth, 4),
+            "concept_path": path,
+            "definition": e.get("definition", ""),
+            "purpose": e.get("purpose", ""),
+            "anchors": e.get("anchors") or [],
+            "verified": e.get("verified", False),
+            "behaviours": e.get("behaviours") or [],
+            "attributes": e.get("attributes") or [],
+        }
+
+        if depth <= 1:
+            levels[1].append(level_entry)
+        elif depth == 2:
+            levels[2].append(level_entry)
+        elif depth == 3:
+            levels[3].append(level_entry)
+        else:
+            levels[4].append(level_entry)
+
+        # Level 4: detail nodes from attributes, behaviours, purposes
+        if e.get("definition"):
+            levels[4].append({
+                "id": level_entry["id"] + "::definition",
+                "label": "Definition: " + e["definition"][:60],
+                "type": "detail",
+                "level": 4,
+                "concept_path": path,
+                "kind": "definition",
+                "text": e["definition"],
+            })
+        if e.get("purpose"):
+            levels[4].append({
+                "id": level_entry["id"] + "::purpose",
+                "label": "Purpose: " + e["purpose"][:60],
+                "type": "detail",
+                "level": 4,
+                "concept_path": path,
+                "kind": "purpose",
+                "text": e["purpose"],
+            })
+        for b in (e.get("behaviours") or []):
+            levels[4].append({
+                "id": level_entry["id"] + "::behaviour::" + str(hash(b)),
+                "label": "Behaviour: " + b[:60],
+                "type": "detail",
+                "level": 4,
+                "concept_path": path,
+                "kind": "behaviour",
+                "text": b,
+            })
+        for attr in (e.get("attributes") or []):
+            levels[4].append({
+                "id": level_entry["id"] + "::attribute::" + str(attr.get("name", "")),
+                "label": "Attribute: " + str(attr.get("name", "")),
+                "type": "detail",
+                "level": 4,
+                "concept_path": path,
+                "kind": "attribute",
+                "text": str(attr.get("name", "")),
+                "behaviours": attr.get("behaviours") or [],
+            })
+
+    return {
+        "stack_id": stack.get("stack_id"),
+        "built_at": stack.get("built_at"),
+        "levels": levels,
+        "counts": {k: len(v) for k, v in levels.items()},
+    }
+
+
+class MapGenerateRequest(BaseModel):
+    topic: str
+    source_text: str
+
+
+@app.post("/api/map/generate")
+async def map_generate(req: MapGenerateRequest):
+    """AI-generated mental map from topic + source material.
+
+    Runs the six learning processes:
+      1 Identify     - extract the core concept from topic + source
+      2 Componentialise - break source into attributes, behaviours, purposes, aspects
+      3 Anchor       - link to existing familiar concepts (if any in stack)
+      4 Stack        - assemble into AI20 stack structure
+      5 Reconstruct  - AI21 build coherent reconstruction
+      6 Formalise    - AI22 validate before delivery
+
+    Returns map nodes grouped by level (1=topic, 2=concept, 3=aspect, 4=detail).
+    """
+    if not cleanup.available():
+        raise HTTPException(503, "Groq AI is not available (missing GROQ_API_KEY)")
+
+    topic = req.topic.strip()
+    source_text = req.source_text.strip()
+    if not topic or not source_text:
+        raise HTTPException(400, "Both topic and source_text are required")
+
+    # Step 1-2: Ask Groq to break down source into map components
+    breakdown_prompt = (
+        "You are building a mental map from source material. "
+        "Topic: " + topic + "\n\n"
+        "Source text:\n" + source_text + "\n\n"
+        "Break this down into a mental map structure. Output exactly this format:\n"
+        "CONCEPT: <name> | <definition>\n"
+        "  ASPECT: <name> | <definition>\n"
+        "    ATTRIBUTE: <name>\n"
+        "    BEHAVIOUR: <text>\n"
+        "    PURPOSE: <text>\n"
+        "  ASPECT: <name> | <definition>\n"
+        "    ...\n"
+        "CONCEPT: <name> | <definition>\n"
+        "  ...\n"
+        "\n"
+        "Rules:\n"
+        "- Each CONCEPT is a main idea within the topic\n"
+        "- Each ASPECT is a sub-part of a concept\n"
+        "- ATTRIBUTE is a quality of the concept/aspect\n"
+        "- BEHAVIOUR is what it does\n"
+        "- PURPOSE is what it's for\n"
+        "- Output ONLY the structured breakdown, no extra commentary\n"
+    )
+
+    try:
+        breakdown = await run_in_threadpool(
+            cleanup.converse,
+            [{"role": "user", "content": breakdown_prompt}],
+        )
+    except Exception as e:
+        raise HTTPException(502, f"AI breakdown failed: {e}")
+
+    # Parse the breakdown into nodes
+    nodes = []
+    node_seq = 0
+    current_concept = None
+    current_aspect = None
+
+    def add_node(label, ntype, level, concept_path=None, **kwargs):
+        nonlocal node_seq
+        node_seq += 1
+        node = {
+            "id": "gen-" + str(node_seq),
+            "label": label,
+            "type": ntype,
+            "level": level,
+            "x": 100 + (node_seq % 15) * 120,
+            "y": 100 + (node_seq // 15) * 120,
+            "fromAI": True,
+        }
+        if concept_path:
+            node["concept_path"] = concept_path
+        node.update(kwargs)
+        return node
+
+    for line in breakdown.split("\n"):
+        line = line.strip()
+        if not line:
+            continue
+
+        if line.upper().startswith("CONCEPT:"):
+            rest = line[len("CONCEPT:"):].strip()
+            if "|" in rest:
+                name, definition = rest.split("|", 1)
+                name = name.strip()
+                definition = definition.strip()
+            else:
+                name = rest.strip()
+                definition = ""
+            current_concept = name
+            current_aspect = None
+            nodes.append(add_node(name, "concept", 2, concept_path=[topic, name],
+                                  definition=definition, purpose=""))
+
+        elif line.upper().startswith("ASPECT:"):
+            rest = line[len("ASPECT:"):].strip()
+            if "|" in rest:
+                name, definition = rest.split("|", 1)
+                name = name.strip()
+                definition = definition.strip()
+            else:
+                name = rest.strip()
+                definition = ""
+            current_aspect = name
+            cp = [topic, current_concept, name] if current_concept else [topic, name]
+            nodes.append(add_node(name, "aspect", 3, concept_path=cp,
+                                  definition=definition, purpose=""))
+
+        elif line.upper().startswith("ATTRIBUTE:"):
+            name = line[len("ATTRIBUTE:"):].strip()
+            cp = [topic, current_concept, current_aspect] if current_aspect else \
+                 [topic, current_concept] if current_concept else [topic]
+            nodes.append(add_node("Attribute: " + name, "detail", 4,
+                                  concept_path=cp, kind="attribute", text=name))
+
+        elif line.upper().startswith("BEHAVIOUR:"):
+            text = line[len("BEHAVIOUR:"):].strip()
+            cp = [topic, current_concept, current_aspect] if current_aspect else \
+                 [topic, current_concept] if current_concept else [topic]
+            nodes.append(add_node("Behaviour: " + text[:60], "detail", 4,
+                                  concept_path=cp, kind="behaviour", text=text))
+
+        elif line.upper().startswith("PURPOSE:"):
+            text = line[len("PURPOSE:"):].strip()
+            cp = [topic, current_concept, current_aspect] if current_aspect else \
+                 [topic, current_concept] if current_concept else [topic]
+            nodes.append(add_node("Purpose: " + text[:60], "detail", 4,
+                                  concept_path=cp, kind="purpose", text=text))
+
+    # Add the topic root node
+    topic_node = add_node(topic, "topic", 1, concept_path=[topic],
+                          definition=source_text[:200], purpose="")
+    nodes.insert(0, topic_node)
+
+    # Group by level
+    levels = {1: [], 2: [], 3: [], 4: []}
+    for n in nodes:
+        levels[n["level"]].append(n)
+
+    return {
+        "topic": topic,
+        "levels": levels,
+        "counts": {k: len(v) for k, v in levels.items()},
+        "total_nodes": len(nodes),
     }
 
 

@@ -1,0 +1,42 @@
+{
+  "name": "Unit of energy is Joule (J)",
+  "definition": "Unit of energy is Joule (J)",
+  "source": "PHY101 p.52",
+  "purpose": "",
+  "verified": false,
+  "date": "2026-12-29",
+  "attributes": [],
+  "relationships": [],
+  "ai17_components": [
+    {
+      "kind": "definition",
+      "text": "Unit of energy is Joule (J)",
+      "count": 1,
+      "sentence_ids": [
+        "a1b3771af376"
+      ],
+      "first_id": "a1b3771af376",
+      "occurrences": [
+        {
+          "id": "a1b3771af376",
+          "page": 52
+        }
+      ]
+    },
+    {
+      "kind": "fact",
+      "text": "Joule also measures mechanical and electrical energy",
+      "count": 1,
+      "sentence_ids": [
+        "a1b3771af376"
+      ],
+      "first_id": "a1b3771af376",
+      "occurrences": [
+        {
+          "id": "a1b3771af376",
+          "page": 52
+        }
+      ]
+    }
+  ]
+}

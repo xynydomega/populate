@@ -1,0 +1,27 @@
+{
+  "name": "One watt is one joule per second",
+  "definition": "One watt is one joule per second",
+  "source": "PHY101 p.52",
+  "purpose": "",
+  "verified": false,
+  "date": "2026-12-29",
+  "attributes": [],
+  "relationships": [],
+  "ai17_components": [
+    {
+      "kind": "definition",
+      "text": "One watt is one joule per second",
+      "count": 1,
+      "sentence_ids": [
+        "2335d618dac0"
+      ],
+      "first_id": "2335d618dac0",
+      "occurrences": [
+        {
+          "id": "2335d618dac0",
+          "page": 52
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "Heat",
+  "definition": "Heat",
+  "source": "PHY101 p.52",
+  "purpose": "",
+  "verified": false,
+  "date": "2026-12-29",
+  "attributes": [],
+  "relationships": [],
+  "ai17_components": [
+    {
+      "kind": "subject",
+      "text": "Heat",
+      "count": 1,
+      "sentence_ids": [
+        "1d7acabec045"
+      ],
+      "first_id": "1d7acabec045",
+      "occurrences": [
+        {
+          "id": "1d7acabec045",
+          "page": 52
+        }
+      ]
+    }
+  ]
+}

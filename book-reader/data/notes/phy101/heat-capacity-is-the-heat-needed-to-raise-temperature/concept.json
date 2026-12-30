@@ -1,0 +1,123 @@
+{
+  "name": "Heat capacity is the heat needed to raise temperature.",
+  "definition": "Heat capacity is the heat needed to raise temperature. Temperature measures kinetic energy of molecules.",
+  "source": "PHY101 p.0",
+  "purpose": "",
+  "verified": false,
+  "date": "2026-12-29",
+  "attributes": [
+    {
+      "name": "heat needed to raise temperature",
+      "behaviours": []
+    },
+    {
+      "name": "kinetic energy of molecules",
+      "behaviours": []
+    }
+  ],
+  "relationships": [
+    "Temperature measures kinetic energy of molecules"
+  ],
+  "ai17_components": [
+    {
+      "kind": "definition",
+      "text": "Heat capacity is the heat needed to raise temperature.",
+      "count": 1,
+      "sentence_ids": [
+        "058fa43ebfe4",
+        "efa9540aeb43"
+      ],
+      "first_id": "058fa43ebfe4",
+      "occurrences": [
+        {
+          "id": "058fa43ebfe4",
+          "page": 0
+        },
+        {
+          "id": "efa9540aeb43",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "kind": "definition",
+      "text": "Temperature measures kinetic energy of molecules.",
+      "count": 1,
+      "sentence_ids": [
+        "058fa43ebfe4",
+        "efa9540aeb43"
+      ],
+      "first_id": "058fa43ebfe4",
+      "occurrences": [
+        {
+          "id": "058fa43ebfe4",
+          "page": 0
+        },
+        {
+          "id": "efa9540aeb43",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "kind": "attribute",
+      "text": "heat needed to raise temperature",
+      "count": 1,
+      "sentence_ids": [
+        "058fa43ebfe4",
+        "efa9540aeb43"
+      ],
+      "first_id": "058fa43ebfe4",
+      "occurrences": [
+        {
+          "id": "058fa43ebfe4",
+          "page": 0
+        },
+        {
+          "id": "efa9540aeb43",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "kind": "attribute",
+      "text": "kinetic energy of molecules",
+      "count": 1,
+      "sentence_ids": [
+        "058fa43ebfe4",
+        "efa9540aeb43"
+      ],
+      "first_id": "058fa43ebfe4",
+      "occurrences": [
+        {
+          "id": "058fa43ebfe4",
+          "page": 0
+        },
+        {
+          "id": "efa9540aeb43",
+          "page": 0
+        }
+      ]
+    },
+    {
+      "kind": "relationship",
+      "text": "Temperature measures kinetic energy of molecules",
+      "count": 1,
+      "sentence_ids": [
+        "058fa43ebfe4",
+        "efa9540aeb43"
+      ],
+      "first_id": "058fa43ebfe4",
+      "occurrences": [
+        {
+          "id": "058fa43ebfe4",
+          "page": 0
+        },
+        {
+          "id": "efa9540aeb43",
+          "page": 0
+        }
+      ]
+    }
+  ]
+}

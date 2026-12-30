@@ -1,0 +1,96 @@
+{
+  "name": "Calorimetry is the study of heat measurement",
+  "definition": "nature of substance plays an important role in thermal phenomena",
+  "source": "PHY101 p.51",
+  "purpose": "introduce measurement of heat",
+  "verified": false,
+  "date": "2026-12-29",
+  "attributes": [
+    {
+      "name": "nature of substance plays an important role in thermal phenomena",
+      "behaviours": []
+    },
+    {
+      "name": "heat capacity depends on masses and metal used",
+      "behaviours": []
+    }
+  ],
+  "relationships": [],
+  "ai17_components": [
+    {
+      "kind": "attribute",
+      "text": "nature of substance plays an important role in thermal phenomena",
+      "count": 1,
+      "sentence_ids": [
+        "a08f9e333da8",
+        "22c59c3e61e6"
+      ],
+      "first_id": "a08f9e333da8",
+      "occurrences": [
+        {
+          "id": "a08f9e333da8",
+          "page": 51
+        },
+        {
+          "id": "22c59c3e61e6",
+          "page": 51
+        }
+      ]
+    },
+    {
+      "kind": "fact",
+      "text": "iron tank and aluminum kettle have different heat capacity",
+      "count": 1,
+      "sentence_ids": [
+        "c3e1256db6ef",
+        "3de477b4695d"
+      ],
+      "first_id": "c3e1256db6ef",
+      "occurrences": [
+        {
+          "id": "c3e1256db6ef",
+          "page": 51
+        },
+        {
+          "id": "3de477b4695d",
+          "page": 51
+        }
+      ]
+    },
+    {
+      "kind": "attribute",
+      "text": "heat capacity depends on masses and metal used",
+      "count": 1,
+      "sentence_ids": [
+        "a012d51a1ff8",
+        "bd1ceaf94b7f"
+      ],
+      "first_id": "a012d51a1ff8",
+      "occurrences": [
+        {
+          "id": "a012d51a1ff8",
+          "page": 51
+        },
+        {
+          "id": "bd1ceaf94b7f",
+          "page": 51
+        }
+      ]
+    },
+    {
+      "kind": "purpose",
+      "text": "introduce measurement of heat",
+      "count": 1,
+      "sentence_ids": [
+        "6aa41db39c0a"
+      ],
+      "first_id": "6aa41db39c0a",
+      "occurrences": [
+        {
+          "id": "6aa41db39c0a",
+          "page": 51
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "Heat from fuel transformed to mechanical energy",
+  "definition": "Heat from fuel transformed to mechanical energy",
+  "source": "PHY101 p.52",
+  "purpose": "",
+  "verified": false,
+  "date": "2026-12-29",
+  "attributes": [],
+  "relationships": [
+    "Heat from fuel transformed to mechanical energy"
+  ],
+  "ai17_components": [
+    {
+      "kind": "relationship",
+      "text": "Heat from fuel transformed to mechanical energy",
+      "count": 1,
+      "sentence_ids": [
+        "b912c0a72f11"
+      ],
+      "first_id": "b912c0a72f11",
+      "occurrences": [
+        {
+          "id": "b912c0a72f11",
+          "page": 52
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "Sources of heat energy are the sun, fuels such as coal, gas, oil and electricity",
+  "definition": "Sources of heat energy are the sun, fuels such as coal, gas, oil and electricity",
+  "source": "PHY101 p.52",
+  "purpose": "",
+  "verified": false,
+  "date": "2026-12-29",
+  "attributes": [],
+  "relationships": [],
+  "ai17_components": [
+    {
+      "kind": "fact",
+      "text": "Sources of heat energy are the sun, fuels such as coal, gas, oil and electricity",
+      "count": 1,
+      "sentence_ids": [
+        "6b68ef7ea321"
+      ],
+      "first_id": "6b68ef7ea321",
+      "occurrences": [
+        {
+          "id": "6b68ef7ea321",
+          "page": 52
+        }
+      ]
+    }
+  ]
+}

@@ -66,6 +66,36 @@ class AudioJobs:
         base = self.dir / book_id / voice / f"{chapter}-{part}-{digest}"
         return base.with_suffix(".mp3"), base.with_suffix(".json")
 
+    def list_saved_audio(self, book_id):
+        """List every saved MP3 part for a book, with a play URL per row."""
+        book_dir = self.dir / book_id
+        result = []
+        if not book_dir.exists():
+            return result
+        for voice_dir in sorted(book_dir.iterdir()):
+            if not voice_dir.is_dir():
+                continue
+            voice = voice_dir.name
+            for mp3 in sorted(voice_dir.glob("*.mp3")):
+                stem = mp3.stem
+                parts = stem.split("-", 2)
+                if len(parts) < 3:
+                    continue
+                try:
+                    chapter = int(parts[0])
+                    part = int(parts[1])
+                except ValueError:
+                    continue
+                result.append({
+                    "chapter": chapter,
+                    "part": part,
+                    "voice": voice,
+                    "size_bytes": mp3.stat().st_size,
+                    "url": f"/api/books/{book_id}/chapters/{chapter}/parts/{part}/audio.mp3?voice={voice}",
+                })
+        result.sort(key=lambda r: (r["chapter"], r["part"], r["voice"]))
+        return result
+
     def _save_queue(self):  # call while holding self.cv
         jobs = ([self.current] if self.current else []) + self.queue
         self.dir.mkdir(parents=True, exist_ok=True)
@@ -195,5 +225,9 @@ def register(app, load_book, audio_dir: Path = AUDIO_DIR):
         if not mp3.exists():
             raise HTTPException(404, "Audio not generated yet")
         return FileResponse(mp3, media_type="audio/mpeg")
+
+    @app.get("/api/books/{book_id}/audio/saved")
+    def audio_saved(book_id: str):
+        return {"saved": jobs.list_saved_audio(book_id)}
 
     return jobs

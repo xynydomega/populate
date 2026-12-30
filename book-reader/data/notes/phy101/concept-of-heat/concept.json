@@ -1,0 +1,109 @@
+{
+  "name": "Concept of Heat",
+  "definition": "heat (thermal) capacity of a substance specific heat capacity of a substance specific latent heat of fusion specific latent heat of vapourization",
+  "source": "PHY101 p.51",
+  "purpose": "",
+  "verified": false,
+  "date": "2026-12-29",
+  "attributes": [],
+  "relationships": [
+    "solve problems involving the concepts mentioned above"
+  ],
+  "ai17_components": [
+    {
+      "kind": "concept",
+      "text": "Concept of Heat",
+      "count": 2,
+      "sentence_ids": [
+        "6c35086568b5",
+        "55d05b4d6542"
+      ],
+      "first_id": "6c35086568b5",
+      "occurrences": [
+        {
+          "id": "6c35086568b5",
+          "page": 51
+        },
+        {
+          "id": "55d05b4d6542",
+          "page": 52
+        }
+      ]
+    },
+    {
+      "kind": "definition",
+      "text": "heat (thermal) capacity of a substance",
+      "count": 1,
+      "sentence_ids": [
+        "55d05b4d6542"
+      ],
+      "first_id": "55d05b4d6542",
+      "occurrences": [
+        {
+          "id": "55d05b4d6542",
+          "page": 52
+        }
+      ]
+    },
+    {
+      "kind": "definition",
+      "text": "specific heat capacity of a substance",
+      "count": 1,
+      "sentence_ids": [
+        "55d05b4d6542"
+      ],
+      "first_id": "55d05b4d6542",
+      "occurrences": [
+        {
+          "id": "55d05b4d6542",
+          "page": 52
+        }
+      ]
+    },
+    {
+      "kind": "definition",
+      "text": "specific latent heat of fusion",
+      "count": 1,
+      "sentence_ids": [
+        "55d05b4d6542"
+      ],
+      "first_id": "55d05b4d6542",
+      "occurrences": [
+        {
+          "id": "55d05b4d6542",
+          "page": 52
+        }
+      ]
+    },
+    {
+      "kind": "definition",
+      "text": "specific latent heat of vapourization",
+      "count": 1,
+      "sentence_ids": [
+        "55d05b4d6542"
+      ],
+      "first_id": "55d05b4d6542",
+      "occurrences": [
+        {
+          "id": "55d05b4d6542",
+          "page": 52
+        }
+      ]
+    },
+    {
+      "kind": "behaviour",
+      "text": "solve problems involving the concepts mentioned above",
+      "count": 1,
+      "sentence_ids": [
+        "55d05b4d6542"
+      ],
+      "first_id": "55d05b4d6542",
+      "occurrences": [
+        {
+          "id": "55d05b4d6542",
+          "page": 52
+        }
+      ]
+    }
+  ]
+}

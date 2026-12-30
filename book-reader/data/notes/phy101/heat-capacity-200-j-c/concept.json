@@ -1,0 +1,59 @@
+{
+  "name": "heat capacity 200 J/°C",
+  "definition": "total quantity of heat required",
+  "source": "PHY101 p.53",
+  "purpose": "total quantity of heat required",
+  "verified": false,
+  "date": "2026-12-29",
+  "attributes": [],
+  "relationships": [
+    "H = Q Δθ"
+  ],
+  "ai17_components": [
+    {
+      "kind": "purpose",
+      "text": "total quantity of heat required",
+      "count": 1,
+      "sentence_ids": [
+        "3305ca9c9e1e"
+      ],
+      "first_id": "3305ca9c9e1e",
+      "occurrences": [
+        {
+          "id": "3305ca9c9e1e",
+          "page": 53
+        }
+      ]
+    },
+    {
+      "kind": "relationship",
+      "text": "H = Q Δθ",
+      "count": 1,
+      "sentence_ids": [
+        "d7dc87bd0ad4"
+      ],
+      "first_id": "d7dc87bd0ad4",
+      "occurrences": [
+        {
+          "id": "d7dc87bd0ad4",
+          "page": 53
+        }
+      ]
+    },
+    {
+      "kind": "fact",
+      "text": "Q = 6000 J",
+      "count": 1,
+      "sentence_ids": [
+        "a485385143a6"
+      ],
+      "first_id": "a485385143a6",
+      "occurrences": [
+        {
+          "id": "a485385143a6",
+          "page": 54
+        }
+      ]
+    }
+  ]
+}

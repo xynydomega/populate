@@ -1,0 +1,27 @@
+{
+  "name": "Heat energy delivered per second by a gas burner is its power",
+  "definition": "Heat energy delivered per second by a gas burner is its power",
+  "source": "PHY101 p.52",
+  "purpose": "",
+  "verified": false,
+  "date": "2026-12-29",
+  "attributes": [],
+  "relationships": [],
+  "ai17_components": [
+    {
+      "kind": "fact",
+      "text": "Heat energy delivered per second by a gas burner is its power",
+      "count": 1,
+      "sentence_ids": [
+        "d7c5e6a8ed39"
+      ],
+      "first_id": "d7c5e6a8ed39",
+      "occurrences": [
+        {
+          "id": "d7c5e6a8ed39",
+          "page": 52
+        }
+      ]
+    }
+  ]
+}

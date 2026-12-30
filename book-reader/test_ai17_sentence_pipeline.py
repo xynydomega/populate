@@ -58,21 +58,72 @@ def main():
         return {"reply": "```json\n" + json.dumps(payload) + "\n```"}
 
     by_id = {i["id"]: i for i in items}
+    batches3 = groq_interpreter.batch_groups(groups3, 5)
+    assert batches3 and all(len(b) <= 5 for b in batches3), batches3  # groups split to <=5
     with tempfile.TemporaryDirectory() as tmp:
         progress = Path(tmp) / "progress.jsonl"
-        records = groq_interpreter.componentialise(groups3, fake_groq, progress)
-        assert len(calls) == len(groups3)  # every group reached Groq
-        assert len(records) == len(groups3)
+        records = groq_interpreter.componentialise(groups3, items, fake_groq, progress)
+        assert len(calls) == len(batches3)  # one Groq call per batch
+        assert len(records) == len(batches3)
+        covered = set()
         for rec in records:
+            assert rec["sentence_ids"] and set(rec["sentence_ids"]) <= {i["id"] for i in items}
             assert len(rec["components"]) == 1, rec  # bogus id + bad kind dropped
             comp = rec["components"][0]
             assert comp["kind"] == "concept" and comp["sources"], comp
             src = comp["sources"][0]
             assert src["id"] == comp["sentence_ids"][0] and src["text"] == by_id[src["id"]]["text"]
             assert src["page"] == by_id[src["id"]]["page"]  # original sentence kept
-        assert len(progress.read_text(encoding="utf-8").splitlines()) == len(groups3)
-        again = groq_interpreter.componentialise(groups3, fake_groq, progress)
-        assert len(calls) == len(groups3) and again == records  # resume: no new calls
+            covered.update(rec["sentence_ids"])
+        assert covered == {i["id"] for i in items}  # every item id covered
+        assert len(progress.read_text(encoding="utf-8").splitlines()) == len(batches3)
+        again = groq_interpreter.componentialise(groups3, items, fake_groq, progress)
+        assert len(calls) == len(batches3) and again == records  # resume: no new calls
+
+    # --- memory check: notes already covering ids skip their batches ---
+    with tempfile.TemporaryDirectory() as tmp:
+        progress_m = Path(tmp) / "m.jsonl"
+        root_m = Path(tmp) / "notes"
+        cover = [{"key": f"cover{n}", "components": [
+            {"kind": "concept", "text": f"Covered statement {n}.", "sentence_ids": [i["id"]]}
+        ]} for n, i in enumerate(items)]
+        relationship_store.save_components(cover, items, root=root_m, subject="Physics")
+        before = len(calls)
+        out_m = groq_interpreter.componentialise(groups3, items, fake_groq, progress_m, root=root_m)
+        assert len(calls) == before and out_m == []  # all ids in notes: zero calls
+
+        # partial note: only the uncovered batches are called
+        progress_p = Path(tmp) / "p.jsonl"
+        root_p = Path(tmp) / "notes_partial"
+        cover1 = [{"key": "partial", "components": [
+            {"kind": "concept", "text": "Partial coverage statement.",
+             "sentence_ids": [i["id"] for i in batches3[0]]}]}]
+        relationship_store.save_components(cover1, items, root=root_p, subject="Physics")
+        before = len(calls)
+        out_p = groq_interpreter.componentialise(groups3, items, fake_groq, progress_p, root=root_p)
+        assert len(calls) == before + len(batches3) - 1  # covered batch skipped
+        assert len(out_p) == len(batches3) - 1
+
+    # --- failure injection: a raising batch writes no progress and is retried ---
+    with tempfile.TemporaryDirectory() as tmp:
+        progress_f = Path(tmp) / "f.jsonl"
+        target = batches3[0][0]["id"]
+        before = len(calls)
+
+        def flaky(message, context=""):
+            if target in message:
+                raise RuntimeError("transient Groq failure")
+            return fake_groq(message, context)
+
+        out_f = groq_interpreter.componentialise(groups3, items, flaky, progress_f)
+        assert len(calls) == before + len(batches3) - 1  # failing call never reached fake_groq
+        assert len(out_f) == len(batches3) - 1
+        lines = progress_f.read_text(encoding="utf-8").splitlines()
+        assert len(lines) == len(batches3) - 1  # failed batch wrote no progress
+        out_r = groq_interpreter.componentialise(groups3, items, fake_groq, progress_f)
+        assert len(calls) == before + len(batches3)  # only the failed batch retried
+        assert len(out_r) == len(batches3)
+        assert len(progress_f.read_text(encoding="utf-8").splitlines()) == len(batches3)
 
     # --- phase 4: validation + store (bad refs rejected, rerun adds nothing) ---
     heat_id = items[1]["id"]   # "Heat capacity is the heat needed to raise temperature by one kelvin."
@@ -114,17 +165,18 @@ def main():
         before = len(calls)
         out = groq_interpreter.run_unit(BOOK, 0, embed=fake_embed, call_fn=fake_groq,
                                         progress_path=prog5, root=root5, subject="Physics")
-        ngroups = out["groups"]
-        assert out["items"] == 20 and out["accepted"] == ngroups and out["rejected"] == 0, out
+        assert out["items"] == 20 and out["batches"] > 0, out
+        assert out["accepted"] == out["batches"] and out["rejected"] == 0, out
         assert out["saved"] == 1 and out["merged"] == 1, out  # one heading, one statement
-        assert len(calls) - before == ngroups
+        assert len(calls) - before == out["batches"]  # batches = Groq call count
         note5 = notes.load_note(["Physics", "3.1 Heat Capacity"], root5)
         entry = note5["ai17_components"][0]
-        assert entry["count"] == ngroups and len(entry["occurrences"]) == ngroups, entry
+        assert entry["count"] == out["batches"] and len(entry["occurrences"]) == out["batches"], entry
         out2 = groq_interpreter.run_unit(BOOK, 0, embed=fake_embed, call_fn=fake_groq,
                                          progress_path=prog5, root=root5, subject="Physics")
         assert out2["saved"] == 0 and out2["unchanged"] == 1, out2
-        assert len(calls) - before == ngroups  # resume: still no new Groq calls
+        assert out2["batches"] == 0, out2  # resume: nothing sent this run
+        assert len(calls) - before == out["batches"]  # still no new Groq calls
     print("AI17 SENTENCE PIPELINE TESTS PASSED")
 
 
